@@ -21,7 +21,7 @@ It runs in two places from the same code: on Vercel while the site is being prep
 
 ## Run it on Vercel
 
-Import the repository; `vercel.json` holds the build settings. The pages work at once. For the dashboard to save:
+Import the repository; `vercel.json` holds the build settings. Vercel publishes the `main` branch; other branches build as previews. The pages work at once. For the dashboard to save:
 
 1. In the project's Storage tab, create a Blob store with **Private** access and connect it to the project.
 2. In Settings, Environment Variables, add `KALASH_SETUP_CODE`: a random code of 12+ characters.
