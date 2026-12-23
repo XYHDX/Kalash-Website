@@ -14,7 +14,7 @@ test('pages show without any storage, and saving says what is missing', async ()
   const r = await bare(new Request(host + '/api/index.php?r=setup', { method: 'POST', headers: { 'X-Kalash': '1' }, body: '{}' })); assert.equal(r.status, 503); assert.equal((await r.json()).error, 'storage is not connected');
 });
 test('pages, redirects and missing pages', async () => {
-  const r = await page('/'); assert.equal(r.status, 200); assert.match(await r.text(), /<html lang="ar" dir="rtl">[\s\S]*noindex/); assert.equal(r.headers.get('vercel-cache-tag'), 'pages'); assert.match(await (await page('/en/events/')).text(), /<html lang="en"/);
+  const r = await page('/'); assert.equal(r.status, 200); assert.match(await r.text(), /<html lang="ar" dir="rtl"[^>]*>[\s\S]*noindex/); assert.equal(r.headers.get('vercel-cache-tag'), 'pages'); assert.match(await (await page('/en/events/')).text(), /<html lang="en"/);
   for (const [a, b] of [['/events', '/events/'], ['/en/uzbak', '/en/uzbak/'], ['/contact', '/contact-us/'], ['/products/', '/fabrics/']]) { const x = await page(a); assert.equal(x.status, 301, a); assert.equal(x.headers.get('location'), b); }
   for (const p of ['/nope/', '/../content/events.json', '/404.html', '/__proto__', '//evil.example/']) { const x = await page(p); assert.equal(x.status, 404, p); assert.equal(x.headers.get('cache-control'), 'no-store'); }
   assert.match((await page('/robots.txt')).headers.get('content-type'), /text\/plain/); assert.equal((await page('/', { method: 'POST' })).status, 405); assert.equal((await app.fetch(new Request(host + '/events/'))).status, 200);

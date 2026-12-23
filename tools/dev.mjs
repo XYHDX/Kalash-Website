@@ -3,7 +3,7 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 const root = path.join(import.meta.dirname, '..'), port = Number(process.argv[2] ?? 8080); process.chdir(root);
 process.env.KALASH_DATA_DIR ||= path.join(root, '.data'); process.env.KALASH_SETUP_CODE ||= 'local-setup-code';
 execFileSync(process.execPath, ['build.mjs', 'vercel'], { stdio: 'inherit' });
-const { default: app } = await import('../api/index.js'), T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2' };
+const { default: app } = await import('../api/index.js'), T = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', woff2: 'font/woff2', mp4: 'video/mp4' };
 const headers = Object.fromEntries(JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.map(h => [h.key, h.value.replace('; upgrade-insecure-requests', '')]));
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`); let f = path.join(root, 'dist', decodeURIComponent(url.pathname)); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');

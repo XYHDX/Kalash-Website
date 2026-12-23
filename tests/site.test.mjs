@@ -35,3 +35,10 @@ test('dates and event order', () => {
   assert.deepEqual(sortEvents([{ id: 'none' }, { id: 'old', start: '2025-01-01' }, { id: 'past', start: '2026-01-01' }, { id: 'later', start: '2028-01-01' }, { id: 'now', start: '2026-12-20', end: '2026-12-24' }], '2026-12-23').map(e => e.id), ['now', 'later', 'past', 'old', 'none']);
 });
 test('validation refuses bad rows', () => { const e = content().events[0]; for (const bad of [{ id: '../x' }, { end: '2020-01-01' }, { type: 'constructor' }, { image: '../../a' }, { name: { ar: 'x', en: '' } }]) assert.ok(validate('events', [{ ...e, ...bad }]).length, JSON.stringify(bad)); });
+
+test('the opening video and the mouse ring can be switched off in the settings', () => {
+  const read = n => JSON.parse(fs.readFileSync(`content/${n}.json`, 'utf8')), content = Object.fromEntries(['events', 'products', 'lines', 'posts', 'desks', 'texts', 'settings'].map(n => [n, read(n)]));
+  const on = renderSite(content)['index.html']; assert.match(on, /<video muted loop playsinline preload="none"/); assert.match(on, /data-look=/); assert.doesNotMatch(on, / style="/);
+  for (const f of on.match(/\/video\/[a-z0-9-]+\.mp4/g)) assert.ok(fs.existsSync('public' + f), f);
+  const off = renderSite({ ...content, settings: { ...content.settings, showVideo: false, showCursor: false } })['index.html']; assert.doesNotMatch(off, /<video|data-look/); assert.match(off, /class="slide on"/);
+});

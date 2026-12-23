@@ -13,6 +13,8 @@
   "ar": "حلب، حلب الجديدة، أوتستراد قرطبة",
   "en": "New Aleppo, Cordoba Highway, Aleppo, Syria"
  },
+ "showVideo": true,
+ "showCursor": true,
  "showEvents": true,
  "showLines": true,
  "showHouse": true,

@@ -36,6 +36,7 @@ export const SCHEMA = {
     f('siteName', 'text2', 'اسم الموقع', 'Site name', { required: true }), f('email', 'text', 'البريد', 'Email'), f('phone', 'phone', 'الهاتف', 'Phone'), f('address', 'text2', 'العنوان', 'Address'),
     f('founded', 'text', 'سنة التأسيس', 'Founding year'), f('instagram', 'url', 'إنستغرام', 'Instagram'), f('facebook', 'url', 'فيسبوك', 'Facebook'), f('linkedin', 'url', 'لينكدإن', 'LinkedIn'),
     f('houseUrl', 'url', 'رابط موقع البيت التجاري', 'Trade House website', { help: { ar: 'يُترك فارغاً حتى يجهز', en: 'Leave empty until it is ready' } }),
+    f('showVideo', 'bool', 'تشغيل الفيديو في واجهة الرئيسية', 'Play the video at the top of the home page', { help: { ar: 'عند الإيقاف تظهر صور القطاعات', en: 'When off, the pictures of the lines show instead' } }), f('showCursor', 'bool', 'مؤشر متحرك يتبع الفأرة', 'Moving ring that follows the mouse'),
     f('showLines', 'bool', 'إظهار القطاعات في الرئيسية', 'Show lines on the home page'), f('showEvents', 'bool', 'إظهار الفعاليات في الرئيسية', 'Show events on the home page'), f('showHouse', 'bool', 'إظهار البيت التجاري في الرئيسية', 'Show the Trade House on the home page'),
     f('showStory', 'bool', 'إظهار قصتنا في الرئيسية', 'Show our story on the home page'), f('showDesks', 'bool', 'إظهار التواصل في الرئيسية', 'Show contacts on the home page'), f('showBlog', 'bool', 'إظهار المدونة', 'Show the journal')] }
 };

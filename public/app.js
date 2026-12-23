@@ -16,6 +16,51 @@ if (tabs.length > 1) {
   $('#pause').onclick = () => hold(!hero.classList.contains('stop')); if (!still) hero.classList.add('go');
 }
 
+/* opening video: the small file on phones and slow lines, none at all if the visitor saves data or wants less motion */
+const film = $('.media video');
+if (film) {
+  const button = $('#pause'), net = navigator.connection || {}; let held = still || !!net.saveData, inView = true;
+  const play = () => { if (!film.src) film.src = innerWidth < 860 || /2g|3g/.test(net.effectiveType || '') ? film.dataset.small : film.dataset.wide; film.play().catch(() => {}); };
+  const sync = () => { hero.classList.toggle('stop', held); button.setAttribute('aria-label', held ? button.dataset.play : button.dataset.hold); held || !inView ? film.pause() : play(); };
+  film.addEventListener('playing', () => film.classList.add('on'));
+  button.onclick = () => { held = !held; sync(); };
+  new IntersectionObserver(([x]) => { inView = x.isIntersecting; sync(); }).observe(hero);
+  hero.classList.add('go');
+}
+
+/* motion on scroll: headings rise word by word, everything else follows in order */
+if (!still) {
+  const words = $$('h2'), parts = $$('.top p,.diary>div:first-child>:not(h2),.ev,.house>div:last-child>:not(h1,h2),.story>div>:not(h2,dl),dl div,.three>div>p,#desks li,.cards li,.posts li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead),#wa>*,footer .cols>*,footer .end');
+  const below = x => x.getBoundingClientRect().top > innerHeight * .92;
+  const count = dd => { const m = /^(\D*)(\d+)(\D*)$/.exec(dd.textContent.trim()); if (!m) return; const from = performance.now(), step = now => { const k = Math.min(1, (now - from) / 1500); dd.textContent = m[1] + Math.round(m[2] * (1 - (1 - k) ** 4)) + m[3]; if (k < 1) requestAnimationFrame(step); }; step(from); };
+  const eye = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) { if (!isIntersecting) continue; eye.unobserve(x); const kids = x.classList.contains('words') ? [...x.querySelectorAll('.w>span')] : [x]; kids.forEach((k, i) => { k.style.animationDelay = `${kids.length > 1 ? Math.min(i * 55, 600) : Math.min(n * 80, 560)}ms`; }); n++; x.classList.replace('wait', 'seen'); const dd = x.querySelector('dd'); if (dd) count(dd); } }, { rootMargin: '0px 0px -7% 0px' });
+  for (const h of words.filter(below)) {
+    if (!h.children.length) h.replaceChildren(...h.textContent.trim().split(/\s+/).flatMap((w, i) => { const a = document.createElement('span'), b = document.createElement('span'); a.className = 'w'; b.textContent = w; a.append(b); return i ? [' ', a] : [a]; }));
+    h.classList.add('words', 'wait'); eye.observe(h);
+  }
+  for (const x of parts.filter(below)) { x.classList.add('wait'); eye.observe(x); }
+  let last = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 8) return; document.body.classList.toggle('away', y > last && y > 400); last = y; }, { passive: true });
+}
+
+/* mouse: a ring that follows, buttons that pull, photographs that lean */
+if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const look = document.documentElement.dataset.look, ring = look && document.createElement('div'); let x = 0, y = 0, rx, ry, moving = 0, pull, lean;
+  if (ring) { ring.id = 'ring'; ring.setAttribute('aria-hidden', 'true'); const s = document.createElement('span'); s.textContent = look; ring.append(s); document.body.append(ring); }
+  const follow = () => { rx += (x - rx) * .2; ry += (y - ry) * .2; ring.style.transform = `translate(${rx}px,${ry}px)`; moving = Math.abs(x - rx) + Math.abs(y - ry) > .2 ? requestAnimationFrame(follow) : 0; };
+  const middle = b => { const r = b.getBoundingClientRect(); return [(x - r.left) / r.width * 2 - 1, (y - r.top) / r.height * 2 - 1]; };
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; const over = e.target.closest ? e.target : document.body;
+    if (ring) {
+      rx ??= x; ry ??= y; const photo = !over.closest('.door>div') && over.closest('.door,.cards .pic,.posts .pic');
+      ring.className = `on${over.closest('input,textarea,select') ? ' off' : photo ? ' look' : over.closest('a,button,label') ? ' link' : ''}`; moving ||= requestAnimationFrame(follow);
+    }
+    const b = over.closest('.btn,.lnk'); if (pull && pull !== b) pull.style.translate = ''; pull = b; if (b) { const [i, j] = middle(b); b.style.translate = `${i * 7}px ${j * 5}px`; }
+    const p = over.closest('.door,.cards a,.posts a'); if (lean && lean !== p) { lean.style.removeProperty('--px'); lean.style.removeProperty('--py'); } lean = p; if (p) { const [i, j] = middle(p); p.style.setProperty('--px', i.toFixed(2)); p.style.setProperty('--py', j.toFixed(2)); }
+  }, { passive: true });
+  if (ring) { addEventListener('scroll', () => ring.classList.remove('look', 'link'), { passive: true }); document.addEventListener('pointerdown', () => ring.classList.add('press')); document.addEventListener('pointerup', () => ring.classList.remove('press')); document.documentElement.addEventListener('pointerleave', () => ring.classList.remove('on')); }
+}
+
 /* events */
 const list = $('#list');
 if (list) {
