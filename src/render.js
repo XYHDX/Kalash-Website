@@ -63,7 +63,7 @@ export function renderSite(content, { siteUrl = '', index = false, today = new D
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 ${index && !noindex ? '' : '<meta name="robots" content="noindex">\n'}${origin && !noindex ? `<link rel="canonical" href="${origin}${href(path)}"><link rel="alternate" hreflang="ar" href="${origin}${path}"><link rel="alternate" hreflang="en" href="${origin}/en${path}"><link rel="alternate" hreflang="x-default" href="${origin}${path}">
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${origin}${href(path)}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/img/${esc(image || 'brand/egypt-hometex-counters')}-1000.webp"><meta name="twitter:card" content="summary_large_image">
-` : ''}<link rel="icon" href="/img/logo.webp"><link rel="preload" href="/fonts/plex-${l === 'ar' ? 'arabic' : 'latin'}-500.woff2" as="font" type="font/woff2" crossorigin>
+` : ''}<link rel="icon" href="/img/logo.webp"><link rel="preload" href="/fonts/rubik-${l === 'ar' ? 'arabic' : 'latin'}-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 ${graph ? `<script type="application/ld+json">${graph}</script>\n` : ''}<script src="/app.js" defer></script></head>
 <body>
