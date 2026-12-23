@@ -1,7 +1,7 @@
 # Kalash website
 
 The bilingual (Arabic and English) website of Kalash, Aleppo, with a dashboard that edits every page.
-It is made for ordinary web hosting: static pages plus one PHP file. No database, no packages to install.
+It runs in two places from the same code: on Vercel while the site is being prepared, and on ordinary PHP hosting for the final launch.
 
 | Folder | What it is |
 |---|---|
@@ -10,13 +10,28 @@ It is made for ordinary web hosting: static pages plus one PHP file. No database
 | `src/render.js` | Turns content into pages. Used by the build and by the dashboard's Preview and Publish |
 | `public/` | Styles, the woven cloth (`cloth.js`, WebGL2), fonts and pictures |
 | `admin/` | The dashboard, at `/admin/` |
+| `api/`, `vercel/` | The Vercel version of the same API, which also draws the public pages |
 | `server/` | The PHP API (`/api/`), and `.htaccess` for Apache or LiteSpeed |
 
 ## Run it here
 
-`npm test` and `npm start` (needs Node 20.11+ and PHP 8.1+ with GD), then open http://127.0.0.1:8080.
+`npm test` and `npm start` (needs `npm install`, Node 22+ and PHP 8.1+ with GD), then open http://127.0.0.1:8080.
 
-## Put it on the hosting
+`npm run dev` runs the Vercel version instead (no PHP needed; edits go to `.data/`, setup code `local-setup-code`).
+
+## Run it on Vercel
+
+Import the repository; `vercel.json` holds the build settings. The pages work at once. For the dashboard to save:
+
+1. In the project's Storage tab, create a Blob store with **Private** access and connect it to the project.
+2. In Settings, Environment Variables, add `KALASH_SETUP_CODE`: a random code of 12+ characters.
+3. Redeploy, open `/admin/`, type the code and create the first account. Turn on two-step sign-in under Account.
+
+Edits, accounts and uploaded photos live in the Blob store, not in this repository, and survive every deploy. Publish shows them on the site straight away. Once something has been published, changes to `content/` in the repository no longer show there. Preview deployments share the same store if it is connected to them.
+
+Accounts do not move to the final hosting: create them again there. Content and photos do, and must be copied from the Blob store first.
+
+## Put it on the final hosting
 
 1. Hosting needs PHP 8.1 or newer with GD (WebP), HTTPS, and Apache or LiteSpeed.
 2. `SITE_URL=https://the-domain npm run build`, then upload everything inside `dist/`, including `.htaccess`.

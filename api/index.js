@@ -1,0 +1,18 @@
+// The one Vercel function. vercel.json sends it everything that is not a file in dist/.
+import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp'; import { dangerouslyDeleteByTag } from '@vercel/functions';
+import { createApp } from '../vercel/app.js'; import { blobStore, folderStore } from '../vercel/store.js'; import { SCHEMA } from '../src/schema.js';
+
+const root = process.cwd(), env = process.env;
+const seed = Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(fs.readFileSync(path.join(root, 'content', n + '.json'), 'utf8'))]));
+const pictures = fs.globSync('*/*-480.webp', { cwd: path.join(root, 'public/img') }).map(f => f.replaceAll('\\', '/').slice(0, -9)).sort();
+// KALASH_DATA_DIR is for local runs only: a Vercel function cannot keep files.
+const store = env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? await blobStore() : env.KALASH_DATA_DIR && !env.VERCEL ? folderStore(env.KALASH_DATA_DIR) : null;
+
+/** Real JPEG, PNG or WebP only, drawn again at both sizes so nothing hidden in the file survives. */
+async function shrink(bytes) {
+  const open = () => sharp(bytes, { limitInputPixels: 40e6 }), { format } = await open().metadata(); if (!['jpeg', 'png', 'webp'].includes(format)) throw Error('format');
+  const at = w => open().rotate().flatten({ background: '#fff' }).resize({ width: w, height: w * 1.5, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+  const [a, b] = await Promise.all([at(480), at(1000)]); return { 480: a, 1000: b };
+}
+const handle = createApp({ store, seed, pictures, shrink, setupCode: env.KALASH_SETUP_CODE ?? '', purge: () => dangerouslyDeleteByTag('pages') });
+export default { fetch: handle };

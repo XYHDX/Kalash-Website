@@ -1,4 +1,5 @@
 // node build.mjs            → dist/, hidden from search engines
+// node build.mjs vercel     → only the files Vercel serves itself; api/index.js draws the pages
 // SITE_URL=https://example.com INDEX=1 node build.mjs → the real site
 import fs from 'node:fs'; import path from 'node:path';
 import { renderSite } from './src/render.js'; import { SCHEMA, validate } from './src/schema.js';
@@ -11,6 +12,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(`${root}/public`, out, { recursive: true });
 fs.cpSync(`${root}/admin`, `${out}/admin`, { recursive: true });
 fs.cpSync(`${root}/src`, `${out}/admin/src`, { recursive: true });
+if (process.argv[2] === 'vercel') { renderSite(content); console.log('dist/ ready for Vercel'); process.exit(0); }
 fs.cpSync(`${root}/server`, `${out}/api`, { recursive: true });
 const files = renderSite(content, { siteUrl, index });
 for (const [f, html] of Object.entries(files)) { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
