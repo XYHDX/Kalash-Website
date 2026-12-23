@@ -7,7 +7,7 @@ const { default: app } = await import('../api/index.js'), T = { html: 'text/html
 const headers = Object.fromEntries(JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers.map(h => [h.key, h.value.replace('; upgrade-insecure-requests', '')]));
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`); let f = path.join(root, 'dist', decodeURIComponent(url.pathname)); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-  if (f.startsWith(path.join(root, 'dist')) && fs.existsSync(f)) { res.writeHead(200, { ...headers, 'Content-Type': T[f.split('.').pop()] ?? 'application/octet-stream' }); return fs.createReadStream(f).pipe(res); }
+  if (f.startsWith(path.join(root, 'dist')) && fs.existsSync(f)) { res.writeHead(200, { ...headers, 'Content-Type': f.endsWith('speculation.json') ? 'application/speculationrules+json' : T[f.split('.').pop()] ?? 'application/octet-stream' }); return fs.createReadStream(f).pipe(res); }
   const chunks = []; for await (const c of req) chunks.push(c); const body = ['GET', 'HEAD'].includes(req.method) ? undefined : Buffer.concat(chunks);
   // Same shape as the rewrite in vercel.json
   const to = new URL('/api', url); to.search = url.search; to.searchParams.set('__p', url.pathname);

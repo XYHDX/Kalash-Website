@@ -30,15 +30,18 @@ if (film) {
 
 /* motion on scroll: headings rise word by word, everything else follows in order */
 if (!still) {
-  const words = $$('h2'), parts = $$('.top p,.diary>div:first-child>:not(h2),.ev,.house>div:last-child>:not(h1,h2),.story>div>:not(h2,dl),dl div,.three>div>p,#desks li,.cards li,.posts li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead),#wa>*,footer .cols>*,footer .end');
+  const words = $$('h2'), parts = $$('.top p,.diary>div:first-child>:not(h2),.ev,.house>div:last-child>:not(h1,h2),.story>div>:not(h2,dl),dl div,.three>div>p,#desks li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead),#wa>*,footer .cols>*,footer .end');
   const below = x => x.getBoundingClientRect().top > innerHeight * .92;
   const count = dd => { const m = /^(\D*)(\d+)(\D*)$/.exec(dd.textContent.trim()); if (!m) return; const from = performance.now(), step = now => { const k = Math.min(1, (now - from) / 1500); dd.textContent = m[1] + Math.round(m[2] * (1 - (1 - k) ** 4)) + m[3]; if (k < 1) requestAnimationFrame(step); }; step(from); };
-  const eye = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) { if (!isIntersecting) continue; eye.unobserve(x); const kids = x.classList.contains('words') ? [...x.querySelectorAll('.w>span')] : [x]; kids.forEach((k, i) => { k.style.animationDelay = `${kids.length > 1 ? Math.min(i * 55, 600) : Math.min(n * 80, 560)}ms`; }); n++; x.classList.replace('wait', 'seen'); const dd = x.querySelector('dd'); if (dd) count(dd); } }, { rootMargin: '0px 0px -7% 0px' });
+  const eye = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) { if (!isIntersecting) continue; eye.unobserve(x); const kids = x.classList.contains('words') ? [...x.querySelectorAll('.w>span')] : [x]; kids.forEach((k, i) => { k.style.animationDelay = `${kids.length > 1 ? Math.min(i * 55, 600) : Math.min(n * 60, 300)}ms`; }); n++; x.classList.replace('wait', 'seen'); const dd = x.querySelector('dd'); if (dd) count(dd); } }, { rootMargin: '0px 0px -7% 0px' });
   for (const h of words.filter(below)) {
     if (!h.children.length) h.replaceChildren(...h.textContent.trim().split(/\s+/).flatMap((w, i) => { const a = document.createElement('span'), b = document.createElement('span'); a.className = 'w'; b.textContent = w; a.append(b); return i ? [' ', a] : [a]; }));
     h.classList.add('words', 'wait'); eye.observe(h);
   }
   for (const x of parts.filter(below)) { x.classList.add('wait'); eye.observe(x); }
+  /* photographs glide into place but are never hidden, so they show as soon as they arrive */
+  const settle = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) if (isIntersecting) { settle.unobserve(x); x.style.transitionDelay = `${Math.min(n++ * 50, 200)}ms`; x.classList.remove('low'); } });
+  for (const x of $$('.cards li,.posts li').filter(below)) { x.classList.add('photo', 'low'); settle.observe(x); }
   let last = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 8) return; document.body.classList.toggle('away', y > last && y > 400); last = y; }, { passive: true });
 }
