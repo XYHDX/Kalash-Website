@@ -36,19 +36,21 @@ export function sortEvents(list, today) {
 
 // Pictures under these folders also come 2000 pixels wide, for full-width places.
 const BIG = /^(lines|brand|uploads)\//;
+// The Kalash mark in five pieces, so it can come together and move.
+const LOGO = '<svg class="mark" viewBox="38 34 632 672" aria-hidden="true"><path class="a" d="M47 151V92Q47 42 97 42H611Q661 42 661 92V401L574 325V123H134V151Z"/><path class="b" d="M47 221H134V276L197 221H302L209 314 338 451H233L146 370 134 390 47 466Z"/><path class="c" d="M440 201H538V294Z"/><path class="d" d="M152 417 210 473 134 543V617H289V492H420V698H97Q47 698 47 648V525Q47 508 60 497Z"/><path class="e" d="M357 226 645 485Q661 500 661 525V648Q661 698 611 698H501V617H574V540L357 346 315 377 255 320Z"/></svg>';
 const ARROW = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>';
 
 export function renderSite(content, { siteUrl = '', index = false, today = new Date().toISOString().slice(0, 10) } = {}) {
   const files = {}, map = [], S = content.settings, origin = siteUrl.replace(/\/$/, '');
   const live = n => content[n].filter(x => x.published !== false);
-  const events = sortEvents(live('events'), today), products = live('products'), posts = S.showBlog ? live('posts') : [], desks = live('desks');
+  const events = sortEvents(live('events'), today), products = live('products'), posts = S.showBlog ? live('posts') : [], desks = live('desks'), faqs = S.showFaq === false ? [] : (content.faqs ?? []).filter(x => x.published !== false);
   const lines = LINES.map(id => content.lines.find(l => l.id === id)).filter(Boolean), house = lines.find(l => l.id === 'uzbak'), cloths = lines.filter(l => l.id !== 'uzbak');
   const texts = Object.fromEntries(content.texts.map(t => [t.id, t.value]));
 
   for (const l of ['ar', 'en']) {
     const t = id => esc(texts[id]?.[l] ?? id), v = o => esc(o?.[l]), base = l === 'en' ? '/en' : '', href = p => base + p;
     // On phones the sizes are given smaller than drawn: dense screens would otherwise fetch files twice as heavy for no visible gain.
-    const pic = (b, alt = '', sizes = '(max-width:860px) 70vw, 50vw', cls = '', eager = false) => b ? `<img${cls ? ` class="${cls}"` : ''} src="/img/${esc(b)}-1000.webp" srcset="/img/${esc(b)}-480.webp 480w, /img/${esc(b)}-1000.webp 1000w${BIG.test(b) ? `, /img/${esc(b)}-2000.webp 2000w` : ''}" sizes="${sizes}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
+    const pic = (b, alt = '', sizes = '(max-width:860px) 70vw, 50vw', cls = '', eager = false) => b ? `<img${cls ? ` class="${cls}"` : ''} src="/img/${esc(b)}-1000.webp" srcset="/img/${esc(b)}-480.webp 480w, ${b.startsWith('uploads/') ? '' : `/img/${esc(b)}-720.webp 720w, `}/img/${esc(b)}-1000.webp 1000w${BIG.test(b) ? `, /img/${esc(b)}-2000.webp 2000w` : ''}" sizes="${sizes}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">` : '';
     const wa = (n, msg) => `https://wa.me/${esc(n)}${msg ? '?text=' + encodeURIComponent(msg) : ''}`;
     const tel = n => '+' + String(n).replace(/^(\d{3})(\d{3})(\d{3})(\d+)$/, '$1 $2 $3 $4');
 
@@ -64,17 +66,20 @@ export function renderSite(content, { siteUrl = '', index = false, today = new D
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
 ${index && !noindex ? '' : '<meta name="robots" content="noindex">\n'}${origin && !noindex ? `<link rel="canonical" href="${origin}${href(path)}"><link rel="alternate" hreflang="ar" href="${origin}${path}"><link rel="alternate" hreflang="en" href="${origin}/en${path}"><link rel="alternate" hreflang="x-default" href="${origin}${path}">
 <meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${origin}${href(path)}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/img/${esc(image || 'brand/egypt-hometex-counters')}-1000.webp"><meta name="twitter:card" content="summary_large_image">
-` : ''}<link rel="icon" href="/img/logo-small.webp"><link rel="preload" href="/fonts/rubik-${l === 'ar' ? 'arabic' : 'latin'}-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css">
+` : ''}<link rel="icon" href="/img/logo-small.webp"><link rel="preload" href="/fonts/alyamama-${l === 'ar' ? 'arabic' : 'latin'}-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css"><script src="/first.js"></script>
 ${graph ? `<script type="application/ld+json">${graph}</script>\n` : ''}<script src="/app.js" defer></script></head>
 <body>
-<a class="skip" href="#main">${t('nav.skip')}</a>
-<header><a class="logo" href="${href('/')}"><img src="/img/logo-small.webp" alt="" width="42" height="44"><b>${v(S.siteName)}</b></a>
-<nav id="nav">${nav.filter(n => n[2]).map(n => `<a href="${href(n[0])}"${path !== '/' && n[0] === path ? ' aria-current="page"' : ''}>${t(n[1])}</a>`).join('')}</nav>
-<a id="lang" lang="${l === 'ar' ? 'en' : 'ar'}" hreflang="${l === 'ar' ? 'en' : 'ar'}" href="${noindex ? (l === 'ar' ? '/en/' : '/') : other}">${l === 'ar' ? 'English' : 'العربية'}</a>
+${home && S.showVideo !== false ? `<div id="load" aria-hidden="true">${LOGO}<i></i></div>
+` : ''}<a class="skip" href="#main">${t('nav.skip')}</a>
+<header><a class="logo" href="${href('/')}">${LOGO}<b>${v(S.siteName)}</b></a>
+<nav id="nav">${nav.filter(n => n[2]).map(n => `<a href="${href(n[0])}"${path !== '/' && n[0] === path ? ' aria-current="page"' : ''}><span data-t="${t(n[1])}">${t(n[1])}</span></a>`).join('')}</nav>
+<a id="lang" lang="${l === 'ar' ? 'en' : 'ar'}" hreflang="${l === 'ar' ? 'en' : 'ar'}" href="${noindex ? (l === 'ar' ? '/en/' : '/') : other}"><span data-t="${l === 'ar' ? 'English' : 'العربية'}">${l === 'ar' ? 'English' : 'العربية'}</span></a>
 <button id="menu" type="button" aria-expanded="false" aria-controls="nav">${t('nav.menu')}</button></header>
 <main id="main">${body}</main>
-<footer><div class="cols"><div><b>${v(S.siteName)}</b>${v(S.address)}</div><ul>${nav.filter(n => n[2]).map(n => `<li><a href="${href(n[0])}">${t(n[1])}</a></li>`).join('')}</ul><ul><li><a href="${wa(S.phone)}" dir="ltr">${tel(S.phone)}</a></li>${S.email ? `<li><a href="mailto:${esc(S.email)}" dir="ltr">${esc(S.email)}</a></li>` : ''}${[['Instagram', S.instagram], ['Facebook', S.facebook], ['LinkedIn', S.linkedin]].filter(x => x[1]).map(x => `<li><a href="${esc(x[1])}" rel="me">${x[0]}</a></li>`).join('')}</ul></div><p class="end">© ${today.slice(0, 4)} ${v(S.siteName)}</p></footer>
+<footer><div class="cols"><div><b>${v(S.siteName)}</b>${v(S.address)}</div><ul>${nav.filter(n => n[2]).map(n => `<li><a href="${href(n[0])}">${t(n[1])}</a></li>`).join('')}</ul><ul><li><a href="${wa(S.phone)}" dir="ltr">${tel(S.phone)}</a></li>${S.email ? `<li><a href="mailto:${esc(S.email)}" dir="ltr">${esc(S.email)}</a></li>` : ''}${[['Instagram', S.instagram], ['Facebook', S.facebook], ['LinkedIn', S.linkedin]].filter(x => x[1]).map(x => `<li><a href="${esc(x[1])}" rel="me">${x[0]}</a></li>`).join('')}</ul></div><p class="end">© ${today.slice(0, 4)} ${v(S.siteName)}</p><p class="big" aria-hidden="true">${l === 'en' ? [...S.siteName.en].map(c => `<span>${esc(c)}</span>`).join('') : `<span>${v(S.siteName)}</span>`}</p></footer>
+<div class="dock">${faqs.length ? `<button type="button" id="ask" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9a3.4 3.4 0 1 1 5 3c-1.1.6-1.6 1.2-1.6 2.5M12 18v.1"/></svg><span>${t('faq.title')}</span></button>` : ''}${S.showMusic === false ? '' : `<button type="button" id="tune" aria-pressed="false" aria-label="${l === 'ar' ? 'الموسيقى' : 'Music'}" title="${l === 'ar' ? 'الموسيقى' : 'Music'}"><i></i><i></i><i></i><i></i></button>`}</div>
+${faqs.length ? `<dialog id="faq" aria-labelledby="faq-t"><div class="faq-top"><h2 id="faq-t">${t('faq.title')}</h2><button type="button" id="faq-x" aria-label="${l === 'ar' ? 'إغلاق' : 'Close'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>${faqs.map(q => `<details name="faq"><summary>${v(q.question)}</summary><p>${v(q.answer)}</p></details>`).join('')}<p class="faq-end"><a class="lnk" href="${href('/contact-us/')}">${t('faq.more')}${ARROW}</a></p></dialog>` : ''}
 </body></html>`;
     };
     const head = (title, text, { up = '', place = '', img = '' } = {}) => `<section class="head">${up ? `<p class="up">${up}</p>` : ''}<h1>${title}</h1>${text ? `<p class="say">${text}</p>` : ''}${place ? `<p class="place">${place}</p>` : ''}</section>${img ? `<div class="wide">${pic(img, '', '(max-width:860px) 70vw, 100vw', '', true)}</div>` : ''}`;
@@ -92,8 +97,8 @@ ${graph ? `<script type="application/ld+json">${graph}</script>\n` : ''}<script 
 
     const film = S.showVideo !== false, [hold, play] = l === 'ar' ? [film ? 'إيقاف الفيديو' : 'إيقاف الصور', film ? 'تشغيل الفيديو' : 'تشغيل الصور'] : film ? ['Pause video', 'Play video'] : ['Pause pictures', 'Play pictures'];
     const cities = [...new Set(events.filter(e => e.start || e.venue?.[l]).map(e => e.city[l]))].filter(Boolean);
-    page('/', { home: true, title: texts['home.meta'][l], desc: texts['home.desc'][l], ld: [{ '@type': 'WebSite', '@id': origin + '/#site', url: origin + href('/'), name: S.siteName[l], inLanguage: l, publisher: { '@id': origin + '/#org' } }], body: `
-<section class="hero" id="top"><div class="media">${film ? `<img src="/img/home/citadel-1280.webp" srcset="/img/home/citadel-480.webp 480w, /img/home/citadel-1000.webp 1000w, /img/home/citadel-1280.webp 1280w" sizes="100vw" alt="" fetchpriority="high"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-wide="/video/citadel-1280.mp4" data-small="/video/citadel-854.mp4"></video>` : cloths.map((c, i) => `<div class="slide${i ? '' : ' on'}">${pic(c.image, '', '(max-width:860px) 70vw, 100vw', '', !i)}</div>`).join('')}</div><div class="in"><h1><span>${t('hero.title1')}</span> <span>${t('hero.title2')}</span></h1><p>${t('hero.text')}</p><p class="acts"><a class="btn" href="${S.showEvents ? '#events' : href('/events/')}">${t('hero.button')}</a><a class="lnk" href="${href('/contact-us/')}">${t('hero.link')}${ARROW}</a></p></div>
+    page('/', { home: true, title: texts['home.meta'][l], desc: texts['home.desc'][l], ld: [{ '@type': 'WebSite', '@id': origin + '/#site', url: origin + href('/'), name: S.siteName[l], inLanguage: l, publisher: { '@id': origin + '/#org' } }, ...(faqs.length ? [{ '@type': 'FAQPage', mainEntity: faqs.map(q => ({ '@type': 'Question', name: q.question[l], acceptedAnswer: { '@type': 'Answer', text: q.answer[l] } })) }] : [])], body: `
+<section class="hero" id="top"><div class="media">${film ? `<img src="/img/home/threads-1280.webp" srcset="/img/home/threads-480.webp 480w, /img/home/threads-720.webp 720w, /img/home/threads-1280.webp 1280w" sizes="100vw" alt="" fetchpriority="high"><video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-wide="/video/threads-1280.mp4" data-small="/video/threads-854.mp4"></video>` : cloths.map((c, i) => `<div class="slide${i ? '' : ' on'}">${pic(c.image, '', '(max-width:860px) 70vw, 100vw', '', !i)}</div>`).join('')}</div><div class="in"><h1><span>${t('hero.title1')}</span> <span>${t('hero.title2')}</span></h1><p>${t('hero.text')}</p><p class="acts"><a class="btn" href="${S.showEvents ? '#events' : href('/events/')}">${t('hero.button')}</a><a class="lnk" href="${href('/contact-us/')}">${t('hero.link')}${ARROW}</a></p></div>
 <div class="tabs">${cloths.map((c, i) => film ? `<a href="${href(`/${c.id}/`)}">${v(c.name)}</a>` : `<button type="button" data-i="${i}" aria-pressed="${!i}">${v(c.name)}<i></i></button>`).join('')}<button type="button" id="pause" aria-label="${hold}" data-hold="${hold}" data-play="${play}"><svg class="hold" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button></div></section>
 ${S.showLines ? `<section class="band" id="lines"><div class="top"><h2>${t('nav.lines')}</h2></div><div class="doors rise">${cloths.map(door).join('')}</div></section>` : ''}
 ${S.showEvents && cities.length > 2 ? `<div class="run" aria-hidden="true"><p>${[...cities, ...cities].map(c => `<span>${esc(c)}</span>`).join('')}</p></div>` : ''}

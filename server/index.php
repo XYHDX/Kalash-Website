@@ -4,7 +4,7 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 const GUARD = "<?php http_response_code(404); exit; ?>\n";
-const NAMES = ['events', 'products', 'lines', 'posts', 'desks', 'texts', 'settings'];
+const NAMES = ['events', 'products', 'lines', 'posts', 'desks', 'faqs', 'texts', 'settings'];
 $ROOT = dirname(__DIR__);
 $DATA = getenv('KALASH_DATA_DIR') ?: __DIR__ . '/data';
 

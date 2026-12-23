@@ -9,7 +9,7 @@ const client = (ip = '1.1.1.1') => { let cookie = ''; const f = async (r, body, 
 const owner = client(), pw = 'a-long-password-1';
 
 test('pages show without any storage, and saving says what is missing', async () => {
-  const seed = Object.fromEntries(['events', 'products', 'lines', 'posts', 'desks', 'texts', 'settings'].map(n => [n, JSON.parse(fs.readFileSync(`content/${n}.json`))])), bare = createApp({ store: null, seed, setupCode: 'setup-code-for-test' });
+  const seed = Object.fromEntries(['events', 'products', 'lines', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, JSON.parse(fs.readFileSync(`content/${n}.json`))])), bare = createApp({ store: null, seed, setupCode: 'setup-code-for-test' });
   assert.equal((await bare(new Request(host + '/'))).status, 200);
   const r = await bare(new Request(host + '/api/index.php?r=setup', { method: 'POST', headers: { 'X-Kalash': '1' }, body: '{}' })); assert.equal(r.status, 503); assert.equal((await r.json()).error, 'storage is not connected');
 });

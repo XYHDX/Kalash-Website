@@ -430,5 +430,21 @@
    "ar": "ربما تغيّر عنوان الصفحة أو حُذفت.",
    "en": "The page may have moved or been removed."
   }
+ },
+ {
+  "id": "faq.title",
+  "group": "other",
+  "value": {
+   "ar": "أسئلة شائعة",
+   "en": "Common questions"
+  }
+ },
+ {
+  "id": "faq.more",
+  "group": "other",
+  "value": {
+   "ar": "لم تجد جوابك؟ اسألنا مباشرة",
+   "en": "Not answered here? Ask us directly"
+  }
  }
 ]

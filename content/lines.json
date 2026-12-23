@@ -13,11 +13,11 @@
    "en": "Kalash supplies wholesale upholstery textiles for furniture factories, hotels, and interior contractors. Chenille, velvet, linen looks, and contract weaves ship by the metre or in full containers, with colour and hand that stay consistent from sample to shipment.",
    "ar": "تورّد كلش أقمشة تنجيد بالجملة لمصانع الأثاث والفنادق ومتعهدي التصميم الداخلي. شانيل ومخمل ومظاهر كتان وحياكات تجارية تُشحن بالمتر أو بالحاويات الكاملة، بثبات في اللون والملمس من العينة حتى الشحنة."
   },
-  "image": "lines/catalog-fabric-1",
+  "image": "lines/fabric-blue",
   "slides": [
-   "lines/catalog-fabric-3",
-   "lines/catalog-fabric-1",
-   "lines/catalog-fabric-2"
+   "lines/fabric-sofa",
+   "lines/fabric-cushion",
+   "lines/fabric-velvet"
   ]
  },
  {
@@ -34,11 +34,11 @@
    "en": "Yarns on cones, bales, and bobbins for spinning mills and garment workshops. Natural and blended counts are packed for import, export, and a steady mill supply across the region.",
    "ar": "خيوط على كونات وبالات وبكرات للمصانع وورش الملابس. عدّات طبيعية ومخلوطة تُعبَّأ للاستيراد والتصدير والتوريد المستمر للمصانع في المنطقة."
   },
-  "image": "lines/catalog-fiber-primary",
+  "image": "lines/yarn-reels",
   "slides": [
-   "lines/catalog-fiber-1",
-   "lines/catalog-fiber-2",
-   "lines/catalog-fiber-3"
+   "lines/yarn-blue",
+   "lines/yarn-cones",
+   "lines/yarn-line"
   ]
  },
  {
@@ -55,11 +55,11 @@
    "en": "Apparel fabrics for garment factories and fashion workshops. Plains, prints, and lined cloths for daily cutting rooms and wholesale orders, with widths and hands suited to volume production.",
    "ar": "أقمشة ملابس لمصانع الألبسة وورش الأزياء. سادة ومطبوعات وأقمشة مبطّنة لقاعات القص اليومية وطلبات الجملة، بعروض وملامس تناسب الإنتاج الكمي."
   },
-  "image": "lines/catalog-clothes-1",
+  "image": "lines/clothes-shop",
   "slides": [
-   "lines/catalog-clothes-2",
-   "lines/catalog-clothes-1",
-   "lines/catalog-clothes-3"
+   "lines/clothes-rolls",
+   "lines/clothes-shelf",
+   "lines/clothes-shop"
   ]
  },
  {

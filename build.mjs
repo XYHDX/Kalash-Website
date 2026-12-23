@@ -12,10 +12,16 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(`${root}/public`, out, { recursive: true });
 fs.cpSync(`${root}/admin`, `${out}/admin`, { recursive: true });
 fs.cpSync(`${root}/src`, `${out}/admin/src`, { recursive: true });
-if (process.argv[2] === 'vercel') { renderSite(content); console.log('dist/ ready for Vercel'); process.exit(0); }
+const save = files => { for (const [f, html] of Object.entries(files)) { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); } };
+if (process.argv[2] === 'vercel') {
+  // With no storage connected nobody can publish changes, so the pages can be plain files, which open fastest.
+  const files = renderSite(content), plain = process.env.VERCEL && !process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN;
+  if (plain) save(Object.fromEntries(Object.entries(files).filter(([f]) => !f.endsWith('404.html'))));
+  console.log(`dist/ ready for Vercel${plain ? ' with plain pages' : ''}`); process.exit(0);
+}
 fs.cpSync(`${root}/server`, `${out}/api`, { recursive: true });
 const files = renderSite(content, { siteUrl, index });
-for (const [f, html] of Object.entries(files)) { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); }
+save(files);
 fs.writeFileSync(`${out}/api/seed.php`, '<?php http_response_code(404); exit; ?>\n' + JSON.stringify({ content, site: { url: siteUrl, index } }));
 const old = content.posts.flatMap(p => (p.oldSlugs || []).map(s => `RewriteRule ^blog/${s.replace(/[^\w-]/g, '')}/?$ /blog/${p.id}/ [R=301,L]`)).filter(r => { const m = /\^blog\/(.*?)\/\?\$ \/blog\/(.*?)\//.exec(r); return m[1] !== m[2]; });
 fs.writeFileSync(`${out}/.htaccess`, fs.readFileSync(`${root}/server/site.htaccess`, 'utf8').replace('# OLD-ADDRESSES', old.join('\n')));

@@ -8,7 +8,7 @@ It runs in two places from the same code: on Vercel while the site is being prep
 | `content/` | Starting content: events, products, lines, journal, contacts, page texts, settings |
 | `src/schema.js` | Describes all editable content; the dashboard builds its forms from it |
 | `src/render.js` | Turns content into pages. Used by the build and by the dashboard's Preview and Publish |
-| `public/` | Styles, script, fonts (Rubik, open licence), pictures, the opening video and `speculation.json` (Chrome readies a page when the mouse rests on its link) |
+| `public/` | Styles, script, fonts (Alyamama, open licence), pictures, the opening video and `speculation.json` (Chrome readies a page when the mouse rests on its link) |
 | `admin/` | The dashboard, at `/admin/` |
 | `api/`, `vercel/` | The Vercel version of the same API, which also draws the public pages |
 | `server/` | The PHP API (`/api/`), and `.htaccess` for Apache or LiteSpeed |
@@ -43,3 +43,10 @@ Accounts do not move to the final hosting: create them again there. Content and 
 On Nginx-only hosting `.htaccess` is ignored: copy its headers and redirects to the server settings. Data files stay unreadable either way.
 
 This repository is public: never commit passwords, FTP details or `api/data/`.
+
+## Pictures, video and music
+
+- Opening video (`public/video/threads-*.mp4`): cut from Pexels videos 26569044, 26569047 and 26569060 (Pexels licence: free for commercial use, no credit needed).
+- Line photographs (`public/img/lines/yarn-*`, `fabric-*`, `clothes-*`): Pexels photos 8246743, 36299789, 33703933, 8246482, 4863009, 4177668, 9203741, 8135275, 18359545, 17329670 and 4614231.
+- Music (`public/audio/calm.m4a`): made for this site, no third-party recording in it.
+- Product, exhibition and Trade House pictures come from the previous Kalash site.
