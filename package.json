@@ -15,6 +15,10 @@
   "dependencies": {
     "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.8",
+    "pg": "^8.23.1",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
   }
 }

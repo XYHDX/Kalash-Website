@@ -1,0 +1,65 @@
+[
+ {
+  "id": "hotel-seating-lounge",
+  "name": {
+   "en": "Hotel seating lounge",
+   "ar": "صالة جلوس فندقية"
+  },
+  "place": {
+   "en": "Riyadh",
+   "ar": "الرياض"
+  },
+  "date": "2026-04-23",
+  "summary": {
+   "en": "Sample project using upholstery fabrics and yarn.",
+   "ar": "مشروع تجريبي يستخدم أقمشة المفروشات والخيوط."
+  },
+  "image": "products/m9071-b",
+  "gallery": [
+   "products/m9027-a"
+  ],
+  "published": false
+ },
+ {
+  "id": "apartment-living-rooms",
+  "name": {
+   "en": "Apartment living rooms",
+   "ar": "غرف معيشة سكنية"
+  },
+  "place": {
+   "en": "Amman",
+   "ar": "عمّان"
+  },
+  "date": "2026-04-23",
+  "summary": {
+   "en": "Sample residential project.",
+   "ar": "مشروع سكني تجريبي."
+  },
+  "image": "products/m9080",
+  "gallery": [
+   "products/m9075"
+  ],
+  "published": false
+ },
+ {
+  "id": "showroom-fit-out",
+  "name": {
+   "en": "Showroom fit-out",
+   "ar": "تجهيز معرض"
+  },
+  "place": {
+   "en": "Dubai",
+   "ar": "دبي"
+  },
+  "date": "2026-04-23",
+  "summary": {
+   "en": "Sample showroom project.",
+   "ar": "مشروع معرض تجريبي."
+  },
+  "image": "products/m9085",
+  "gallery": [
+   "products/m9070"
+  ],
+  "published": false
+ }
+]

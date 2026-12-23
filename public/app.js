@@ -36,7 +36,7 @@ if (film) {
 
 /* motion on scroll: headings rise word by word, everything else follows in order */
 if (!still) {
-  const words = $$('h2'), parts = $$('.top p,.diary>div:first-child>:not(h2),.ev,.house>div:last-child>:not(h1,h2),.story>div>:not(h2,dl),dl div,.three>div>p,#desks li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead),#wa>*,footer .cols>*,footer .end,footer .big');
+  const words = $$('h2'), parts = $$('.top p,.diary>div:first-child>:not(h2),.ev,.house>div:last-child>:not(h1,h2),.story>div>:not(h2,dl),dl div,.three>div>p,.quote>*,.brands li,#desks li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead),#wa>*,footer .cols>*,footer .end,footer .big');
   const below = x => x.getBoundingClientRect().top > innerHeight * .92;
   const count = dd => { const m = /^(\D*)(\d+)(\D*)$/.exec(dd.textContent.trim()); if (!m) return; const from = performance.now(), step = now => { const k = Math.min(1, (now - from) / 1500); dd.textContent = m[1] + Math.round(m[2] * (1 - (1 - k) ** 4)) + m[3]; if (k < 1) requestAnimationFrame(step); }; step(from); };
   const eye = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) { if (!isIntersecting) continue; eye.unobserve(x); const kids = x.classList.contains('words') ? [...x.querySelectorAll('.w>span')] : [x]; kids.forEach((k, i) => { k.style.animationDelay = `${kids.length > 1 ? Math.min(i * 55, 600) : Math.min(n * 60, 300)}ms`; }); n++; x.classList.replace('wait', 'seen'); const dd = x.querySelector('dd'); if (dd) count(dd); } }, { rootMargin: '0px 0px -7% 0px' });
@@ -91,12 +91,14 @@ if (tune) {
   document.addEventListener('visibilitychange', () => { if (tune.getAttribute('aria-pressed') === 'true') document.hidden ? song.pause() : song.play().catch(() => {}); });
 }
 
+/* choosing a kind of event or product */
+$('#filters')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const go = () => { $$('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('[data-type]').forEach(li => { li.hidden = b.dataset.f !== 'all' && li.dataset.type !== b.dataset.f; }); }; document.startViewTransition && !still ? document.startViewTransition(go) : go(); });
+
 /* events */
 const list = $('#list');
 if (list) {
   const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   for (const li of $$('.ev[data-end]')) if (li.dataset.end >= today) li.classList.add('soon');
-  $('#filters')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const go = () => { $$('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); $$('.ev').forEach(li => { li.hidden = b.dataset.f !== 'all' && li.dataset.type !== b.dataset.f; }); }; document.startViewTransition && !still ? document.startViewTransition(go) : go(); });
 }
 
 /* the photograph or name you press carries over to the next page */
@@ -104,4 +106,4 @@ document.addEventListener('click', e => { const a = e.target.closest('.cards a,.
 const m = $('.morph'); if (m) m.style.viewTransitionName = 'morph';
 
 /* contact form opens WhatsApp with the message written */
-$('#wa')?.addEventListener('submit', e => { e.preventDefault(); const f = new FormData(e.target); location.href = `https://wa.me/${f.get('desk')}?text=${encodeURIComponent(f.get('name') + '\n\n' + f.get('msg'))}`; });
+$('#wa')?.addEventListener('submit', e => { e.preventDefault(); const f = new FormData(e.target); location.href = `https://wa.me/${f.get('desk')}?text=${encodeURIComponent([['name', 'company', 'phone', 'reason'].map(k => f.get(k)).filter(Boolean).join('\n'), f.get('msg')].join('\n\n'))}`; });

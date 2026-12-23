@@ -15,7 +15,7 @@ fs.cpSync(`${root}/src`, `${out}/admin/src`, { recursive: true });
 const save = files => { for (const [f, html] of Object.entries(files)) { const p = path.join(out, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, html); } };
 if (process.argv[2] === 'vercel') {
   // With no storage connected nobody can publish changes, so the pages can be plain files, which open fastest.
-  const files = renderSite(content), plain = process.env.VERCEL && !process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN;
+  const files = renderSite(content), plain = process.env.VERCEL && !process.env.DATABASE_URL && !process.env.BLOB_STORE_ID && !process.env.BLOB_READ_WRITE_TOKEN;
   if (plain) save(Object.fromEntries(Object.entries(files).filter(([f]) => !f.endsWith('404.html'))));
   console.log(`dist/ ready for Vercel${plain ? ' with plain pages' : ''}`); process.exit(0);
 }

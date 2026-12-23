@@ -18,7 +18,8 @@
    "lines/fabric-sofa",
    "lines/fabric-cushion",
    "lines/fabric-velvet"
-  ]
+  ],
+  "logo": "brand/upholstery-logo"
  },
  {
   "id": "fibers",
@@ -39,7 +40,8 @@
    "lines/yarn-blue",
    "lines/yarn-cones",
    "lines/yarn-line"
-  ]
+  ],
+  "logo": ""
  },
  {
   "id": "clothes",
@@ -60,7 +62,8 @@
    "lines/clothes-rolls",
    "lines/clothes-shelf",
    "lines/clothes-shop"
-  ]
+  ],
+  "logo": "brand/clothes-logo"
  },
  {
   "id": "uzbak",
@@ -85,6 +88,7 @@
    "lines/catalog-uzbak-4",
    "lines/catalog-uzbak-5",
    "lines/catalog-uzbak-6"
-  ]
+  ],
+  "logo": "brand/uzbak-logo"
  }
 ]

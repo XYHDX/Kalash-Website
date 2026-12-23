@@ -1,12 +1,14 @@
 // The one Vercel function. vercel.json sends it everything that is not a file in dist/.
-import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp'; import { dangerouslyDeleteByTag } from '@vercel/functions';
-import { createApp } from '../vercel/app.js'; import { blobStore, folderStore } from '../vercel/store.js'; import { SCHEMA } from '../src/schema.js';
+import fs from 'node:fs'; import path from 'node:path'; import sharp from 'sharp'; import { attachDatabasePool, dangerouslyDeleteByTag } from '@vercel/functions';
+import { createApp } from '../vercel/app.js'; import { blobStore, folderStore, pgStore } from '../vercel/store.js'; import { SCHEMA } from '../src/schema.js';
 
 const root = process.cwd(), env = process.env;
 const seed = Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(fs.readFileSync(path.join(root, 'content', n + '.json'), 'utf8'))]));
 const pictures = fs.globSync('*/*-480.webp', { cwd: path.join(root, 'public/img') }).map(f => f.replaceAll('\\', '/').slice(0, -9)).sort();
 // KALASH_DATA_DIR is for local runs only: a Vercel function cannot keep files.
-const store = env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? await blobStore() : env.KALASH_DATA_DIR && !env.VERCEL ? folderStore(env.KALASH_DATA_DIR) : null;
+/** A few connections, let go before the function is put to sleep. */
+async function database() { const { default: pg } = await import('pg'), pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 8000 }); attachDatabasePool(pool); pool.on('error', e => console.error(e)); return pgStore((text, values) => pool.query(text, values)); }
+const store = env.DATABASE_URL && env.VERCEL ? await database() : env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? await blobStore() : env.KALASH_DATA_DIR && !env.VERCEL ? folderStore(env.KALASH_DATA_DIR) : null;
 
 /** Real JPEG, PNG or WebP only, drawn again at every size so nothing hidden in the file survives. */
 async function shrink(bytes) {

@@ -9,13 +9,13 @@ const client = (ip = '1.1.1.1') => { let cookie = ''; const f = async (r, body, 
 const owner = client(), pw = 'a-long-password-1';
 
 test('pages show without any storage, and saving says what is missing', async () => {
-  const seed = Object.fromEntries(['events', 'products', 'lines', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, JSON.parse(fs.readFileSync(`content/${n}.json`))])), bare = createApp({ store: null, seed, setupCode: 'setup-code-for-test' });
+  const seed = Object.fromEntries(['events', 'products', 'lines', 'brands', 'projects', 'pages', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, JSON.parse(fs.readFileSync(`content/${n}.json`))])), bare = createApp({ store: null, seed, setupCode: 'setup-code-for-test' });
   assert.equal((await bare(new Request(host + '/'))).status, 200);
   const r = await bare(new Request(host + '/api/index.php?r=setup', { method: 'POST', headers: { 'X-Kalash': '1' }, body: '{}' })); assert.equal(r.status, 503); assert.equal((await r.json()).error, 'storage is not connected');
 });
 test('pages, redirects and missing pages', async () => {
   const r = await page('/'); assert.equal(r.status, 200); assert.match(await r.text(), /<html lang="ar" dir="rtl"[^>]*>[\s\S]*noindex/); assert.equal(r.headers.get('vercel-cache-tag'), 'pages'); assert.match(await (await page('/en/events/')).text(), /<html lang="en"/);
-  for (const [a, b] of [['/events', '/events/'], ['/en/uzbak', '/en/uzbak/'], ['/contact', '/contact-us/'], ['/products/', '/fabrics/']]) { const x = await page(a); assert.equal(x.status, 301, a); assert.equal(x.headers.get('location'), b); }
+  for (const [a, b] of [['/events', '/events/'], ['/en/uzbak', '/en/uzbak/'], ['/contact', '/contact-us/'], ['/products', '/products/']]) { const x = await page(a); assert.equal(x.status, 301, a); assert.equal(x.headers.get('location'), b); }
   for (const p of ['/nope/', '/../content/events.json', '/404.html', '/__proto__', '//evil.example/']) { const x = await page(p); assert.equal(x.status, 404, p); assert.equal(x.headers.get('cache-control'), 'no-store'); }
   assert.match((await page('/robots.txt')).headers.get('content-type'), /text\/plain/); assert.equal((await page('/', { method: 'POST' })).status, 405); assert.equal((await app.fetch(new Request(host + '/events/'))).status, 200);
   const old = JSON.parse(fs.readFileSync('content/posts.json')).flatMap(p => (p.oldSlugs ?? []).filter(s => s !== p.id).map(s => [s, p.id]))[0]; if (old) assert.equal((await page('/blog/' + old[0])).headers.get('location'), `/blog/${old[1]}/`);

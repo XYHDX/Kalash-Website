@@ -10,7 +10,11 @@
    "en": "New Aleppo, Cordoba Highway"
   },
   "whatsapp": "963965088828",
-  "published": true
+  "published": true,
+  "person": {
+   "ar": "",
+   "en": ""
+  }
  },
  {
   "id": "yarns",
@@ -23,7 +27,11 @@
    "en": "Sheikh Najjar, Al-Shaqif"
   },
   "whatsapp": "963933286200",
-  "published": true
+  "published": true,
+  "person": {
+   "ar": "السيد عثمان كلش",
+   "en": "Mr. Othman Kalash"
+  }
  },
  {
   "id": "upholstery",
@@ -36,7 +44,11 @@
    "en": "Bustan Al-Zahra"
   },
   "whatsapp": "963958298371",
-  "published": true
+  "published": true,
+  "person": {
+   "ar": "السيد عمر كلش",
+   "en": "Mr. Omar Kalash"
+  }
  },
  {
   "id": "clothes",
@@ -49,7 +61,11 @@
    "en": "Sheikh Najjar, Al-Shaqif"
   },
   "whatsapp": "963995666755",
-  "published": true
+  "published": true,
+  "person": {
+   "ar": "السيد حمزه كلش",
+   "en": "Mr. Hamza Kalash"
+  }
  },
  {
   "id": "trade-house",
@@ -62,6 +78,27 @@
    "en": "New Aleppo, Cordoba Highway"
   },
   "whatsapp": "963943805558",
+  "published": true,
+  "person": {
+   "ar": "السيد فاتح كلش",
+   "en": "Mr. Fateh Kalash"
+  }
+ },
+ {
+  "id": "china",
+  "name": {
+   "ar": "المصنع واللوجستيات العالمية",
+   "en": "Factory and global logistics"
+  },
+  "person": {
+   "ar": "",
+   "en": ""
+  },
+  "place": {
+   "ar": "تونغشيانغ، جياشينغ، مقاطعة تشجيانغ، الصين",
+   "en": "Tongxiang, Jiaxing, Zhejiang Province, China"
+  },
+  "whatsapp": "8615024372293",
   "published": true
  }
 ]

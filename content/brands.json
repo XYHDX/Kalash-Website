@@ -1,0 +1,17 @@
+[
+ {
+  "id": "premier",
+  "name": {
+   "ar": "بريمير",
+   "en": "Premier"
+  },
+  "summary": {
+   "en": "Premier home appliances.",
+   "ar": "بريمير للأجهزة المنزلية."
+  },
+  "logo": "brand/premier-logo",
+  "dark": true,
+  "url": "https://premier.uz/",
+  "published": true
+ }
+]

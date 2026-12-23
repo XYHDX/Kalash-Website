@@ -19,8 +19,8 @@
   "id": "hero.text",
   "group": "home",
   "value": {
-   "ar": "خيوط وأقمشة ومنسوجات من حلب، وعلاقات تجارية تتجاوز الحدود منذ عام 1995.",
-   "en": "Yarns, fabrics and textiles from Aleppo, and business relationships that cross borders since 1995."
+   "ar": "نفتح آفاقاً جديدة في عالم الخيوط والأقمشة والمنسوجات والأدوات الكهربائية، ونبني علاقات تجارية تتجاوز الحدود - بثقة، وذوق، وشراكات طويلة الأمد.",
+   "en": "We open new horizons in the world of yarns, fabrics, textiles, and electrical tools, building business relationships that transcend borders—with confidence, refined taste, and long-term partnerships."
   }
  },
  {
@@ -147,8 +147,8 @@
   "id": "story.text",
   "group": "story",
   "value": {
-   "ar": "انطلقت أولى ورشنا لدمج الذوق المتوسطي والعربي الأصيل مع أعلى معايير الجودة والمتانة الحديثة. نعمل عن قرب مع المصانع والمصنعين والشركاء التجاريين، على أساس الشفافية والموثوقية والنمو المشترك.",
-   "en": "Our first workshops joined authentic Mediterranean and Arab taste with the highest modern standards of quality and durability. We work closely with factories, manufacturers and trading partners, on transparency, reliability and mutual growth."
+   "ar": "في عام 1995، بدأت كلش مسيرتها في حلب بسوريا، إحدى أقدم عواصم حياكة النسيج في العالم. مسترشدين بالتقاليد الحرفية العميقة، انطلقت أولى ورشنا لدمج الذوق المتوسطي والعربي الأصيل مع أعلى معايير الجودة والمتانة الحديثة.",
+   "en": "In the year 1995, Kalash began its journey in Aleppo, Syria, one of the world’s ancient textile capitals. Guided by profound artisanal tradition, our workshops united authentic Mediterranean aesthetics with modern standards of durability."
   }
  },
  {
@@ -203,48 +203,48 @@
   "id": "vision.title",
   "group": "story",
   "value": {
-   "ar": "رؤيتنا",
-   "en": "Our vision"
+   "en": "Our Vision",
+   "ar": "رؤيتنا"
   }
  },
  {
   "id": "vision.text",
   "group": "story",
   "value": {
-   "ar": "ترسيخ معيار لأقمشة المفروشات يجمع بين الحرفة المتوسطية ومتطلبات التصميم المعاصر، بأقمشة تضفي جمالاً وراحة وأداءً يدوم في المنازل ومشاريع الضيافة.",
-   "en": "To set the standard for upholstery textiles that honour Mediterranean craft and meet the demands of contemporary interiors, with beauty, comfort and lasting performance for homes and hospitality."
+   "ar": "في كلش، تتمثل رؤيتنا في ترسيخ معيار لأقمشة المفروشات يجمع بين الحرفة المتوسطية ومتطلبات التصميم المعاصر. نصمّم أقمشة تضفي جمالاً وراحة وأداءً يدوم في المنازل ومشاريع الضيافة حول العالم.",
+   "en": "At Kalash, our vision is to set the standard for upholstery textiles that honour Mediterranean craft while meeting the demands of contemporary interiors. We design fabrics that bring beauty, comfort, and lasting performance to homes and hospitality projects around the world."
   }
  },
  {
   "id": "innovation.title",
   "group": "story",
   "value": {
-   "ar": "الابتكار",
-   "en": "Innovation"
+   "en": "Commitment to Innovation",
+   "ar": "الالتزام بالابتكار"
   }
  },
  {
   "id": "innovation.text",
   "group": "story",
   "value": {
-   "ar": "نستثمر باستمرار في تقنيات الحياكة والتجهيز والمواد، لتبقى مجموعاتنا متميزة جمالياً ومتينة في الاستخدام اليومي.",
-   "en": "We keep investing in weaving, finishing and materials, so our collections stay visually distinctive and engineered for everyday durability."
+   "ar": "الابتكار في صميم عمل كلش. نستثمر باستمرار في تقنيات الحياكة والتجهيز والمواد لتبقى مجموعاتنا في مقدمة اتجاهات الأثاث والضيافة. يعمل فريق التطوير لدينا على ابتكار أقمشة متميزة جمالياً ومتينة في الاستخدام اليومي.",
+   "en": "Innovation is central to how Kalash works. We continually invest in weaving, finishing, and materials so our collections stay ahead of furniture and hospitality trends. Our development teams create fabrics that are visually distinctive and engineered for everyday durability."
   }
  },
  {
   "id": "care.title",
   "group": "story",
   "value": {
-   "ar": "المسؤولية",
-   "en": "Responsibility"
+   "en": "Sustainability & Responsibility",
+   "ar": "الاستدامة والمسؤولية"
   }
  },
  {
   "id": "care.text",
   "group": "story",
   "value": {
-   "ar": "نعتبر التصنيع المسؤول جزءاً من الجودة، ونستثمر في فرق العمل والمجتمعات حول ورشنا من خلال التدريب والنمو المستدام.",
-   "en": "We treat responsible manufacturing as part of quality, and invest in the people and communities around our workshops through training and long-term growth."
+   "ar": "نعتبر التصنيع المسؤول جزءاً من الجودة. تعتمد كلش ممارسات ومواد أكثر مراعاة للحد من الأثر البيئي، ونستثمر في فرق العمل والمجتمعات حول ورشنا من خلال التدريب والنمو المستدام.",
+   "en": "We treat responsible manufacturing as part of quality. Kalash pursues more considered processes and materials to reduce environmental impact, and we invest in the people and communities around our workshops through training and long-term growth."
   }
  },
  {
@@ -267,8 +267,8 @@
   "id": "contact.name",
   "group": "contact",
   "value": {
-   "ar": "الاسم والشركة",
-   "en": "Name and company"
+   "ar": "الاسم الكامل",
+   "en": "Full name"
   }
  },
  {
@@ -445,6 +445,254 @@
   "value": {
    "ar": "لم تجد جوابك؟ اسألنا مباشرة",
    "en": "Not answered here? Ask us directly"
+  }
+ },
+ {
+  "id": "about.text",
+  "group": "story",
+  "value": {
+   "ar": "تعد «كلش» اسماً عريقاً في قطاع المنسوجات والمواد، حيث تلتزم بتوريد أقمشة وخيوط ومستلزمات صناعية عالية الجودة للشركاء عبر الأسواق الإقليمية والعالمية. نحن نعمل من منطلق إدراكنا التام بأن نجاح أي عملية تصنيعية يعتمد كلياً على ثبات جودة المواد الخام ومطابقتها لأدق المعايير.",
+   "en": "Kalash is a long-established name in the textile and materials sector, dedicated to supplying high-quality fabrics, yarns, and industrial supplies to partners across regional and global markets. We operate with the firm understanding that the success of any manufacturing process depends entirely on the consistent quality of raw materials and their adherence to the most rigorous standards."
+  }
+ },
+ {
+  "id": "about.more",
+  "group": "story",
+  "value": {
+   "ar": "على عكس الموردين التقليديين الذين ينظرون إلى المنسوجات مجرد سلع عادية، تستند فلسفتنا إلى التقييم التقني، وضمان الجودة الصارم، والرؤية الصناعية المعمقة. نحن نعمل عن قرب مع المصانع والمصنعين والشركاء التجاريين لنقدم حلولاً موثوقة تبسط عمليات الإنتاج وترتقي بجودة المنتجات النهائية. من خلال الجمع بين الإرث الصناعي والرؤية المستقبلية، تبني «كلش» علاقات عمل مستدامة قوامها الشفافية والموثوقية والنمو المشترك.",
+   "en": "Unlike traditional suppliers who view textiles merely as standard commodities, our philosophy is rooted in technical assessment, rigorous quality assurance, and deep industry insight. We work closely with factories, manufacturers, and business partners to deliver reliable solutions that streamline production processes and elevate the quality of final products. By combining industrial heritage with a forward-looking vision, Kalash builds sustainable business relationships founded on transparency, reliability, and mutual growth."
+  }
+ },
+ {
+  "id": "stat4.value",
+  "group": "story",
+  "value": {
+   "ar": "20M+",
+   "en": "20M+"
+  }
+ },
+ {
+  "id": "stat4.label",
+  "group": "story",
+  "value": {
+   "ar": "متر سعة إنتاجية سنوياً",
+   "en": "metres of output a year"
+  }
+ },
+ {
+  "id": "goals.title",
+  "group": "home",
+  "value": {
+   "ar": "رؤيتنا وأهدافنا الاستراتيجية",
+   "en": "Our vision and strategic objectives"
+  }
+ },
+ {
+  "id": "goals.text",
+  "group": "home",
+  "value": {
+   "ar": "نهدف لصياغة مستقبل صناعي مرن: مواد أفضل، وإمداد أذكى، ونمو مستدام.",
+   "en": "We aim to shape a resilient industrial future: better materials, smarter supply, and sustainable growth."
+  }
+ },
+ {
+  "id": "goal1.title",
+  "group": "home",
+  "value": {
+   "en": "Uncompromising Quality",
+   "ar": "معايير الجودة العالمية"
+  }
+ },
+ {
+  "id": "goal1.text",
+  "group": "home",
+  "value": {
+   "ar": "خضوع كافة المنتجات لاختبارات صارمة مع شهادات ISO 9001 المعترف بها دولياً.",
+   "en": "All products undergo rigorous testing and hold internationally recognized ISO 9001 certifications."
+  }
+ },
+ {
+  "id": "goal2.title",
+  "group": "home",
+  "value": {
+   "en": "Continuous Innovation",
+   "ar": "الابتكار والتجدد المستمر"
+  }
+ },
+ {
+  "id": "goal2.text",
+  "group": "home",
+  "value": {
+   "ar": "مواكبة أحدث صيحات الموضة العالمية في خواص المنتجات مع إطلاق تصاميم عصرية تناسب كافة الأذواق.",
+   "en": "Keeping pace with the latest global fashion trends in product features, while launching contemporary designs that cater to all tastes."
+  }
+ },
+ {
+  "id": "goal3.title",
+  "group": "home",
+  "value": {
+   "en": "Endless Variety",
+   "ar": "تنوع لا محدود في التشكيلات"
+  }
+ },
+ {
+  "id": "goal3.text",
+  "group": "home",
+  "value": {
+   "ar": "مخمل، شانيل، كتان، وجلد صناعي بمئات التدرجات اللونية والتراكيب لتلبية متطلبات مصانع الأثاث ودور التصميم الداخلي.",
+   "en": "From opulent velvets to breathable linens and durable PU leathers, offering infinite customization."
+  }
+ },
+ {
+  "id": "quote.text",
+  "group": "home",
+  "value": {
+   "en": "Fabrics are not merely interlaced threads; they embody the warmth, elegance, and stories lived in every home.",
+   "ar": "النسيج ليس مجرد خيوط تتقاطع، بل هو تجسيد للدفء، والأناقة، والقصص التي تعيش في كل منزل."
+  }
+ },
+ {
+  "id": "quote.by",
+  "group": "home",
+  "value": {
+   "ar": "إدارة شركة كلش العالمية للأقمشة والخيوط والأجهزة المنزلية",
+   "en": "Kalash global executive leadership"
+  }
+ },
+ {
+  "id": "brands.title",
+  "group": "home",
+  "value": {
+   "ar": "العلامات التجارية",
+   "en": "Brands"
+  }
+ },
+ {
+  "id": "brands.link",
+  "group": "home",
+  "value": {
+   "ar": "زر موقع العلامة",
+   "en": "Visit the brand"
+  }
+ },
+ {
+  "id": "nav.products",
+  "group": "menu",
+  "value": {
+   "ar": "الكتالوج",
+   "en": "Catalogue"
+  }
+ },
+ {
+  "id": "nav.projects",
+  "group": "menu",
+  "value": {
+   "ar": "المشاريع",
+   "en": "Projects"
+  }
+ },
+ {
+  "id": "products.title",
+  "group": "products",
+  "value": {
+   "ar": "كتالوج كلش الكامل",
+   "en": "The full Kalash catalogue"
+  }
+ },
+ {
+  "id": "products.text",
+  "group": "products",
+  "value": {
+   "ar": "أقمشة مفروشات وخيوط وأقمشة ملابس وأجهزة منزلية، لمصانع الأثاث ومشاريع الضيافة وتجار الجملة.",
+   "en": "Upholstery fabrics, yarns, clothes fabrics and home appliances, for furniture makers, hospitality projects and wholesale buyers."
+  }
+ },
+ {
+  "id": "products.all",
+  "group": "products",
+  "value": {
+   "ar": "كل المنتجات",
+   "en": "All products"
+  }
+ },
+ {
+  "id": "projects.text",
+  "group": "other",
+  "value": {
+   "ar": "مشاريع نُفّذت بأقمشة كلش وخيوطها.",
+   "en": "Projects made with Kalash fabrics and yarns."
+  }
+ },
+ {
+  "id": "footer.text",
+  "group": "other",
+  "value": {
+   "ar": "الوجهة الأفضل لأرقى أقمشة المفروشات. التميز العالمي في ابتكار الأقمشة منذ عام 1995.",
+   "en": "The best place for high upholstery fabrics. Global textile innovation since 1995."
+  }
+ },
+ {
+  "id": "contact.text",
+  "group": "contact",
+  "value": {
+   "ar": "تواصل معنا واطلب عروض أسعار مباشرة بالجملة والمفرق.",
+   "en": "Contact us and ask for direct wholesale and retail quotes."
+  }
+ },
+ {
+  "id": "contact.company",
+  "group": "contact",
+  "value": {
+   "ar": "اسم الشركة",
+   "en": "Company"
+  }
+ },
+ {
+  "id": "contact.phone",
+  "group": "contact",
+  "value": {
+   "ar": "رقم الهاتف أو واتساب",
+   "en": "Phone or WhatsApp"
+  }
+ },
+ {
+  "id": "contact.reason",
+  "group": "contact",
+  "value": {
+   "ar": "سبب الاستفسار",
+   "en": "Reason for contacting us"
+  }
+ },
+ {
+  "id": "contact.reasons",
+  "group": "contact",
+  "value": {
+   "ar": "شراء أقمشة بالجملة (حاويات FCL/LCL)\nطلب أقمشة بالمفرق\nطلب وكالة توزيع تجارية حصرية\nحجز موعد في جناحنا بالمعارض الدولية",
+   "en": "Wholesale Fabric Purchase (Container Load FCL/LCL)\nRetail Fabric Request\nExclusive Distribution & Agency Request\nMeeting at International Exhibition (Index Saudi, Hometex, NASTEX)"
+  }
+ },
+ {
+  "id": "contact.reply",
+  "group": "contact",
+  "value": {
+   "ar": "نرد عادةً خلال 24 ساعة على كافة الاستفسارات.",
+   "en": "We typically respond within 24 hours."
+  }
+ },
+ {
+  "id": "contact.note",
+  "group": "contact",
+  "value": {
+   "ar": "الجمعة: استفسارات الطوارئ عبر واتساب فقط.",
+   "en": "Friday: emergency WhatsApp inquiries only."
+  }
+ },
+ {
+  "id": "blog.points",
+  "group": "other",
+  "value": {
+   "ar": "أهم النقاط",
+   "en": "Key points"
   }
  }
 ]

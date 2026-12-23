@@ -24,25 +24,38 @@ export const SCHEMA = {
     f('gallery', 'images', 'صور أخرى', 'More pictures'), f('featured', 'bool', 'يظهر في الصفحة الرئيسية', 'Shown on the home page'), show] },
   lines: { label: { ar: 'القطاعات', en: 'Lines of business' }, title: 'name', image: 'image', fixed: true, fields: [
     f('name', 'text2', 'الاسم', 'Name', { required: true }), f('summary', 'long2', 'الوصف', 'Description', { required: true }), f('place', 'text2', 'المكان', 'Place'),
-    f('image', 'image', 'الصورة', 'Picture'), f('slides', 'images', 'صور الصفحة', 'Page pictures')] },
+    f('image', 'image', 'الصورة', 'Picture'), f('slides', 'images', 'صور الصفحة', 'Page pictures'), f('logo', 'image', 'شعار القطاع', 'Logo of the line')] },
+  brands: { label: { ar: 'العلامات التجارية', en: 'Brands' }, title: 'name', image: 'logo', fields: [
+    f('name', 'text2', 'الاسم', 'Name', { required: true }), f('summary', 'long2', 'الوصف', 'Description'), f('logo', 'image', 'الشعار', 'Logo', { required: true }),
+    f('dark', 'bool', 'خلفية داكنة (للشعار الأبيض)', 'Dark background (for a white logo)'), f('url', 'url', 'الموقع', 'Website'), show] },
+  projects: { label: { ar: 'المشاريع', en: 'Projects' }, title: 'name', image: 'image', fields: [
+    f('name', 'text2', 'الاسم', 'Name', { required: true }), f('place', 'text2', 'المكان', 'Place'), f('date', 'date', 'التاريخ', 'Date'), f('summary', 'long2', 'الوصف', 'Description', { required: true }),
+    f('image', 'image', 'الصورة الرئيسية', 'Main picture'), f('gallery', 'images', 'ألبوم الصور', 'Photo album'), show] },
+  pages: { label: { ar: 'صفحات إضافية', en: 'Extra pages' }, title: 'title', image: 'image', fields: [
+    f('title', 'text2', 'عنوان الصفحة', 'Page title', { required: true }), f('name', 'text2', 'الاسم في القائمة', 'Name in the menu', { required: true }), f('summary', 'long2', 'مقدمة', 'Introduction', { required: true }),
+    f('body', 'rich2', 'النص', 'Text'), f('image', 'image', 'الصورة', 'Picture'), f('gallery', 'images', 'ألبوم الصور', 'Photo album'),
+    f('menu', 'select', 'أين يظهر الرابط', 'Where the link shows', { required: true, options: { foot: { ar: 'أسفل الموقع', en: 'Footer' }, top: { ar: 'القائمة العليا وأسفل الموقع', en: 'Top menu and footer' }, none: { ar: 'لا يظهر', en: 'Nowhere' } } }), show] },
   posts: { label: { ar: 'المدونة', en: 'Journal' }, title: 'title', image: 'image', fields: [
-    f('title', 'text2', 'العنوان', 'Title', { required: true }), f('summary', 'long2', 'ملخص', 'Summary', { required: true }), f('date', 'date', 'التاريخ', 'Date'),
-    f('body', 'rich2', 'النص', 'Text', { required: true }), f('image', 'image', 'الصورة', 'Picture'), show] },
+    f('title', 'text2', 'العنوان', 'Title', { required: true }), f('summary', 'long2', 'ملخص', 'Summary', { required: true }), f('topic', 'text2', 'الموضوع', 'Topic'), f('date', 'date', 'التاريخ', 'Date'),
+    f('points', 'rich2', 'أهم النقاط', 'Key points'), f('body', 'rich2', 'النص', 'Text', { required: true }), f('image', 'image', 'الصورة', 'Picture'), show] },
   desks: { label: { ar: 'أقسام التواصل', en: 'Contact desks' }, title: 'name', fields: [
-    f('name', 'text2', 'القسم', 'Desk', { required: true }), f('place', 'text2', 'العنوان', 'Address'), f('whatsapp', 'phone', 'واتساب', 'WhatsApp', { required: true, help: { ar: 'أرقام فقط مع رمز الدولة', en: 'Digits only, with the country code' } }), show] },
+    f('name', 'text2', 'القسم', 'Desk', { required: true }), f('person', 'text2', 'المسؤول', 'Person in charge'), f('place', 'text2', 'العنوان', 'Address'), f('whatsapp', 'phone', 'واتساب', 'WhatsApp', { required: true, help: { ar: 'أرقام فقط مع رمز الدولة', en: 'Digits only, with the country code' } }), show] },
   faqs: { label: { ar: 'الأسئلة الشائعة', en: 'Common questions' }, title: 'question', fields: [
     f('question', 'text2', 'السؤال', 'Question', { required: true }), f('answer', 'long2', 'الجواب', 'Answer', { required: true }), show] },
-  texts: { label: { ar: 'نصوص الصفحات', en: 'Page texts' }, title: 'value', fixed: true, grouped: { home: { ar: 'الرئيسية', en: 'Home' }, events: { ar: 'الفعاليات', en: 'Events' }, house: { ar: 'البيت التجاري', en: 'Trade House' }, story: { ar: 'قصتنا', en: 'Our story' }, contact: { ar: 'التواصل', en: 'Contact' }, menu: { ar: 'القوائم', en: 'Menus' }, other: { ar: 'أخرى', en: 'Other' } },
+  texts: { label: { ar: 'نصوص الصفحات', en: 'Page texts' }, title: 'value', fixed: true, grouped: { home: { ar: 'الرئيسية', en: 'Home' }, events: { ar: 'الفعاليات', en: 'Events' }, house: { ar: 'البيت التجاري', en: 'Trade House' }, story: { ar: 'قصتنا', en: 'Our story' }, contact: { ar: 'التواصل', en: 'Contact' }, menu: { ar: 'القوائم', en: 'Menus' }, products: { ar: 'المنتجات', en: 'Products' }, other: { ar: 'أخرى', en: 'Other' } },
     fields: [f('value', 'long2', 'النص', 'Text', { required: true })] },
   settings: { label: { ar: 'الإعدادات', en: 'Settings' }, single: true, fields: [
     f('siteName', 'text2', 'اسم الموقع', 'Site name', { required: true }), f('email', 'text', 'البريد', 'Email'), f('phone', 'phone', 'الهاتف', 'Phone'), f('address', 'text2', 'العنوان', 'Address'),
     f('founded', 'text', 'سنة التأسيس', 'Founding year'), f('instagram', 'url', 'إنستغرام', 'Instagram'), f('facebook', 'url', 'فيسبوك', 'Facebook'), f('linkedin', 'url', 'لينكدإن', 'LinkedIn'),
     f('houseUrl', 'url', 'رابط موقع البيت التجاري', 'Trade House website', { help: { ar: 'يُترك فارغاً حتى يجهز', en: 'Leave empty until it is ready' } }),
     f('showVideo', 'bool', 'تشغيل الفيديو في واجهة الرئيسية', 'Play the video at the top of the home page', { help: { ar: 'عند الإيقاف تظهر صور القطاعات', en: 'When off, the pictures of the lines show instead' } }), f('showCursor', 'bool', 'مؤشر متحرك يتبع الفأرة', 'Moving ring that follows the mouse'), f('showMusic', 'bool', 'موسيقى هادئة مع زر إيقاف', 'Calm music with an on/off button'), f('showFaq', 'bool', 'نافذة الأسئلة الشائعة', 'Common questions pop-up'),
-    f('showLines', 'bool', 'إظهار القطاعات في الرئيسية', 'Show lines on the home page'), f('showEvents', 'bool', 'إظهار الفعاليات في الرئيسية', 'Show events on the home page'), f('showHouse', 'bool', 'إظهار البيت التجاري في الرئيسية', 'Show the Trade House on the home page'),
+    f('storyImage', 'image', 'صورة صفحة قصتنا', 'Picture at the top of Our story'), f('storyImage2', 'image', 'الصورة بجانب الأرقام', 'Picture beside the numbers'),
+    f('showLines', 'bool', 'إظهار القطاعات في الرئيسية', 'Show lines on the home page'), f('showEvents', 'bool', 'إظهار الفعاليات في الرئيسية', 'Show events on the home page'), f('showHouse', 'bool', 'إظهار البيت التجاري في الرئيسية', 'Show the Trade House on the home page'), f('showGoals', 'bool', 'إظهار رؤيتنا وأهدافنا في الرئيسية', 'Show our goals on the home page'), f('showBrands', 'bool', 'إظهار العلامات التجارية', 'Show brands'),
     f('showStory', 'bool', 'إظهار قصتنا في الرئيسية', 'Show our story on the home page'), f('showDesks', 'bool', 'إظهار التواصل في الرئيسية', 'Show contacts on the home page'), f('showBlog', 'bool', 'إظهار المدونة', 'Show the journal')] }
 };
 export const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/, IMG = /^[a-z0-9-]+\/[a-z0-9-]+$/;
+// Addresses the site already uses, so an extra page cannot take one of them.
+const TAKEN = new Set([...LINES, 'events', 'products', 'projects', 'our-story', 'contact-us', 'contact', 'contactus', 'blog', 'admin', 'api', 'en', 'img', 'fonts', 'video', 'audio', 'lines', 'index']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function validate(name, data) {
@@ -52,7 +65,7 @@ export function validate(name, data) {
   rows.forEach(r => {
     const id = s.single ? name : r?.id, bad = (k, m) => out.push(`${name}/${id}/${k}: ${m}`);
     if (!r || typeof r !== 'object') return out.push(name + ': bad row');
-    if (!s.single) { if (name !== 'texts' && !ID.test(id)) bad('id', 'bad address'); if (seen.has(id)) bad('id', 'used twice'); seen.add(id); }
+    if (!s.single) { if (name !== 'texts' && !ID.test(id)) bad('id', 'bad address'); if (seen.has(id) || (name === 'pages' && TAKEN.has(id))) bad('id', 'used twice'); seen.add(id); }
     for (const x of s.fields) {
       const v = r[x.key], two = x.type.endsWith('2');
       if (x.required && (two ? !v?.ar?.trim() || !v?.en?.trim() : !v)) { bad(x.key, 'required'); continue; }

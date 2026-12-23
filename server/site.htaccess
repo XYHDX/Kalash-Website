@@ -15,7 +15,6 @@ RewriteCond %{HTTP_HOST} !^(localhost|127\.)
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 RewriteRule ^api/(data|setup-code|seed|dev-router) - [R=404,L]
 RewriteRule ^contact(us)?/?$ /contact-us/ [R=301,L]
-RewriteRule ^products/?$ /fabrics/ [R=301,L]
 # OLD-ADDRESSES
 </IfModule>
 

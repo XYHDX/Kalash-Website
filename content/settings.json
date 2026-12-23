@@ -23,5 +23,9 @@
  "showStory": true,
  "showBlog": true,
  "showDesks": true,
- "houseUrl": ""
+ "houseUrl": "",
+ "storyImage": "lines/yarn-reels",
+ "storyImage2": "brand/egypt-hometex-counters",
+ "showGoals": true,
+ "showBrands": true
 }

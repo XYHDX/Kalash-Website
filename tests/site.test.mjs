@@ -37,7 +37,7 @@ test('dates and event order', () => {
 test('validation refuses bad rows', () => { const e = content().events[0]; for (const bad of [{ id: '../x' }, { end: '2020-01-01' }, { type: 'constructor' }, { image: '../../a' }, { name: { ar: 'x', en: '' } }]) assert.ok(validate('events', [{ ...e, ...bad }]).length, JSON.stringify(bad)); });
 
 test('the opening video and the mouse ring can be switched off in the settings', () => {
-  const read = n => JSON.parse(fs.readFileSync(`content/${n}.json`, 'utf8')), content = Object.fromEntries(['events', 'products', 'lines', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, read(n)]));
+  const read = n => JSON.parse(fs.readFileSync(`content/${n}.json`, 'utf8')), content = Object.fromEntries(['events', 'products', 'lines', 'brands', 'projects', 'pages', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, read(n)]));
   const on = renderSite(content)['index.html']; assert.match(on, /<video muted loop playsinline preload="none"/); assert.match(on, /data-look=/); assert.doesNotMatch(on, / style="/);
   for (const f of on.match(/\/video\/[a-z0-9-]+\.mp4/g)) assert.ok(fs.existsSync('public' + f), f);
   const off = renderSite({ ...content, settings: { ...content.settings, showVideo: false, showCursor: false } })['index.html']; assert.doesNotMatch(off, /<video|data-look/); assert.match(off, /class="slide on"/);
@@ -48,4 +48,10 @@ test('questions, music and the loading screen are on the page and can be switche
   for (const q of c.faqs) assert.ok(page.includes(q.question.ar), q.id);
   assert.match(page, /id="load"/); assert.match(page, /id="tune"/); assert.ok(fs.existsSync(root + 'public/audio/calm.m4a'));
   const off = renderSite({ ...c, faqs: undefined, settings: { ...c.settings, showMusic: false, showVideo: false } })['index.html']; assert.doesNotMatch(off, /id="(load|tune|faq|ask)"/);
+});
+
+test('the catalogue holds every product, and extra pages, brands and projects follow the dashboard', () => {
+  const c = content(), all = renderSite(c)['products/index.html']; for (const p of c.products.filter(p => p.published)) assert.ok(all.includes(`/products/${p.id}/`), p.id); for (const l of c.lines) assert.ok(all.includes(`data-type="${l.id}"`), l.id);
+  assert.ok(renderSite(c)['our-partners/index.html']); assert.equal(renderSite(c)['projects/index.html'], undefined, 'the sample projects stay hidden');
+  c.projects[0].published = true; assert.match(renderSite(c)['projects/index.html'], /gallery/); assert.match(renderSite(c)['index.html'], /href="\/projects\/"/);
 });

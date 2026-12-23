@@ -23,13 +23,13 @@ It runs in two places from the same code: on Vercel while the site is being prep
 
 Import the repository; `vercel.json` holds the build settings. Vercel publishes the `main` branch; other branches build as previews. The pages work at once. For the dashboard to save:
 
-1. In the project's Storage tab, create a Blob store with **Private** access and connect it to the project.
+1. In the project's Storage tab, connect a Neon Postgres database (it sets `DATABASE_URL`). The site makes its one table, `kalash_files`, by itself. A private Blob store works too, when there is no database.
 2. In Settings, Environment Variables, add `KALASH_SETUP_CODE`: a random code of 12+ characters.
 3. Redeploy, open `/admin/`, type the code and create the first account. Turn on two-step sign-in under Account.
 
-Edits, accounts and uploaded photos live in the Blob store, not in this repository, and survive every deploy. Publish shows them on the site straight away. Once something has been published, changes to `content/` in the repository no longer show there. Preview deployments share the same store if it is connected to them.
+Edits, accounts and uploaded photos live in the database, not in this repository, and survive every deploy. Publish shows them on the site straight away. Once something has been published, changes to `content/` in the repository no longer show there, except new texts, settings and sections. Preview deployments share the same database if it is connected to them.
 
-Accounts do not move to the final hosting: create them again there. Content and photos do, and must be copied from the Blob store first.
+Accounts do not move to the final hosting: create them again there. Content and photos do, and must be copied from the database first.
 
 ## Put it on the final hosting
 

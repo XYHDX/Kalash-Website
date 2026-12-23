@@ -53,8 +53,12 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
   };
   const json = async request => { let d; try { d = JSON.parse(await body(request)); } catch (e) { if (e instanceof Refused) throw e; } return d && typeof d === 'object' && !Array.isArray(d) ? d : fail(400, 'bad json'); };
 
-  const current = async n => (await readJson(store, `content/${n}.json`)).data ?? { rev: 0, data: seed[n] };
-  const published = async () => (store && (await readJson(store, 'published.json')).data) || { ...first, at: null };
+  // Sections, texts and settings that a newer version of the site brought along are added to what was saved earlier.
+  const fill = (n, data) => data === undefined ? seed[n] : n === 'settings' ? { ...seed[n], ...data } : n === 'texts' ? [...data, ...seed[n].filter(x => !data.some(y => y.id === x.id))] : data;
+  const current = async n => { const { data: d } = await readJson(store, `content/${n}.json`); return d ? { ...d, data: fill(n, d.data) } : { rev: 0, data: seed[n] }; };
+  const published = async () => { const d = store && (await readJson(store, 'published.json')).data; return d ? { ...d, content: Object.fromEntries(NAMES.map(n => [n, fill(n, d.content[n])])) } : { ...first, at: null }; };
+  // The public pages outlive a database that does not answer: last known content, not kept at the edge.
+  let known = null; const shown = async () => { try { return known = await published(); } catch (e) { console.error(e); return { ...(known ?? first), stale: true }; } };
   const check = content => { const bad = NAMES.flatMap(n => validate(n, content[n])); if (bad.length) fail(400, bad[0]); };
 
   async function api(request, url) {
@@ -142,20 +146,19 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
 
   const TYPES = { html: 'text/html; charset=utf-8', xml: 'application/xml; charset=utf-8', txt: 'text/plain; charset=utf-8' };
   // Kept at the edge for a day and dropped the moment someone publishes; browsers always ask again.
-  const kept = { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': `public, max-age=${DAY}`, 'Vercel-Cache-Tag': 'pages' };
-  const go = to => new Response(null, { status: 301, headers: { Location: to, ...kept } });
+  const keep = { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': `public, max-age=${DAY}, stale-while-revalidate=${DAY * 7}`, 'Vercel-Cache-Tag': 'pages' };
 
   async function page(path) {
-    const { content, site } = await published(), files = renderSite(content, { siteUrl: site.url, index: site.index }), has = p => Object.hasOwn(files, p);
+    const { content, site, stale } = await shown(), files = renderSite(content, { siteUrl: site.url, index: site.index }), has = p => Object.hasOwn(files, p), kept = stale ? { 'Cache-Control': 'no-store' } : keep, go = to => new Response(null, { status: 301, headers: { Location: to, ...kept } });
     let p = path.slice(1); if (p === '' || p.endsWith('/')) p += 'index.html'; else if (has(p + '/index.html')) return go(`/${p}/`);
     if (has(p) && !p.endsWith('404.html')) return new Response(files[p], { headers: { 'Content-Type': TYPES[p.split('.').pop()], ...kept } });
-    if (/^\/contact(us)?\/?$/.test(path)) return go('/contact-us/'); if (/^\/products\/?$/.test(path)) return go('/fabrics/');
+    if (/^\/contact(us)?\/?$/.test(path)) return go('/contact-us/');
     const old = /^\/blog\/([\w-]+)\/?$/.exec(path), post = old && content.posts.find(x => x.oldSlugs?.includes(old[1])); if (post && post.id !== old[1] && has(`blog/${post.id}/index.html`)) return go(`/blog/${post.id}/`);
     return new Response(files[path.startsWith('/en/') ? 'en/404.html' : '404.html'], { status: 404, headers: { 'Content-Type': TYPES.html, 'Cache-Control': 'no-store' } });
   }
   async function picture(key) {
     const r = store && await store.read(key, false); if (!r) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
-    return new Response(r.bytes, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+    return new Response(r.bytes, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', 'Vercel-CDN-Cache-Control': 'public, max-age=31536000' } });
   }
 
   return async function handle(request) {
