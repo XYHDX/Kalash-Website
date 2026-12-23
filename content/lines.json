@@ -1,0 +1,90 @@
+[
+ {
+  "id": "fabrics",
+  "name": {
+   "en": "Upholstery Fabrics",
+   "ar": "أقمشة المفروشات"
+  },
+  "place": {
+   "en": "Aleppo - Bustan Al-Zahra",
+   "ar": "حلب - بستان الزهرة"
+  },
+  "summary": {
+   "en": "Kalash supplies wholesale upholstery textiles for furniture factories, hotels, and interior contractors. Chenille, velvet, linen looks, and contract weaves ship by the metre or in full containers, with colour and hand that stay consistent from sample to shipment.",
+   "ar": "تورّد كلش أقمشة تنجيد بالجملة لمصانع الأثاث والفنادق ومتعهدي التصميم الداخلي. شانيل ومخمل ومظاهر كتان وحياكات تجارية تُشحن بالمتر أو بالحاويات الكاملة، بثبات في اللون والملمس من العينة حتى الشحنة."
+  },
+  "image": "lines/catalog-fabric-1",
+  "slides": [
+   "lines/catalog-fabric-1",
+   "lines/catalog-fabric-2",
+   "lines/catalog-fabric-3"
+  ]
+ },
+ {
+  "id": "fibers",
+  "name": {
+   "en": "Yarns",
+   "ar": "الخيوط"
+  },
+  "place": {
+   "en": "Aleppo - Sheikh Najjar - Al-Shaqif",
+   "ar": "حلب - الشيخ نجار - الشقيف"
+  },
+  "summary": {
+   "en": "Yarns on cones, bales, and bobbins for spinning mills and garment workshops. Natural and blended counts are packed for import, export, and a steady mill supply across the region.",
+   "ar": "خيوط على كونات وبالات وبكرات للمصانع وورش الملابس. عدّات طبيعية ومخلوطة تُعبَّأ للاستيراد والتصدير والتوريد المستمر للمصانع في المنطقة."
+  },
+  "image": "lines/catalog-fiber-primary",
+  "slides": [
+   "lines/catalog-fiber-1",
+   "lines/catalog-fiber-2",
+   "lines/catalog-fiber-3"
+  ]
+ },
+ {
+  "id": "clothes",
+  "name": {
+   "en": "Clothes fabrics",
+   "ar": "أقمشة الملابس"
+  },
+  "place": {
+   "en": "Aleppo - Sheikh Najjar - Al-Shaqif",
+   "ar": "حلب - الشيخ نجار - الشقيف"
+  },
+  "summary": {
+   "en": "Apparel fabrics for garment factories and fashion workshops. Plains, prints, and lined cloths for daily cutting rooms and wholesale orders, with widths and hands suited to volume production.",
+   "ar": "أقمشة ملابس لمصانع الألبسة وورش الأزياء. سادة ومطبوعات وأقمشة مبطّنة لقاعات القص اليومية وطلبات الجملة، بعروض وملامس تناسب الإنتاج الكمي."
+  },
+  "image": "lines/catalog-clothes-1",
+  "slides": [
+   "lines/catalog-clothes-1",
+   "lines/catalog-clothes-2",
+   "lines/catalog-clothes-3"
+  ]
+ },
+ {
+  "id": "uzbak",
+  "name": {
+   "ar": "البيت التجاري السوري الأوزبكي",
+   "en": "Syrian Uzbek Trade House"
+  },
+  "place": {
+   "en": "Aleppo - New Aleppo - Cordoba Autostade",
+   "ar": "حلب - حلب الجديدة - أوتستراد قرطبة"
+  },
+  "summary": {
+   "en": "The Syrian Uzbek Trade House offers home appliances and household machines for wholesale buyers. Refrigerators, washers, and everyday appliances sit beside Kalash’s textile lines under one group for regional trade.",
+   "ar": "يقدّم البيت التجاري السوري الأوزبكي أجهزة منزلية وآلات بيتية لتجار الجملة. ثلاجات وغسالات وأجهزة يومية إلى جانب خطوط كلش النسيجية تحت مجموعة واحدة للتجارة الإقليمية."
+  },
+  "image": "lines/catalog-uzbak-primary",
+  "slides": [
+   "lines/catalog-uzbak-1",
+   "lines/catalog-uzbak-2",
+   "lines/catalog-uzbak-3",
+   "lines/catalog-uzbak-4",
+   "lines/catalog-uzbak-5",
+   "lines/catalog-uzbak-6",
+   "lines/catalog-uzbak-7"
+  ]
+ }
+]

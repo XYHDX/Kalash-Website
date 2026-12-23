@@ -1,0 +1,372 @@
+[
+ {
+  "id": "nastex-2026",
+  "type": "exhibition",
+  "name": {
+   "ar": "ناستكس الدولي للنسيج",
+   "en": "NASTEX 2026 Syria"
+  },
+  "city": {
+   "ar": "دمشق",
+   "en": "Damascus"
+  },
+  "venue": {
+   "ar": "مدينة المعارض وقصر المؤتمرات، الجناح الرئيسي، بوث A10",
+   "en": "Damascus Fairgrounds and Conference Palace, Main Pavilion, Booth A10"
+  },
+  "start": "2026-07-18",
+  "end": "2026-07-21",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "الحدث النسيجي الدولي الأبرز في سوريا، يجمع أكثر من 350 مصنّعاً من 25 دولة لاستعراض أقمشة التنجيد وخيوط الحياكة والابتكارات الصناعية.",
+   "en": "Syria’s landmark international textile and fabrics exhibition, uniting 350+ manufacturers from 25 countries."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "sample-contract",
+  "type": "contract",
+  "name": {
+   "ar": "توقيع عقد توريد خيوط",
+   "en": "Yarn supply contract signing"
+  },
+  "city": {
+   "ar": "حلب",
+   "en": "Aleppo"
+  },
+  "venue": {
+   "ar": "مكان التوقيع",
+   "en": "Place of signing"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "هنا يظهر ملخص العقد والطرف الثاني وصور التوقيع كما تُدخَل من لوحة التحكم.",
+   "en": "The contract summary, the other party and the signing photos appear here as entered in the dashboard."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": false
+ },
+ {
+  "id": "egypt-home-tex-2026",
+  "type": "exhibition",
+  "name": {
+   "ar": "إيجيبت هوم تكس 2026",
+   "en": "Egypt Home Tex 2026"
+  },
+  "city": {
+   "ar": "القاهرة",
+   "en": "Cairo"
+  },
+  "venue": {
+   "ar": "قاعة 3، جناح D14",
+   "en": "Hall 3, Stand D14"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "2026",
+   "en": "2026"
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "كلش في معرض إيجيبت هوم تكس 2026 للمنسوجات المنزلية في القاهرة.",
+   "en": "Kalash at Egypt Home Tex 2026, the home textile exhibition in Cairo."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "sample-travel",
+  "type": "travel",
+  "name": {
+   "ar": "زيارة وفد كلش إلى أوزبكستان",
+   "en": "Kalash delegation visit to Uzbekistan"
+  },
+  "city": {
+   "ar": "طشقند",
+   "en": "Tashkent"
+  },
+  "venue": {
+   "ar": "محطات الرحلة",
+   "en": "Stops on the trip"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "هنا يظهر برنامج الرحلة والمحطات والصور يوماً بيوم.",
+   "en": "The itinerary, stops and photos appear here day by day."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": false
+ },
+ {
+  "id": "index-saudi",
+  "type": "exhibition",
+  "name": {
+   "ar": "إندكس السعودية",
+   "en": "Index Saudi"
+  },
+  "city": {
+   "ar": "الرياض",
+   "en": "Riyadh"
+  },
+  "venue": {
+   "ar": "واجهة الرياض للمعارض والمؤتمرات، القاعة 4، الجناح B12",
+   "en": "Riyadh Front Exhibition & Convention Center, Hall 4, Stand B12"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "سنوي",
+   "en": "Annual"
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "ملتقى كبار مهندسي الديكور الداخلي والمصممين ومتعهدي تأثيث الفنادق والمشاريع الكبرى في الخليج العربي.",
+   "en": "Connecting interior architects, designers and major hotel furniture contractors across the GCC region."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "hometex-istanbul",
+  "type": "exhibition",
+  "name": {
+   "ar": "هومتكست إسطنبول",
+   "en": "Hometex"
+  },
+  "city": {
+   "ar": "إسطنبول",
+   "en": "Istanbul"
+  },
+  "venue": {
+   "ar": "مركز إسطنبول للمعارض، القاعة 2، الجناح A08",
+   "en": "Istanbul Expo Center, Hall 2, Stand A08"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "يجمع مصنعي وموزعي وعلامات أقمشة التنجيد في أوروبا والشرق الأوسط وشمال أفريقيا.",
+   "en": "Bringing together manufacturers, distributors and upholstery brands from Europe, the Middle East and North Africa."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "sample-meeting",
+  "type": "meeting",
+  "name": {
+   "ar": "لقاء مع شركاء التوزيع",
+   "en": "Meeting with distribution partners"
+  },
+  "city": {
+   "ar": "حلب",
+   "en": "Aleppo"
+  },
+  "venue": {
+   "ar": "مكان اللقاء",
+   "en": "Place of the meeting"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "هنا يظهر موضوع اللقاء والحضور والنتائج.",
+   "en": "The subject, attendees and outcomes appear here."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": false
+ },
+ {
+  "id": "intertextile-shanghai",
+  "type": "exhibition",
+  "name": {
+   "ar": "إنترتكستايل",
+   "en": "InterTextile"
+  },
+  "city": {
+   "ar": "شنغهاي",
+   "en": "Shanghai"
+  },
+  "venue": {
+   "ar": "مركز المعارض والمؤتمرات الوطني، القاعة 5.1، جناح E34",
+   "en": "National Exhibition and Convention Center, Hall 5.1, Booth E34"
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "عرض أحدث تقنيات المعالجة والتبطين ومجموعات الجاكار لمستوردي الجملة حول العالم.",
+   "en": "Showcasing our newest technical coatings, bonded knits and jacquard collections to international wholesale buyers."
+  },
+  "body": {
+   "ar": "",
+   "en": ""
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "showroom-opening",
+  "type": "event",
+  "name": {
+   "ar": "افتتاح معرض مجموعة كلش",
+   "en": "Kalash Group showroom opening"
+  },
+  "city": {
+   "ar": "صالة كلش",
+   "en": "Our showroom"
+  },
+  "venue": {
+   "ar": "",
+   "en": ""
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "عرض اليوم الأقمشة والخيوط وأقمشة الملابس وأوزبك تحت سقف واحد، مع حديث عن التوريد والعينات وتعبئة التصدير.",
+   "en": "The day presented fabrics, fibers, clothes fabrics and Uzbak under one roof, with talks on supply, sampling and export packing."
+  },
+  "body": {
+   "en": "Kalash Group opened its showroom to mills, makers, and wholesalers. The day presented fabrics, fibers, clothes fabrics, and Uzbak under one roof, with talks on supply, sampling, and export packing. Visitors walked the four product lines, compared qualities on the table, and booked follow-up visits with the sales desk. The opening closed with a short walk through current collections and a reception for partners who work with the group across the region.",
+   "ar": "افتتحت مجموعة كلش معرضها أمام المصانع والصناع وتجار الجملة. عرض اليوم الأقمشة والخيوط وأقمشة الملابس وأوزبك تحت سقف واحد، مع حديث عن التوريد والعينات وتعبئة التصدير. تجول الزوار بين خطوط المنتجات الأربعة، وقارنوا الخامات على الطاولة، وحجزوا زيارات لاحقة مع مكتب المبيعات. اختُتم الافتتاح بجولة قصيرة في التشكيلات الحالية واستقبال للشركاء الذين يعملون مع المجموعة في المنطقة."
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ },
+ {
+  "id": "trade-day",
+  "type": "event",
+  "name": {
+   "ar": "يوم تجاري مع الصناع وتجار الجملة",
+   "en": "Trade day with makers and wholesalers"
+  },
+  "city": {
+   "ar": "صالة كلش",
+   "en": "Our showroom"
+  },
+  "venue": {
+   "ar": "",
+   "en": ""
+  },
+  "start": "",
+  "end": "",
+  "dateNote": {
+   "ar": "",
+   "en": ""
+  },
+  "partner": {
+   "ar": "",
+   "en": ""
+  },
+  "summary": {
+   "ar": "كونات وأثواب وعينات جاهزة حتى يطابق الزوار اللون والملمس والعرض قبل الطلب.",
+   "en": "Cones, rolls and finished samples set out so visitors could match colour, hand and width before ordering."
+  },
+  "body": {
+   "en": "A working day for furniture makers, garment workshops, and wholesale buyers. Kalash Group set out cones, rolls, and finished samples so visitors could match color, hand, and width before they order. Staff walked each table, answered packing questions, and took notes for later quotes. The afternoon was reserved for longer meetings with buyers who needed mixed containers across more than one product line.",
+   "ar": "يوم عمل لصانعي الأثاث وورش الملابس وتجار الجملة. وضعت مجموعة كلش الكونات والأثواب والعينات الجاهزة حتى يطابق الزوار اللون والملمس والعرض قبل الطلب. رافق الفريق كل طاولة، وأجاب عن أسئلة التعبئة، وسجّل ملاحظات لعروض الأسعار اللاحقة. خُصص بعد الظهر لاجتماعات أطول مع المشترين الذين يحتاجون حاويات مختلطة من أكثر من خط منتجات."
+  },
+  "image": "",
+  "gallery": [],
+  "published": true
+ }
+]

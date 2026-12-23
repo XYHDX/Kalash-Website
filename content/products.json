@@ -1,0 +1,1514 @@
+[
+ {
+  "id": "uzbak-side-by-side-refrigerator",
+  "line": "uzbak",
+  "code": "KL-64",
+  "name": {
+   "en": "Uzbak side-by-side refrigerator",
+   "ar": "ثلاجة أوزبك ببابين متقابلين"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Large side-by-side refrigerator with frost-free cooling for family kitchens.",
+   "ar": "ثلاجة كبيرة ببابين متقابلين وتبريد بدون ثلج للمطابخ العائلية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-side-by-side-refrigerator",
+  "gallery": [
+   "products/uzbak-side-by-side-refrigerator-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "silk-crepe-dress-fabric",
+  "line": "clothes",
+  "code": "KL-55",
+  "name": {
+   "en": "Silk crepe dress fabric",
+   "ar": "قماش حرير كريب للفساتين"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Fluid silk-crepe yardage with a soft drape for evening and occasion dresses.",
+   "ar": "قماش حرير كريب انسيابي بملمس ناعم يناسب فساتين السهرة والمناسبات."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/silk-crepe-dress-fabric",
+  "gallery": [
+   "products/silk-crepe-dress-fabric-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "combed-cotton-yarn-cones",
+  "line": "fibers",
+  "code": "KL-37",
+  "name": {
+   "en": "Combed cotton yarn, Ne 30/1, on cones",
+   "ar": "خيط قطن ممشط نمرة 30/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Combed cotton yarn wound on cones and packed in cartons for import and export. Suitable for knitting and weaving.",
+   "ar": "خيط قطن ممشط ملفوف على كونات ومعبأ في كراتين للاستيراد والتصدير. يصلح للحياكة والنسيج."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-yarn-cones",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "printed-velvet-fabric-m9071-b",
+  "line": "fabrics",
+  "code": "M9071-B",
+  "name": {
+   "en": "Printed Velvet Fabric – 100% polyester",
+   "ar": "قماش مخمل مطبوع – 100% بوليستر"
+  },
+  "collection": {
+   "en": "Printed Floral Damask Collection",
+   "ar": "مجموعة نقش دمشقي مطبوع"
+  },
+  "summary": {
+   "en": "Exquisite printed velvet fabric featuring rich color depth, opulent sheen, and exceptional hand-feel. Perfect for classic and transitional luxury upholstery settings.",
+   "ar": "قماش مخمل مطبوع فاخر يتميز بعمق ألوان استثنائي، ولمعان راقٍ، وملمس فائق النعومة. مثالي لمفروشات الأثاث الكلاسيكي والفندقي الفاخر."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9071-b",
+  "gallery": [
+   "products/m9027-a",
+   "products/m9070",
+   "products/m9082"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-front-load-washer",
+  "line": "uzbak",
+  "code": "KL-65",
+  "name": {
+   "en": "Uzbak front-load washing machine",
+   "ar": "غسالة أوزبك تحميل أمامي"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Front-load washer with a large drum and quiet spin for daily laundry.",
+   "ar": "غسالة تحميل أمامي بحوض واسع ودورة هادئة للغسيل اليومي."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-front-load-washer",
+  "gallery": [
+   "products/uzbak-front-load-washer-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "cotton-poplin-shirting",
+  "line": "clothes",
+  "code": "KL-56",
+  "name": {
+   "en": "Cotton poplin shirting",
+   "ar": "قطن بوبلين للقمصان"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Crisp cotton poplin for formal and casual shirts with a clean surface.",
+   "ar": "قطن بوبلين مشدود لتصنيع القمصان الرسمية والكاجوال بسطح نظيف."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-poplin-shirting",
+  "gallery": [
+   "products/cotton-poplin-shirting-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "carded-cotton-yarn-cones",
+  "line": "fibers",
+  "code": "KL-38",
+  "name": {
+   "en": "Carded cotton yarn, Ne 20/1, on cones",
+   "ar": "خيط قطن مسرّح نمرة 20/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Carded cotton yarn supplied on cones for weaving and knitting mills. Cartons are ready to ship.",
+   "ar": "خيط قطن مسرّح على كونات لمصانع النسيج والحياكة، والكراتين جاهزة للشحن."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-mill-yarn",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "chenille-fabric-m9027-a",
+  "line": "fabrics",
+  "code": "M9027-A",
+  "name": {
+   "en": "Chenille Fabric-100% polyester",
+   "ar": "قماش شانيل – 100% بوليستر"
+  },
+  "collection": {
+   "en": "Textured Plain Weave Collection",
+   "ar": "مجموعة حياكة سادة محبوكة الملمس"
+  },
+  "summary": {
+   "en": "Durable yarn-dyed chenille fabric with superior pile resilience and a cozy, inviting tactile experience. Resistant to everyday wear and tear.",
+   "ar": "قماش شانيل متين مصبوغ الخيوط مع مرونة فائقة للوبر وملمس دافئ ومريح. مقاوم للاحتكاك والاستخدام اليومي المتكرر."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9027-a",
+  "gallery": [
+   "products/m9080",
+   "products/m9073",
+   "products/m9072"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "wool-suiting-twill",
+  "line": "clothes",
+  "code": "KL-73",
+  "name": {
+   "en": "Wool suiting twill",
+   "ar": "صوف تويل للأزياء الرجالية"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Fine wool twill for tailored jackets, trousers, and formal suits.",
+   "ar": "صوف تويل فاخر للجاكيتات والبناطيل والبدل الرسمية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/wool-suiting-twill",
+  "gallery": [
+   "products/wool-suiting-twill-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-countertop-microwave",
+  "line": "uzbak",
+  "code": "KL-66",
+  "name": {
+   "en": "Uzbak countertop microwave",
+   "ar": "ميكروويف أوزبك للمطبخ"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Compact microwave for reheating and quick cooking on the counter.",
+   "ar": "ميكروويف مدمج للتسخين والطهي السريع على سطح المطبخ."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-countertop-microwave",
+  "gallery": [
+   "products/uzbak-countertop-microwave-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "open-end-cotton-yarn-cones",
+  "line": "fibers",
+  "code": "KL-39",
+  "name": {
+   "en": "Open-end cotton yarn, Ne 16/1, on cones",
+   "ar": "خيط قطن طرف مفتوح نمرة 16/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Open-end cotton yarn on cones for heavier knits and woven cloth. Packed for container shipment.",
+   "ar": "خيط قطن طرف مفتوح على كونات للأقمشة الأثقل، ومعبأ للشحن في الحاويات."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-thread-spools",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "linen-style-knitted-fabric-m9080",
+  "line": "fabrics",
+  "code": "M9080",
+  "name": {
+   "en": "Linen-Style Knitted Fabric-M9080",
+   "ar": "قماش تريكو مظهر كتان – M9080"
+  },
+  "collection": {
+   "en": "Knitted Heather Texture Collection",
+   "ar": "مجموعة نسيج محبوك بنمط خيوط متباينة"
+  },
+  "summary": {
+   "en": "Combines the natural visual charm of authentic linen with the wrinkle-resistant, high-tensile durability of engineered polyester knitted backing.",
+   "ar": "يجمع بين المظهر الطبيعي الساحر للكتان الأصيل ومقاومة التجاعيد والمتانة الفائقة للبوليستر المحبوك بدعامة متينة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9080",
+  "gallery": [
+   "products/m9075",
+   "products/m9085",
+   "products/n9098"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-glass-blender",
+  "line": "uzbak",
+  "code": "KL-67",
+  "name": {
+   "en": "Uzbak glass jug blender",
+   "ar": "خلاط أوزبك بكأس زجاج"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "High-speed blender with a glass jug for juices, soups, and sauces.",
+   "ar": "خلاط عالي السرعة بكأس زجاج للعصائر والشوربات والصلصات."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-glass-blender",
+  "gallery": [
+   "products/uzbak-glass-blender-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "summer-linen-apparel",
+  "line": "clothes",
+  "code": "KL-57",
+  "name": {
+   "en": "Summer linen apparel fabric",
+   "ar": "كتان صيفي للملابس"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Breathable linen for shirts, dresses, and warm-weather tailoring.",
+   "ar": "كتان قابل للتنفس للقمصان والفساتين والأزياء الصيفية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/summer-linen-apparel",
+  "gallery": [
+   "products/summer-linen-apparel-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "worsted-wool-yarn-cones",
+  "line": "fibers",
+  "code": "KL-40",
+  "name": {
+   "en": "Worsted wool yarn on cones",
+   "ar": "خيط صوف وورستد على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Worsted wool yarn wound on cones for weaving and machine knitting. Supplied in export cartons.",
+   "ar": "خيط صوف وورستد ملفوف على كونات للنسيج والحياكة الآلية، ويُورَّد في كراتين تصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/wool-yarn-cones",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "jute-style-fabric-m9075",
+  "line": "fabrics",
+  "code": "M9075",
+  "name": {
+   "en": "Jute-Style Fabric-100% polyester-M9075",
+   "ar": "قماش مظهر خيش – 100% بوليستر – M9075"
+  },
+  "collection": {
+   "en": "Rustic Slub Weave Collection",
+   "ar": "مجموعة حياكة ريفية بارزة"
+  },
+  "summary": {
+   "en": "Textured rustic weave mimicking organic jute fibers while eliminating shedding and maintaining a remarkably soft hand suitable for high-frequency seating.",
+   "ar": "حياكة ريفية بارزة تحاكي خيوط الخيش العضوي بدون تساقط الخيوط مع الحفاظ على ملمس ناعم للغاية مناسب للأثاث عالي الاستخدام."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9075",
+  "gallery": [
+   "products/m9085",
+   "products/n9098",
+   "products/m9080"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-espresso-machine",
+  "line": "uzbak",
+  "code": "KL-68",
+  "name": {
+   "en": "Uzbak espresso coffee machine",
+   "ar": "آلة قهوة إسبريسو أوزبك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Espresso machine for home coffee bars with a steam wand and portafilter.",
+   "ar": "آلة إسبريسو للمنازل مع بخار الحليب وفلتر الضغط."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-espresso-machine",
+  "gallery": [
+   "products/uzbak-espresso-machine-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "indigo-denim-jean",
+  "line": "clothes",
+  "code": "KL-58",
+  "name": {
+   "en": "Indigo denim for jeans",
+   "ar": "دنيم نيلي للجينز"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Classic indigo denim with a firm hand for jeans and workwear.",
+   "ar": "دنيم نيلي كلاسيكي بملمس متين للجينز وملابس العمل."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/indigo-denim-jean",
+  "gallery": [
+   "products/indigo-denim-jean-gallery-1"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "silk-filament-cones",
+  "line": "fibers",
+  "code": "KL-41",
+  "name": {
+   "en": "Silk filament yarn on cones",
+   "ar": "خيط حرير مستمر على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Continuous silk filament wound on cones for weaving. Cones are packed for export.",
+   "ar": "خيط حرير مستمر ملفوف على كونات للنسيج، والكونات معبأة للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/silk-thread-spools",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "linen-fabric-m9085",
+  "line": "fabrics",
+  "code": "M9085",
+  "name": {
+   "en": "Linen Fabric – 100% polyester-M9085",
+   "ar": "قماش كتان – 100% بوليستر – M9085"
+  },
+  "collection": {
+   "en": "Fine Slub Weave Collection",
+   "ar": "مجموعة حياكة كتان ناعمة"
+  },
+  "summary": {
+   "en": "Clean-lined, sophisticated slub linen aesthetic with bonded back-coating for stability during tailoring and upholstery fabrication.",
+   "ar": "مظهر كتان أنيق وراقٍ بخطوط واضحة ودعامة خلفية معالجة توفر ثباتاً فائقاً أثناء التفصيل والتنجيد."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9085",
+  "gallery": [
+   "products/m9082",
+   "products/m9071-b",
+   "products/m9072"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-canister-vacuum",
+  "line": "uzbak",
+  "code": "KL-69",
+  "name": {
+   "en": "Uzbak canister vacuum cleaner",
+   "ar": "مكنسة كهربائية أوزبك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Canister vacuum with strong suction for carpets and hard floors.",
+   "ar": "مكنسة كهربائية بقوة شفط عالية للسجاد والأرضيات الصلبة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-canister-vacuum",
+  "gallery": [
+   "products/uzbak-canister-vacuum-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "printed-viscose-fashion",
+  "line": "clothes",
+  "code": "KL-59",
+  "name": {
+   "en": "Printed viscose fashion fabric",
+   "ar": "فيسكوز مطبوع للأزياء"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Soft printed viscose for dresses, blouses, and flowing garments.",
+   "ar": "فيسكوز مطبوع ناعم للفساتين والبلوزات والملابس الانسيابية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/printed-viscose-fashion",
+  "gallery": [
+   "products/printed-viscose-fashion-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "linen-yarn-cones",
+  "line": "fibers",
+  "code": "KL-42",
+  "name": {
+   "en": "Linen yarn, Nm 26, on cones",
+   "ar": "خيط كتان نمرة 26 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Flax linen yarn on cones for weaving. Cartons are prepared for import and export.",
+   "ar": "خيط كتان على كونات للنسيج، والكراتين مجهزة للاستيراد والتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/linen-thread-spool",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "fancy-weave-chenille-fabric-m9082",
+  "line": "fabrics",
+  "code": "M9082",
+  "name": {
+   "en": "Fancy Weave Chenille Fabric-M9082",
+   "ar": "قماش شانيل بنقش فاخر – M9082"
+  },
+  "collection": {
+   "en": "Micro-geometric Jacquard Weave Collection",
+   "ar": "مجموعة جاكار هندسي ميكرو دقيق"
+  },
+  "summary": {
+   "en": "Multidimensional jacquard weave intertwining velvety chenille with subtle micro-relief motifs. Formulated for luxury residential and 5-star hotel furnishings.",
+   "ar": "حياكة جاكار متعددة الأبعاد تجمع بين الشانيل المخملي والزخارف البارزة الدقيقة. مصممة للأثاث السكني الفاخر والمشاريع الفندقية 5 نجوم."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9082",
+  "gallery": [
+   "products/m9070",
+   "products/m9027-a",
+   "products/m9073"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-built-in-dishwasher",
+  "line": "uzbak",
+  "code": "KL-70",
+  "name": {
+   "en": "Uzbak built-in dishwasher",
+   "ar": "غسالة صحون أوزبك مدمجة"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Built-in dishwasher with multiple wash programs for family kitchens.",
+   "ar": "غسالة صحون مدمجة ببرامج غسل متعددة للمطابخ العائلية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-built-in-dishwasher",
+  "gallery": [
+   "products/uzbak-built-in-dishwasher-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "evening-satin-charmeuse",
+  "line": "clothes",
+  "code": "KL-60",
+  "name": {
+   "en": "Evening satin charmeuse",
+   "ar": "ساتان شارموز للسهرة"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Glossy satin charmeuse for evening gowns, linings, and luxury sets.",
+   "ar": "ساتان شارموز لامع لفساتين السهرة والبطانات والمجموعات الفاخرة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/evening-satin-charmeuse",
+  "gallery": [
+   "products/evening-satin-charmeuse-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "jute-yarn-cones",
+  "line": "fibers",
+  "code": "KL-43",
+  "name": {
+   "en": "Jute yarn on cones",
+   "ar": "خيط جوت على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Jute yarn wound on cones for sacking, backing cloth, and cord. Ready to ship in cartons.",
+   "ar": "خيط جوت على كونات للأكياس وأقمشة التبطين والحبال، وجاهز للشحن في كراتين."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/jute-yarn-spool",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "fancy-weave-chenille-fabric-m9070",
+  "line": "fabrics",
+  "code": "M9070",
+  "name": {
+   "en": "Fancy Weave Chenille Fabric – 100% polyester- M9070",
+   "ar": "قماش شانيل بنقش فاخر – 100% بوليستر – M9070"
+  },
+  "collection": {
+   "en": "Chevron / Herringbone Texture Collection",
+   "ar": "مجموعة نقش عظم السمكة / شيفرون"
+  },
+  "summary": {
+   "en": "Intricate herringbone patterned chenille that glints subtly under interior light, providing rich visual interest and durable abrasion resistance.",
+   "ar": "قماش شانيل بنقش عظم السمكة المتطور يبرز بريقاً جذاباً تحت الإضاءة الداخلية، ويوفر متانة احتكاك عالية ومظهراً جمالياً لافتاً."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9070",
+  "gallery": [
+   "products/n9098",
+   "products/m9071-b",
+   "products/m9082"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-electric-kettle",
+  "line": "uzbak",
+  "code": "KL-71",
+  "name": {
+   "en": "Uzbak stainless electric kettle",
+   "ar": "غلاية كهربائية أوزبك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Stainless electric kettle with rapid boil for tea and instant drinks.",
+   "ar": "غلاية كهربائية استانلس بغلي سريع للشاي والمشروبات الفورية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-electric-kettle",
+  "gallery": [
+   "products/uzbak-electric-kettle-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "cotton-jersey-knit",
+  "line": "clothes",
+  "code": "KL-61",
+  "name": {
+   "en": "Cotton jersey knit",
+   "ar": "جيرسي قطني محبوك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Soft cotton jersey for T-shirts, loungewear, and knit dresses.",
+   "ar": "جيرسي قطني ناعم للتيشيرتات وملابس الاسترخاء والفساتين المحبوكة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-jersey-knit",
+  "gallery": [
+   "products/cotton-jersey-knit-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "hemp-yarn-cones",
+  "line": "fibers",
+  "code": "KL-44",
+  "name": {
+   "en": "Hemp yarn on cones",
+   "ar": "خيط قنب على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Hemp yarn on cones for weaving and technical cloth. Packed for export.",
+   "ar": "خيط قنب على كونات للنسيج والأقمشة التقنية، ومعبأ للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/mill-bobbins",
+  "gallery": [],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "jute-fabric-n9098",
+  "line": "fabrics",
+  "code": "N9098",
+  "name": {
+   "en": "Jute Fabric-100% polyester-N9098",
+   "ar": "قماش خيش منسوج – 100% بوليستر – N9098"
+  },
+  "collection": {
+   "en": "Heavy Basketweave Collection",
+   "ar": "مجموعة حياكة سلة ثقيلة (Basketweave)"
+  },
+  "summary": {
+   "en": "Substantial basketweave texture crafted with multi-tonal filaments that conceal stains and resist pet claws, perfect for high-traffic environments.",
+   "ar": "حياكة نسيج سلة متينة مصنوعة من خيوط متعددة الدرجات تخفي البقع ومقاومة لخدوش الحيوانات الأليفة، ومثالية للمساحات المزدحمة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/n9098",
+  "gallery": [
+   "products/m9073",
+   "products/m9075",
+   "products/m9080"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-electric-oven",
+  "line": "uzbak",
+  "code": "KL-72",
+  "name": {
+   "en": "Uzbak electric oven",
+   "ar": "فرن كهربائي أوزبك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Electric oven with even heat for baking, roasting, and grilled dishes.",
+   "ar": "فرن كهربائي بحرارة متساوية للخبز والشوي والأطباق المشوية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-electric-oven",
+  "gallery": [
+   "products/uzbak-electric-oven-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "silk-chiffon-overlay",
+  "line": "clothes",
+  "code": "KL-62",
+  "name": {
+   "en": "Silk chiffon overlay",
+   "ar": "شيفون حريري للطبقات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Sheer silk chiffon for overlays, scarves, and light occasion wear.",
+   "ar": "شيفون حريري شفاف للطبقات والأوشحة وملابس المناسبات الخفيفة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/silk-chiffon-overlay",
+  "gallery": [
+   "products/silk-chiffon-overlay-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "polyester-dty-cones",
+  "line": "fibers",
+  "code": "KL-45",
+  "name": {
+   "en": "Polyester DTY 150D/48F on cones",
+   "ar": "خيط بوليستر محكم 150 دنير على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Draw-textured polyester yarn on cones for knitting and weaving. Cartons are export packed.",
+   "ar": "خيط بوليستر محكم على كونات للحياكة والنسيج، والكراتين معبأة للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/polyester-yarn-cones",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "piece-dyed-plain-chenille-fabric-m9073",
+  "line": "fabrics",
+  "code": "M9073",
+  "name": {
+   "en": "Piece Dyed Plain Chenille fabric-M9073",
+   "ar": "قماش شانيل سادة مصبوغ بالقطعة – M9073"
+  },
+  "collection": {
+   "en": "Smooth Solid Chenille Collection",
+   "ar": "مجموعة شانيل ناعم سادة"
+  },
+  "summary": {
+   "en": "A smooth, solid piece-dyed chenille offering a matte velvety face with zero nap-crush issues. Soft, warm, and exceptionally pleasant to touch.",
+   "ar": "شانيل سادة مصبوغ بالقطعة يوفر وجهاً مخملياً غير لامع مع ثبات كامل للوبر وملمس دافئ وناعم للغاية."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9073",
+  "gallery": [
+   "products/m9072",
+   "products/m9027-a",
+   "products/m9070"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "uzbak-split-air-conditioner",
+  "line": "uzbak",
+  "code": "KL-74",
+  "name": {
+   "en": "Uzbak split air conditioner",
+   "ar": "مكيف سبليت أوزبك"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Wall-mounted split air conditioner for quiet cooling in living rooms.",
+   "ar": "مكيف سبليت جداري لتبريد هادئ في غرف المعيشة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/uzbak-split-air-conditioner",
+  "gallery": [
+   "products/uzbak-split-air-conditioner-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "cotton-chino-twill",
+  "line": "clothes",
+  "code": "KL-63",
+  "name": {
+   "en": "Cotton chino twill",
+   "ar": "تويل قطني للبناطيل"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Durable cotton twill for chinos, uniforms, and casual trousers.",
+   "ar": "تويل قطني متين للبناطيل الكاجوال واليونيفورم والشينو."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/cotton-chino-twill",
+  "gallery": [
+   "products/cotton-chino-twill-gallery-1"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "polyester-staple-bales",
+  "line": "fibers",
+  "code": "KL-46",
+  "name": {
+   "en": "Polyester staple fiber, 1.4D x 38 mm, in bales",
+   "ar": "خيوط بوليستر قصيرة 1.4 دنير في بالات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Polyester staple fiber pressed into export bales for spinning mills.",
+   "ar": "خيوط بوليستر قصيرة مكبوسة في بالات تصدير لمصانع الغزل."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/rayon-fibre",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "velvet-fabric-m9072",
+  "line": "fabrics",
+  "code": "M9072",
+  "name": {
+   "en": "Velvet Fabric-100% polyester-M9072",
+   "ar": "قماش مخمل – 100% بوليستر – M9072"
+  },
+  "collection": {
+   "en": "Solid Micro-Velvet Collection",
+   "ar": "مجموعة مخمل سادة ناعم"
+  },
+  "summary": {
+   "en": "Sumptuous micro-velvet engineered with anti-static and water-repellent finishing for effortless maintenance without compromising softness.",
+   "ar": "قماش مايكرو مخمل فخم معالج ضد الكهرباء الساكنة ومقاوم للماء لسهولة التنظيف دون المساومة على النعومة والفخامة."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/m9072",
+  "gallery": [
+   "products/m9071-b",
+   "products/m9082",
+   "products/m9073"
+  ],
+  "featured": true,
+  "published": true
+ },
+ {
+  "id": "nylon-dty-cones",
+  "line": "fibers",
+  "code": "KL-47",
+  "name": {
+   "en": "Polyamide DTY 70D/24F on cones",
+   "ar": "خيط بولي أميد محكم 70 دنير على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Textured polyamide yarn on cones for hosiery and warp knitting. Packed for shipment.",
+   "ar": "خيط بولي أميد محكم على كونات للجوارب والحياكة السدوية، ومعبأ للشحن."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/red-yarn",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "artificial-leather-fabric-m9077",
+  "line": "fabrics",
+  "code": "M9077",
+  "name": {
+   "en": "Artificial Leather Fabric-100% polyester-M9077",
+   "ar": "قماش جلد صناعي – 100% بوليستر – M9077"
+  },
+  "collection": {
+   "en": "Fine Grain Leather Look Collection",
+   "ar": "مجموعة مظهر جلد عجل بحبيبات دقيقة"
+  },
+  "summary": {
+   "en": "Breathable faux leather with an authentic calfskin grain, anti-scratch surface layer, and easy wipe-clean performance.",
+   "ar": "جلد صناعي قابل للتنفس مع ملمس جلد العجل الطبيعي وطبقة مقاومة للخدش وقابلة للمسح والتنظيف بسهولة."
+  },
+  "badge": {
+   "en": "Collection 2025",
+   "ar": "تشكيلة 2025"
+  },
+  "image": "products/m9077",
+  "gallery": [
+   "products/m9043",
+   "products/m9079",
+   "products/m9058"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "acrylic-yarn-cones",
+  "line": "fibers",
+  "code": "KL-48",
+  "name": {
+   "en": "Acrylic yarn, Nm 32/2, on cones",
+   "ar": "خيط أكريليك نمرة 32/2 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Acrylic yarn on cones for knitting. Cartons are ready for import and export.",
+   "ar": "خيط أكريليك على كونات للحياكة، والكراتين جاهزة للاستيراد والتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/acrylic-yarn",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "velvet-fabric-m9079",
+  "line": "fabrics",
+  "code": "M9079",
+  "name": {
+   "en": "Velvet Fabric-100% polyester-M9079",
+   "ar": "قماش مخمل – 100% بوليستر – M9079"
+  },
+  "collection": {
+   "en": "Lustrous Solid Velvet Collection",
+   "ar": "مجموعة مخمل سادة بلمعان راقٍ"
+  },
+  "summary": {
+   "en": "A deeply pigmented, high-density velvet with superior drape and light-reflective pile suitable for bespoke furniture makers.",
+   "ar": "مخمل عالي الكثافة مصبوغ بعمق، مع انسيابية ممتازة ووبر عاكس للضوء مصمم لصانعي الأثاث الفاخر والتصميم الداخلي."
+  },
+  "badge": {
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
+  },
+  "image": "products/m9079",
+  "gallery": [
+   "products/m9068",
+   "products/m9058",
+   "products/m9056"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "viscose-yarn-cones",
+  "line": "fibers",
+  "code": "KL-49",
+  "name": {
+   "en": "Viscose yarn, Ne 30/1, on cones",
+   "ar": "خيط فسكوز نمرة 30/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Viscose yarn wound on cones for weaving and knitting. Export cartons.",
+   "ar": "خيط فسكوز ملفوف على كونات للنسيج والحياكة، في كراتين تصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/rayon-sample",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "chenille-fabric-yarn-dyed-9092-d",
+  "line": "fabrics",
+  "code": "9092-D",
+  "name": {
+   "en": "Chenille Fabric-yarn-dyed chenille weave",
+   "ar": "قماش شانيل منسوج مصبوغ الخيوط"
+  },
+  "collection": {
+   "en": "Multi-ply Melange Collection",
+   "ar": "مجموعة ميلانج متعدد الخيوط"
+  },
+  "summary": {
+   "en": "Two-tone melange chenille woven with intertwined colored yarns, bringing rich textural warmth and high rub-count durability.",
+   "ar": "شانيل ميلانج ثنائي الدرجات منسوج بخيوط ملونة متداخلة، يمنح دفئاً ملموساً ومتانة عالية لتحمل الاستخدام الشاق."
+  },
+  "badge": {
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
+  },
+  "image": "products/9092-d",
+  "gallery": [
+   "products/n9098",
+   "products/m9075",
+   "products/m9080"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "modal-yarn-cones",
+  "line": "fibers",
+  "code": "KL-50",
+  "name": {
+   "en": "Modal yarn, Ne 40/1, on cones",
+   "ar": "خيط مودال نمرة 40/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Modal yarn on cones for fine knitting. Packed for shipment.",
+   "ar": "خيط مودال على كونات للحياكة الناعمة، ومعبأ للشحن."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/knitting-yarn",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "velvet-fabric-m9068",
+  "line": "fabrics",
+  "code": "M9068",
+  "name": {
+   "en": "Velvet Fabric-100% polyester-M9068",
+   "ar": "قماش مخمل حريري – 100% بوليستر – M9068"
+  },
+  "collection": {
+   "en": "Heavy Silk-Feel Velvet Collection",
+   "ar": "مجموعة مخمل ثقيل بملمس الحرير"
+  },
+  "summary": {
+   "en": "Heavy silk-feel velvet with dense short pile, offering exceptional color fastness and unmatched silky tactile comfort.",
+   "ar": "مخمل ثقيل بملمس الحرير ووبر قصير كثيف، يوفر ثباتاً استثنائياً للألوان وراحة ملمس حريرية لا مثيل لها."
+  },
+  "badge": {
+   "en": "Exclusive",
+   "ar": "حصري"
+  },
+  "image": "products/m9068",
+  "gallery": [
+   "products/m9058",
+   "products/m9079",
+   "products/m9010-c"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "lyocell-yarn-cones",
+  "line": "fibers",
+  "code": "KL-51",
+  "name": {
+   "en": "Lyocell yarn, Ne 30/1, on cones",
+   "ar": "خيط ليوسيل نمرة 30/1 على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Lyocell yarn on cones for weaving and knitting. Cartons are ready to export.",
+   "ar": "خيط ليوسيل على كونات للنسيج والحياكة، والكراتين جاهزة للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/colored-bobbins",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "germany-velvet-fabric-m9058",
+  "line": "fabrics",
+  "code": "M9058",
+  "name": {
+   "en": "Germany Velvet Fabric-100% polyester-M9058",
+   "ar": "قماش مخمل ألماني – 100% بوليستر – M9058"
+  },
+  "collection": {
+   "en": "European Mohair-Look Velvet Collection",
+   "ar": "مجموعة مخمل بمظهر موهير أوروبي"
+  },
+  "summary": {
+   "en": "Engineered following European heritage velvet traditions, featuring extra-thick backing for crisp tailoring and structural resilience.",
+   "ar": "مصنوع وفق تقاليد المخمل الأوروبية العريقة، مع بطانة خلفية سميكة لقص وتفصيل متقن ومتانة هيكلية دائمة."
+  },
+  "badge": {
+   "en": "German Weave",
+   "ar": "حياكة ألمانية"
+  },
+  "image": "products/m9058",
+  "gallery": [
+   "products/m9068",
+   "products/m9079",
+   "products/m9056"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "polypropylene-yarn-cones",
+  "line": "fibers",
+  "code": "KL-52",
+  "name": {
+   "en": "Polypropylene yarn on cones",
+   "ar": "خيط بولي بروبيلين على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Polypropylene yarn on cones for technical textiles and bags. Packed for export.",
+   "ar": "خيط بولي بروبيلين على كونات للمنسوجات التقنية والأكياس، ومعبأ للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/polyester-yarn-cones",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "velvet-embossed-fabric-m9056",
+  "line": "fabrics",
+  "code": "M9056",
+  "name": {
+   "en": "Velvet Embossed Fabric-100% polyester-M9056",
+   "ar": "قماش مخمل منقوش ثلاثي الأبعاد – 100% بوليستر – M9056"
+  },
+  "collection": {
+   "en": "Thermal Embossed Relief Collection",
+   "ar": "مجموعة نقش حراري بارز ثلاثي الأبعاد"
+  },
+  "summary": {
+   "en": "Thermally embossed velvet with geometric 3D relief detailing that holds its crisp pattern permanently through heavy commercial usage.",
+   "ar": "مخمل منقوش حرارياً بتفاصيل هندسية ثلاثية الأبعاد تحافظ على شكلها ونقشها الواضح بصورة دائمة حتى مع الاستخدام المكثف."
+  },
+  "badge": {
+   "en": "3D Embossed",
+   "ar": "نقش ثلاثي الأبعاد"
+  },
+  "image": "products/m9056",
+  "gallery": [
+   "products/m9010-c",
+   "products/m9058",
+   "products/m9079"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "elastane-covered-yarn-cones",
+  "line": "fibers",
+  "code": "KL-53",
+  "name": {
+   "en": "Elastane covered yarn, 40D, on cones",
+   "ar": "خيط إيلاستين مغطى 40 دنير على كونات"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Covered elastane yarn on cones for stretch knitting. Cartons are ready to ship.",
+   "ar": "خيط إيلاستين مغطى على كونات لحياكة الأقمشة المطاطة، والكراتين جاهزة للشحن."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/red-yarn",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "velvet-bronze-fabric-m9010-c",
+  "line": "fabrics",
+  "code": "M9010-C",
+  "name": {
+   "en": "Velvet Bronze Fabric - 100% polyester",
+   "ar": "قماش مخمل برونزي معتق – 100% بوليستر"
+  },
+  "collection": {
+   "en": "Bronzed Patina Texture Collection",
+   "ar": "مجموعة مظهر برونزي معتق"
+  },
+  "summary": {
+   "en": "Subtle bronzed foil transfer on matte velvet face creating an aged antique metallic sheen that enhances dim ambiance lighting.",
+   "ar": "طباعة رقائق برونزية ناعمة على وجه مخملي غير لامع تُضفي بريقاً عتيقاً ساحراً يعكس الإضاءة الخافتة بأناقة."
+  },
+  "badge": {
+   "en": "Metallic Sheen",
+   "ar": "بريق ميتاليك"
+  },
+  "image": "products/m9010-c",
+  "gallery": [
+   "products/m9056",
+   "products/m9068",
+   "products/m9077"
+  ],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "glass-fiber-roving-spools",
+  "line": "fibers",
+  "code": "KL-54",
+  "name": {
+   "en": "Glass fiber roving on export spools",
+   "ar": "رفينغ خيوط زجاج على بكرات تصدير"
+  },
+  "collection": {
+   "en": "",
+   "ar": ""
+  },
+  "summary": {
+   "en": "Glass fiber roving wound on spools for composites. Spools are packed for export.",
+   "ar": "رفينغ خيوط زجاج ملفوف على بكرات للمواد المركبة، والبكرات معبأة للتصدير."
+  },
+  "badge": {
+   "en": "",
+   "ar": ""
+  },
+  "image": "products/colored-bobbins",
+  "gallery": [],
+  "featured": false,
+  "published": true
+ },
+ {
+  "id": "artificial-leather-pvc-fabric-m9043",
+  "line": "fabrics",
+  "code": "M9043",
+  "name": {
+   "en": "Artificial Leather PVC Fabric – Waterproof & Durable for Multiple Uses - M9043",
+   "ar": "قماش جلد صناعي PVC مقاوم للماء – متعدد الاستخدامات – M9043"
+  },
+  "collection": {
+   "en": "Matte Nappa Grain Collection",
+   "ar": "مجموعة ملمس نابا ناعم غير لامع"
+  },
+  "summary": {
+   "en": "Heavy-duty waterproof PVC fabric engineered with anti-bacterial, UV-resistant, and flame-retardant properties for demanding contract environments.",
+   "ar": "قماش PVC شديد التحمل ومقاوم للماء مع خصائص مضادة للبكتيريا ومقاومة للأشعة فوق البنفسجية والاشتعال لتلبية متطلبات المشاريع التجارية الصارمة."
+  },
+  "badge": {
+   "en": "Waterproof",
+   "ar": "مقاوم للماء"
+  },
+  "image": "products/m9043",
+  "gallery": [
+   "products/m9077",
+   "products/m9079",
+   "products/m9058"
+  ],
+  "featured": false,
+  "published": true
+ }
+]

@@ -1,0 +1,67 @@
+[
+ {
+  "id": "administration",
+  "name": {
+   "ar": "الإدارة العامة",
+   "en": "General administration"
+  },
+  "place": {
+   "ar": "حلب الجديدة، أوتستراد قرطبة",
+   "en": "New Aleppo, Cordoba Highway"
+  },
+  "whatsapp": "963965088828",
+  "published": true
+ },
+ {
+  "id": "yarns",
+  "name": {
+   "ar": "مبيعات الخيوط",
+   "en": "Yarn sales"
+  },
+  "place": {
+   "ar": "الشيخ نجار، الشقيف",
+   "en": "Sheikh Najjar, Al-Shaqif"
+  },
+  "whatsapp": "963933286200",
+  "published": true
+ },
+ {
+  "id": "upholstery",
+  "name": {
+   "ar": "مبيعات أقمشة المفروشات",
+   "en": "Upholstery sales"
+  },
+  "place": {
+   "ar": "بستان الزهرة",
+   "en": "Bustan Al-Zahra"
+  },
+  "whatsapp": "963958298371",
+  "published": true
+ },
+ {
+  "id": "clothes",
+  "name": {
+   "ar": "مبيعات أقمشة الملابس",
+   "en": "Clothes fabric sales"
+  },
+  "place": {
+   "ar": "الشيخ نجار، الشقيف",
+   "en": "Sheikh Najjar, Al-Shaqif"
+  },
+  "whatsapp": "963995666755",
+  "published": true
+ },
+ {
+  "id": "trade-house",
+  "name": {
+   "ar": "مبيعات البيت الأوزبكي",
+   "en": "Uzbek house sales"
+  },
+  "place": {
+   "ar": "حلب الجديدة، أوتستراد قرطبة",
+   "en": "New Aleppo, Cordoba Highway"
+  },
+  "whatsapp": "963943805558",
+  "published": true
+ }
+]

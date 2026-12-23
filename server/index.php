@@ -1,0 +1,165 @@
+<?php
+// Kalash dashboard API. Plain PHP 8.1+, no database: everything is kept in files under
+// data/, each starting with a guard line so it can never be read from a browser.
+declare(strict_types=1);
+ini_set('display_errors', '0');
+const GUARD = "<?php http_response_code(404); exit; ?>\n";
+const NAMES = ['events', 'products', 'lines', 'posts', 'desks', 'texts', 'settings'];
+$ROOT = dirname(__DIR__);
+$DATA = getenv('KALASH_DATA_DIR') ?: __DIR__ . '/data';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+function out(mixed $d, int $code = 200): never { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
+function fail(int $code, string $why): never { out(['error' => $why], $code); }
+function load(string $f, mixed $or = null): mixed {
+  global $DATA; $p = "$DATA/$f.php"; if (!is_file($p)) return $or;
+  $raw = file_get_contents($p); return json_decode(substr($raw, strlen(GUARD)), true) ?? $or;
+}
+function put(string $path, string $bytes): void {
+  if (!is_dir(dirname($path)) && !mkdir(dirname($path), 0755, true) && !is_dir(dirname($path))) fail(500, 'folder');
+  $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+  if (file_put_contents($tmp, $bytes) !== strlen($bytes) || !rename($tmp, $path)) { @unlink($tmp); fail(500, 'write'); }
+}
+function save(string $f, mixed $d): void { global $DATA; put("$DATA/$f.php", GUARD . json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); }
+function body(int $max = 2_000_000): array {
+  $raw = file_get_contents('php://input', false, null, 0, $max + 1); if (strlen($raw) > $max) fail(413, 'too large');
+  $d = json_decode($raw, true, 64); if (!is_array($d)) fail(400, 'bad json'); return $d;
+}
+function base32(string $s): string { $a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; $b = ''; foreach (str_split($s) as $c) $b .= str_pad(decbin(ord($c)), 8, '0', STR_PAD_LEFT); $o = ''; foreach (str_split($b, 5) as $x) $o .= $a[bindec(str_pad($x, 5, '0'))]; return $o; }
+function unbase32(string $s): string { $b = ''; foreach (str_split($s) as $c) $b .= str_pad(decbin(strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', $c)), 5, '0', STR_PAD_LEFT); $o = ''; foreach (str_split($b, 8) as $x) if (strlen($x) === 8) $o .= chr(bindec($x)); return $o; }
+/** Returns the time step a code belongs to, or 0. */
+function totp(string $secret, string $code): int {
+  if (!preg_match('/^\d{6}$/', $code)) return 0; $now = intdiv(time(), 30);
+  for ($t = $now - 1; $t <= $now + 1; $t++) { $h = hash_hmac('sha1', pack('J', $t), unbase32($secret), true); $o = ord($h[19]) & 15; $n = (unpack('N', substr($h, $o, 4))[1] & 0x7fffffff) % 1000000; if (hash_equals(str_pad((string)$n, 6, '0', STR_PAD_LEFT), $code)) return $t; }
+  return 0;
+}
+function goodPassword(mixed $p): bool { return is_string($p) && mb_strlen($p) >= 12 && strlen($p) <= 200; }
+function goodUser(mixed $u): bool { return is_string($u) && preg_match('/^[a-z0-9._-]{3,40}$/', $u) === 1; }
+
+$r = $_GET['r'] ?? ''; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
+// Writes must come from the dashboard itself: same site, and a header a foreign form cannot send.
+if ($post) {
+  if (($_SERVER['HTTP_X_KALASH'] ?? '') !== '1') fail(403, 'origin');
+  $o = $_SERVER['HTTP_ORIGIN'] ?? ''; if ($o !== '' && parse_url($o, PHP_URL_HOST) . (parse_url($o, PHP_URL_PORT) ? ':' . parse_url($o, PHP_URL_PORT) : '') !== ($_SERVER['HTTP_HOST'] ?? '')) fail(403, 'origin');
+}
+if (!is_dir($DATA) && !@mkdir($DATA, 0700, true)) fail(500, 'data folder is not writable');
+if (!is_file("$DATA/.htaccess")) put("$DATA/.htaccess", "Require all denied\n");
+
+// one writer at a time
+$lock = fopen("$DATA/lock.php", 'c'); if ($post) flock($lock, LOCK_EX);
+
+if (!is_dir("$DATA/sessions")) mkdir("$DATA/sessions", 0700, true);
+$https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+session_save_path("$DATA/sessions"); session_name('kalash');
+ini_set('session.use_strict_mode', '1'); ini_set('session.gc_maxlifetime', '28800');
+session_set_cookie_params(['path' => '/api/', 'httponly' => true, 'secure' => $https, 'samesite' => 'Strict']);
+session_start();
+
+$users = load('users', []);
+$me = null;
+if (isset($_SESSION['u'], $users[$_SESSION['u']]) && $_SESSION['v'] === $users[$_SESSION['u']]['v'] && time() - $_SESSION['t'] < 28800) { $me = $_SESSION['u']; $_SESSION['t'] = time(); }
+function enter(string $u, int $v): void { session_regenerate_id(true); $_SESSION = ['u' => $u, 'v' => $v, 't' => time()]; }
+
+if ($r === 'me') out(['user' => $me, 'role' => $me ? $users[$me]['role'] : null, 'totp' => $me ? !empty($users[$me]['totp']) : false, 'setup' => !$users]);
+
+if ($r === 'setup' && $post) {
+  // The first account needs a code that only someone with FTP access can place: api/setup-code.txt
+  $f = __DIR__ . '/setup-code.txt'; $code = is_file($f) ? trim((string)file_get_contents($f)) : '';
+  $d = body(); if ($users) fail(403, 'already set up');
+  if (strlen($code) < 12) fail(403, 'setup code file missing or shorter than 12 characters');
+  if (!is_string($d['code'] ?? null) || !hash_equals($code, $d['code'])) { sleep(1); fail(403, 'wrong setup code'); }
+  if (!goodUser($d['user'] ?? null) || !goodPassword($d['password'] ?? null)) fail(400, 'account');
+  $users[$d['user']] = ['hash' => password_hash($d['password'], PASSWORD_DEFAULT), 'role' => 'owner', 'v' => 1];
+  save('users', $users); @unlink($f); enter($d['user'], 1); out(['ok' => true]);
+}
+if ($r === 'login' && $post) {
+  $d = body(); $u = is_string($d['user'] ?? null) ? strtolower($d['user']) : ''; $tries = load('tries', []); $now = time();
+  $tries = array_filter($tries, fn($x) => $x[1] > $now - 900);
+  $keys = ['u' . hash('sha256', $u), 'i' . hash('sha256', $_SERVER['REMOTE_ADDR'] ?? '')];
+  if (($tries[$keys[0]][0] ?? 0) >= 6 || ($tries[$keys[1]][0] ?? 0) >= 20) fail(429, 'wait');
+  $x = $users[$u] ?? null;
+  $ok = password_verify(is_string($d['password'] ?? null) ? $d['password'] : '', $x['hash'] ?? '$2y$10$GNms9OHgiQ3UI40p5/u/jOKOe2UWdSWGgXp7B4sDYnGmY99idDUei') && $x;
+  $step = 0; if ($ok && !empty($x['totp'])) {
+    if (($d['code'] ?? '') === '') fail(401, 'code');
+    $step = totp($x['totp'], (string)$d['code']); $ok = $step > ($x['step'] ?? 0);
+  }
+  if (!$ok) { foreach ($keys as $k) $tries[$k] = [($tries[$k][0] ?? 0) + 1, $now]; save('tries', $tries); fail(401, 'login'); }
+  unset($tries[$keys[0]]); save('tries', $tries); if ($step) { $users[$u]['step'] = $step; save('users', $users); }
+  enter($u, $x['v']); out(['ok' => true]);
+}
+if (!$me) fail(401, 'signed out');
+$owner = $users[$me]['role'] === 'owner';
+
+$seed = function () { static $s; return $s ??= json_decode(substr((string)@file_get_contents(__DIR__ . '/seed.php'), strlen(GUARD)), true) ?: ['content' => [], 'site' => ['url' => '', 'index' => false]]; };
+$get = fn(string $n) => load("content/$n") ?? ['rev' => 0, 'data' => $seed()['content'][$n] ?? null];
+
+switch ($r) {
+  case 'logout': if (!$post) fail(405, 'method'); $_SESSION = []; session_destroy(); out(['ok' => true]);
+
+  case 'content':
+    $o = []; foreach (NAMES as $n) $o[$n] = $get($n);
+    out(['content' => $o, 'site' => load('site') ?? $seed()['site'], 'published' => load('published', ['at' => null])['at']]);
+
+  case 'save':
+    if (!$post) fail(405, 'method'); $d = body(); $n = $d['name'] ?? '';
+    if (!in_array($n, NAMES, true) || !is_array($d['data'] ?? null)) fail(400, 'collection');
+    if ($n === 'settings' && !$owner) fail(403, 'owner only');
+    if ($n !== 'settings') foreach ($d['data'] as $row) if (!is_array($row) || !preg_match($n === 'texts' ? '/^[a-z0-9.]+$/' : '/^[a-z0-9]+(-[a-z0-9]+)*$/', (string)($row['id'] ?? ''))) fail(400, 'id');
+    $old = $get($n); if ($old['rev'] !== ($d['rev'] ?? null)) fail(409, 'changed by someone else');
+    save("history/$n-" . gmdate('Ymd-His') . '-' . $old['rev'], $old + ['by' => $me]);
+    $h = glob("$DATA/history/$n-*.php") ?: []; sort($h); foreach (array_slice($h, 0, -30) as $f) @unlink($f);
+    save("content/$n", ['rev' => $old['rev'] + 1, 'data' => $d['data']]); out(['rev' => $old['rev'] + 1]);
+
+  case 'media':
+    if (!$post) { $l = []; foreach (glob("$ROOT/img/*/*-480.webp") ?: [] as $f) $l[] = [substr($f, strlen("$ROOT/img/"), -9), filemtime($f)]; usort($l, fn($a, $b) => $b[1] <=> $a[1]); out(array_column($l, 0)); }
+    $raw = file_get_contents('php://input', false, null, 0, 12_000_001); if (strlen($raw) > 12_000_000) fail(413, 'too large');
+    $i = @getimagesizefromstring($raw); if (!$i || !in_array($i[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $i[0] * $i[1] > 40_000_000) fail(400, 'picture');
+    if (!function_exists('imagewebp')) fail(500, 'this hosting has no WebP support in PHP');
+    $im = @imagecreatefromstring($raw); if (!$im) fail(400, 'picture');
+    $name = trim(substr(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)($_GET['name'] ?? ''))), 0, 40), '-') ?: 'photo'; $name = 'uploads/' . $name . '-' . bin2hex(random_bytes(4));
+    foreach ([480, 1000] as $w) {
+      $k = min(1, $w / $i[0], $w * 1.5 / $i[1]); $W = max(1, (int)round($i[0] * $k)); $H = max(1, (int)round($i[1] * $k));
+      $c = imagecreatetruecolor($W, $H); imagefill($c, 0, 0, imagecolorallocate($c, 255, 255, 255)); imagecopyresampled($c, $im, 0, 0, 0, 0, $W, $H, $i[0], $i[1]);
+      ob_start(); imagewebp($c, null, 78); put("$ROOT/img/$name-$w.webp", ob_get_clean());
+    }
+    out(['name' => $name]);
+
+  case 'publish':
+    if (!$post) fail(405, 'method'); $d = body(30_000_000); $files = $d['files'] ?? null; $site = $d['site'] ?? [];
+    if (!is_array($files) || !isset($files['index.html'], $files['en/index.html'])) fail(400, 'files');
+    $url = (string)($site['url'] ?? ''); if ($url !== '' && !preg_match('~^https?://[a-z0-9.:-]+$~i', $url)) fail(400, 'address');
+    foreach ($files as $p => $x) if (!is_string($x) || !preg_match('~^(?:(?!api/|admin/|img/|fonts/)(?:[a-z0-9-]+/)*(?:index|404)\.html|robots\.txt|llms\.txt|sitemap\.xml)$~', (string)$p)) fail(400, 'path ' . $p);
+    $before = load('published', ['files' => []])['files'];
+    foreach ($files as $p => $x) put("$ROOT/$p", $x);
+    foreach (array_diff($before, array_keys($files)) as $p) { @unlink("$ROOT/$p"); @rmdir(dirname("$ROOT/$p")); }
+    save('site', ['url' => $url, 'index' => ($site['index'] ?? false) === true]);
+    save('published', ['at' => gmdate('c'), 'by' => $me, 'files' => array_keys($files)]); out(['ok' => true, 'at' => gmdate('c')]);
+
+  case 'password':
+    if (!$post) fail(405, 'method'); $d = body();
+    if (!password_verify((string)($d['old'] ?? ''), $users[$me]['hash'])) { sleep(1); fail(403, 'password'); }
+    if (!goodPassword($d['password'] ?? null)) fail(400, 'account');
+    $users[$me]['hash'] = password_hash($d['password'], PASSWORD_DEFAULT); $users[$me]['v']++; save('users', $users); enter($me, $users[$me]['v']); out(['ok' => true]);
+
+  case 'totp':
+    if (!$post) fail(405, 'method'); $d = body();
+    if (!password_verify((string)($d['old'] ?? ''), $users[$me]['hash'])) { sleep(1); fail(403, 'password'); }
+    if (!empty($d['off'])) { unset($users[$me]['totp'], $users[$me]['step']); save('users', $users); out(['ok' => true]); }
+    if (empty($d['code'])) { $_SESSION['totp'] = base32(random_bytes(20)); out(['secret' => $_SESSION['totp']]); }
+    $step = isset($_SESSION['totp']) ? totp($_SESSION['totp'], (string)$d['code']) : 0; if (!$step) fail(400, 'code');
+    $users[$me]['totp'] = $_SESSION['totp']; $users[$me]['step'] = $step; unset($_SESSION['totp']); save('users', $users); out(['ok' => true]);
+
+  case 'users':
+    if (!$owner) fail(403, 'owner only');
+    if ($post) {
+      $d = body(); $u = $d['user'] ?? null; if (!goodUser($u)) fail(400, 'account');
+      if (!empty($d['remove'])) { if ($u === $me) fail(400, 'account'); unset($users[$u]); }
+      else { if (!goodPassword($d['password'] ?? null) || isset($users[$u])) fail(400, 'account'); $users[$u] = ['hash' => password_hash($d['password'], PASSWORD_DEFAULT), 'role' => ($d['role'] ?? '') === 'owner' ? 'owner' : 'editor', 'v' => random_int(1, PHP_INT_MAX >> 1)]; }
+      save('users', $users);
+    }
+    out(array_map(fn($k) => ['user' => $k, 'role' => $users[$k]['role'], 'totp' => !empty($users[$k]['totp'])], array_keys($users)));
+}
+fail(404, 'unknown');

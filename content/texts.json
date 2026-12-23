@@ -1,0 +1,426 @@
+[
+ {
+  "id": "hero.title1",
+  "group": "home",
+  "value": {
+   "ar": "التجارة ليست مجرد حركة.",
+   "en": "Trade is not merely movement."
+  }
+ },
+ {
+  "id": "hero.title2",
+  "group": "home",
+  "value": {
+   "ar": "إنها رؤية.",
+   "en": "It is a vision."
+  }
+ },
+ {
+  "id": "hero.text",
+  "group": "home",
+  "value": {
+   "ar": "خيوط وأقمشة ومنسوجات من حلب، وعلاقات تجارية تتجاوز الحدود منذ عام 1995.",
+   "en": "Yarns, fabrics and textiles from Aleppo, and business relationships that cross borders since 1995."
+  }
+ },
+ {
+  "id": "hero.button",
+  "group": "home",
+  "value": {
+   "ar": "شاهد فعالياتنا",
+   "en": "See our events"
+  }
+ },
+ {
+  "id": "hero.link",
+  "group": "home",
+  "value": {
+   "ar": "تحدث إلى المبيعات",
+   "en": "Talk to sales"
+  }
+ },
+ {
+  "id": "line.link",
+  "group": "home",
+  "value": {
+   "ar": "تصفح التشكيلة",
+   "en": "Browse the range"
+  }
+ },
+ {
+  "id": "home.meta",
+  "group": "home",
+  "value": {
+   "ar": "كلش | خيوط وأقمشة ومنسوجات بالجملة من حلب",
+   "en": "Kalash | Wholesale yarns, fabrics and textiles from Aleppo"
+  }
+ },
+ {
+  "id": "home.desc",
+  "group": "home",
+  "value": {
+   "ar": "خيوط وأقمشة مفروشات وأقمشة ملابس بالجملة من كلش في حلب منذ 1995، مع أحدث المعارض واللقاءات والعقود.",
+   "en": "Wholesale yarns, upholstery and clothes fabrics from Kalash in Aleppo since 1995, with its latest exhibitions, meetings and contracts."
+  }
+ },
+ {
+  "id": "events.title",
+  "group": "events",
+  "value": {
+   "ar": "أين تجدنا، ومن نلتقي",
+   "en": "Where Kalash is, and who we meet"
+  }
+ },
+ {
+  "id": "events.text",
+  "group": "events",
+  "value": {
+   "ar": "معارض ولقاءات وعقود وأسفار. المس الخيط لتفتحه.",
+   "en": "Exhibitions, meetings, contracts and travel. Touch a thread to open it."
+  }
+ },
+ {
+  "id": "events.all",
+  "group": "events",
+  "value": {
+   "ar": "كل الفعاليات",
+   "en": "All events"
+  }
+ },
+ {
+  "id": "events.more",
+  "group": "events",
+  "value": {
+   "ar": "التفاصيل كاملة",
+   "en": "Full details"
+  }
+ },
+ {
+  "id": "events.book",
+  "group": "events",
+  "value": {
+   "ar": "احجز لقاءً معنا",
+   "en": "Book a meeting with us"
+  }
+ },
+ {
+  "id": "events.empty",
+  "group": "events",
+  "value": {
+   "ar": "لا فعاليات من هذا النوع الآن.",
+   "en": "No events of this kind right now."
+  }
+ },
+ {
+  "id": "house.soon",
+  "group": "house",
+  "value": {
+   "ar": "موقعه المستقل قادم، وهذا بابه.",
+   "en": "Its own website comes next. This is its doorway."
+  }
+ },
+ {
+  "id": "house.button",
+  "group": "house",
+  "value": {
+   "ar": "ادخل البيت التجاري",
+   "en": "Enter the Trade House"
+  }
+ },
+ {
+  "id": "story.title",
+  "group": "story",
+  "value": {
+   "ar": "بدأت الحكاية في حلب، إحدى أقدم عواصم النسيج في العالم",
+   "en": "It began in Aleppo, one of the world’s oldest weaving capitals"
+  }
+ },
+ {
+  "id": "story.text",
+  "group": "story",
+  "value": {
+   "ar": "انطلقت أولى ورشنا لدمج الذوق المتوسطي والعربي الأصيل مع أعلى معايير الجودة والمتانة الحديثة. نعمل عن قرب مع المصانع والمصنعين والشركاء التجاريين، على أساس الشفافية والموثوقية والنمو المشترك.",
+   "en": "Our first workshops joined authentic Mediterranean and Arab taste with the highest modern standards of quality and durability. We work closely with factories, manufacturers and trading partners, on transparency, reliability and mutual growth."
+  }
+ },
+ {
+  "id": "stat1.value",
+  "group": "story",
+  "value": {
+   "ar": "30+",
+   "en": "30+"
+  }
+ },
+ {
+  "id": "stat1.label",
+  "group": "story",
+  "value": {
+   "ar": "عاماً من الإرث",
+   "en": "years of heritage"
+  }
+ },
+ {
+  "id": "stat2.value",
+  "group": "story",
+  "value": {
+   "ar": "4",
+   "en": "4"
+  }
+ },
+ {
+  "id": "stat2.label",
+  "group": "story",
+  "value": {
+   "ar": "قطاعات متكاملة",
+   "en": "lines of business"
+  }
+ },
+ {
+  "id": "stat3.value",
+  "group": "story",
+  "value": {
+   "ar": "80+",
+   "en": "80+"
+  }
+ },
+ {
+  "id": "stat3.label",
+  "group": "story",
+  "value": {
+   "ar": "تشكيلة رئيسية",
+   "en": "flagship collections"
+  }
+ },
+ {
+  "id": "vision.title",
+  "group": "story",
+  "value": {
+   "ar": "رؤيتنا",
+   "en": "Our vision"
+  }
+ },
+ {
+  "id": "vision.text",
+  "group": "story",
+  "value": {
+   "ar": "ترسيخ معيار لأقمشة المفروشات يجمع بين الحرفة المتوسطية ومتطلبات التصميم المعاصر، بأقمشة تضفي جمالاً وراحة وأداءً يدوم في المنازل ومشاريع الضيافة.",
+   "en": "To set the standard for upholstery textiles that honour Mediterranean craft and meet the demands of contemporary interiors, with beauty, comfort and lasting performance for homes and hospitality."
+  }
+ },
+ {
+  "id": "innovation.title",
+  "group": "story",
+  "value": {
+   "ar": "الابتكار",
+   "en": "Innovation"
+  }
+ },
+ {
+  "id": "innovation.text",
+  "group": "story",
+  "value": {
+   "ar": "نستثمر باستمرار في تقنيات الحياكة والتجهيز والمواد، لتبقى مجموعاتنا متميزة جمالياً ومتينة في الاستخدام اليومي.",
+   "en": "We keep investing in weaving, finishing and materials, so our collections stay visually distinctive and engineered for everyday durability."
+  }
+ },
+ {
+  "id": "care.title",
+  "group": "story",
+  "value": {
+   "ar": "المسؤولية",
+   "en": "Responsibility"
+  }
+ },
+ {
+  "id": "care.text",
+  "group": "story",
+  "value": {
+   "ar": "نعتبر التصنيع المسؤول جزءاً من الجودة، ونستثمر في فرق العمل والمجتمعات حول ورشنا من خلال التدريب والنمو المستدام.",
+   "en": "We treat responsible manufacturing as part of quality, and invest in the people and communities around our workshops through training and long-term growth."
+  }
+ },
+ {
+  "id": "contact.title",
+  "group": "contact",
+  "value": {
+   "ar": "تحدث مباشرة إلى القسم المناسب",
+   "en": "Speak to the right desk directly"
+  }
+ },
+ {
+  "id": "contact.form",
+  "group": "contact",
+  "value": {
+   "ar": "اكتب رسالتك ونفتحها لك في واتساب",
+   "en": "Write your message and we open it in WhatsApp"
+  }
+ },
+ {
+  "id": "contact.name",
+  "group": "contact",
+  "value": {
+   "ar": "الاسم والشركة",
+   "en": "Name and company"
+  }
+ },
+ {
+  "id": "contact.desk",
+  "group": "contact",
+  "value": {
+   "ar": "القسم",
+   "en": "Desk"
+  }
+ },
+ {
+  "id": "contact.message",
+  "group": "contact",
+  "value": {
+   "ar": "ماذا تحتاج؟",
+   "en": "What do you need?"
+  }
+ },
+ {
+  "id": "contact.send",
+  "group": "contact",
+  "value": {
+   "ar": "افتح في واتساب",
+   "en": "Open in WhatsApp"
+  }
+ },
+ {
+  "id": "nav.lines",
+  "group": "menu",
+  "value": {
+   "ar": "أعمالنا",
+   "en": "Our lines"
+  }
+ },
+ {
+  "id": "nav.events",
+  "group": "menu",
+  "value": {
+   "ar": "الفعاليات",
+   "en": "Events"
+  }
+ },
+ {
+  "id": "nav.house",
+  "group": "menu",
+  "value": {
+   "ar": "البيت التجاري",
+   "en": "Trade House"
+  }
+ },
+ {
+  "id": "nav.story",
+  "group": "menu",
+  "value": {
+   "ar": "قصتنا",
+   "en": "Our story"
+  }
+ },
+ {
+  "id": "nav.blog",
+  "group": "menu",
+  "value": {
+   "ar": "المدونة",
+   "en": "Journal"
+  }
+ },
+ {
+  "id": "nav.contact",
+  "group": "menu",
+  "value": {
+   "ar": "تواصل معنا",
+   "en": "Contact"
+  }
+ },
+ {
+  "id": "nav.menu",
+  "group": "menu",
+  "value": {
+   "ar": "القائمة",
+   "en": "Menu"
+  }
+ },
+ {
+  "id": "nav.skip",
+  "group": "menu",
+  "value": {
+   "ar": "إلى المحتوى",
+   "en": "Skip to content"
+  }
+ },
+ {
+  "id": "nav.home",
+  "group": "menu",
+  "value": {
+   "ar": "الرئيسية",
+   "en": "Home"
+  }
+ },
+ {
+  "id": "product.ask",
+  "group": "other",
+  "value": {
+   "ar": "اسأل عن هذا المنتج",
+   "en": "Ask about this product"
+  }
+ },
+ {
+  "id": "product.code",
+  "group": "other",
+  "value": {
+   "ar": "الرمز",
+   "en": "Code"
+  }
+ },
+ {
+  "id": "product.collection",
+  "group": "other",
+  "value": {
+   "ar": "المجموعة",
+   "en": "Collection"
+  }
+ },
+ {
+  "id": "product.related",
+  "group": "other",
+  "value": {
+   "ar": "من التشكيلة نفسها",
+   "en": "From the same range"
+  }
+ },
+ {
+  "id": "blog.title",
+  "group": "other",
+  "value": {
+   "ar": "ملاحظات عن الأقمشة والخيوط",
+   "en": "Notes on fabrics and yarns"
+  }
+ },
+ {
+  "id": "blog.read",
+  "group": "other",
+  "value": {
+   "ar": "اقرأ",
+   "en": "Read"
+  }
+ },
+ {
+  "id": "notfound.title",
+  "group": "other",
+  "value": {
+   "ar": "انقطع الخيط هنا",
+   "en": "The thread ends here"
+  }
+ },
+ {
+  "id": "notfound.text",
+  "group": "other",
+  "value": {
+   "ar": "الصفحة التي تبحث عنها غير موجودة.",
+   "en": "The page you are looking for does not exist."
+  }
+ }
+]
