@@ -67,16 +67,16 @@
   "id": "events.title",
   "group": "events",
   "value": {
-   "ar": "أين تجدنا، ومن نلتقي",
-   "en": "Where Kalash is, and who we meet"
+   "ar": "المعارض والفعاليات",
+   "en": "Exhibitions and events"
   }
  },
  {
   "id": "events.text",
   "group": "events",
   "value": {
-   "ar": "معارض ولقاءات وعقود وأسفار. المس الخيط لتفتحه.",
-   "en": "Exhibitions, meetings, contracts and travel. Touch a thread to open it."
+   "ar": "معارضنا ولقاءاتنا وعقودنا وزياراتنا التجارية.",
+   "en": "Our exhibitions, meetings, contracts and trade visits."
   }
  },
  {
@@ -85,6 +85,14 @@
   "value": {
    "ar": "كل الفعاليات",
    "en": "All events"
+  }
+ },
+ {
+  "id": "events.other",
+  "group": "events",
+  "value": {
+   "ar": "فعاليات أخرى",
+   "en": "Other events"
   }
  },
  {
@@ -115,16 +123,16 @@
   "id": "house.soon",
   "group": "house",
   "value": {
-   "ar": "موقعه المستقل قادم، وهذا بابه.",
-   "en": "Its own website comes next. This is its doorway."
+   "ar": "موقعه الإلكتروني المستقل قيد الإعداد.",
+   "en": "Its own website is in preparation."
   }
  },
  {
   "id": "house.button",
   "group": "house",
   "value": {
-   "ar": "ادخل البيت التجاري",
-   "en": "Enter the Trade House"
+   "ar": "عن البيت التجاري",
+   "en": "About the Trade House"
   }
  },
  {
@@ -291,7 +299,7 @@
   "id": "nav.lines",
   "group": "menu",
   "value": {
-   "ar": "أعمالنا",
+   "ar": "قطاعاتنا",
    "en": "Our lines"
   }
  },
@@ -411,16 +419,16 @@
   "id": "notfound.title",
   "group": "other",
   "value": {
-   "ar": "انقطع الخيط هنا",
-   "en": "The thread ends here"
+   "ar": "الصفحة غير موجودة",
+   "en": "Page not found"
   }
  },
  {
   "id": "notfound.text",
   "group": "other",
   "value": {
-   "ar": "الصفحة التي تبحث عنها غير موجودة.",
-   "en": "The page you are looking for does not exist."
+   "ar": "ربما تغيّر عنوان الصفحة أو حُذفت.",
+   "en": "The page may have moved or been removed."
   }
  }
 ]

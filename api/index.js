@@ -8,11 +8,11 @@ const pictures = fs.globSync('*/*-480.webp', { cwd: path.join(root, 'public/img'
 // KALASH_DATA_DIR is for local runs only: a Vercel function cannot keep files.
 const store = env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? await blobStore() : env.KALASH_DATA_DIR && !env.VERCEL ? folderStore(env.KALASH_DATA_DIR) : null;
 
-/** Real JPEG, PNG or WebP only, drawn again at both sizes so nothing hidden in the file survives. */
+/** Real JPEG, PNG or WebP only, drawn again at every size so nothing hidden in the file survives. */
 async function shrink(bytes) {
   const open = () => sharp(bytes, { limitInputPixels: 40e6 }), { format } = await open().metadata(); if (!['jpeg', 'png', 'webp'].includes(format)) throw Error('format');
   const at = w => open().rotate().flatten({ background: '#fff' }).resize({ width: w, height: w * 1.5, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
-  const [a, b] = await Promise.all([at(480), at(1000)]); return { 480: a, 1000: b };
+  const [a, b, c] = await Promise.all([at(480), at(1000), at(2000)]); return { 480: a, 1000: b, 2000: c };
 }
 const handle = createApp({ store, seed, pictures, shrink, setupCode: env.KALASH_SETUP_CODE ?? '', purge: () => dangerouslyDeleteByTag('pages') });
 export default { fetch: handle };

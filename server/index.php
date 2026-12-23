@@ -120,7 +120,7 @@ switch ($r) {
     if (!function_exists('imagewebp')) fail(500, 'this hosting has no WebP support in PHP');
     $im = @imagecreatefromstring($raw); if (!$im) fail(400, 'picture');
     $name = trim(substr(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)($_GET['name'] ?? ''))), 0, 40), '-') ?: 'photo'; $name = 'uploads/' . $name . '-' . bin2hex(random_bytes(4));
-    foreach ([480, 1000] as $w) {
+    foreach ([480, 1000, 2000] as $w) {
       $k = min(1, $w / $i[0], $w * 1.5 / $i[1]); $W = max(1, (int)round($i[0] * $k)); $H = max(1, (int)round($i[1] * $k));
       $c = imagecreatetruecolor($W, $H); imagefill($c, 0, 0, imagecolorallocate($c, 255, 255, 255)); imagecopyresampled($c, $im, 0, 0, 0, 0, $W, $H, $i[0], $i[1]);
       ob_start(); imagewebp($c, null, 78); put("$ROOT/img/$name-$w.webp", ob_get_clean());

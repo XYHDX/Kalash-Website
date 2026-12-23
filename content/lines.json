@@ -15,9 +15,9 @@
   },
   "image": "lines/catalog-fabric-1",
   "slides": [
+   "lines/catalog-fabric-3",
    "lines/catalog-fabric-1",
-   "lines/catalog-fabric-2",
-   "lines/catalog-fabric-3"
+   "lines/catalog-fabric-2"
   ]
  },
  {
@@ -57,8 +57,8 @@
   },
   "image": "lines/catalog-clothes-1",
   "slides": [
-   "lines/catalog-clothes-1",
    "lines/catalog-clothes-2",
+   "lines/catalog-clothes-1",
    "lines/catalog-clothes-3"
   ]
  },
@@ -76,15 +76,15 @@
    "en": "The Syrian Uzbek Trade House offers home appliances and household machines for wholesale buyers. Refrigerators, washers, and everyday appliances sit beside Kalash’s textile lines under one group for regional trade.",
    "ar": "يقدّم البيت التجاري السوري الأوزبكي أجهزة منزلية وآلات بيتية لتجار الجملة. ثلاجات وغسالات وأجهزة يومية إلى جانب خطوط كلش النسيجية تحت مجموعة واحدة للتجارة الإقليمية."
   },
-  "image": "lines/catalog-uzbak-primary",
+  "image": "lines/catalog-uzbak-7",
   "slides": [
+   "lines/catalog-uzbak-7",
    "lines/catalog-uzbak-1",
    "lines/catalog-uzbak-2",
    "lines/catalog-uzbak-3",
    "lines/catalog-uzbak-4",
    "lines/catalog-uzbak-5",
-   "lines/catalog-uzbak-6",
-   "lines/catalog-uzbak-7"
+   "lines/catalog-uzbak-6"
   ]
  }
 ]

@@ -31,7 +31,7 @@ export function totp(secret, code) {
 
 /**
  * store: see store.js, or null when no storage is connected. seed: content from the repository.
- * pictures: names of the pictures that ship with the site. shrink(bytes) → { 480, 1000 } WebP.
+ * pictures: names of the pictures that ship with the site. shrink(bytes) → { 480, 1000, 2000 } WebP.
  * purge(): forget the pages kept at the edge.
  */
 export function createApp({ store, seed, pictures = [], shrink, purge = async () => {}, setupCode = '' }) {
@@ -111,7 +111,7 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
         if (!post) return out([...((await readJson(store, 'pictures.json')).data ?? []), ...pictures]);
         const small = await shrink(await body(request, 4.4e6)).catch(() => fail(400, 'picture'));
         const clean = (url.searchParams.get('name') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '') || 'photo', name = `uploads/${clean}-${randomBytes(4).toString('hex')}`;
-        await Promise.all([480, 1000].map(w => store.write(`img/${name}-${w}.webp`, small[w], null, 'image/webp'))); await update(store, 'pictures.json', l => [name, ...(l ?? [])]); return out({ name });
+        await Promise.all([480, 1000, 2000].map(w => store.write(`img/${name}-${w}.webp`, small[w], null, 'image/webp'))); await update(store, 'pictures.json', l => [name, ...(l ?? [])]); return out({ name });
       }
       case 'publish': {
         const d = await json(request), site = { url: String(d.site?.url ?? ''), index: d.site?.index === true }; if (site.url && !/^https?:\/\/[a-z0-9.:-]+$/i.test(site.url)) fail(400, 'address');
@@ -166,6 +166,6 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
       res.headers.set('Cache-Control', 'no-store'); return res;
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
-    const up = /^\/img\/(uploads\/[a-z0-9-]+-(?:480|1000)\.webp)$/.exec(path); return up ? picture('img/' + up[1]) : page(path);
+    const up = /^\/img\/(uploads\/[a-z0-9-]+-(?:480|1000|2000)\.webp)$/.exec(path); return up ? picture('img/' + up[1]) : page(path);
   };
 }

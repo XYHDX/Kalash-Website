@@ -8,7 +8,7 @@ It runs in two places from the same code: on Vercel while the site is being prep
 | `content/` | Starting content: events, products, lines, journal, contacts, page texts, settings |
 | `src/schema.js` | Describes all editable content; the dashboard builds its forms from it |
 | `src/render.js` | Turns content into pages. Used by the build and by the dashboard's Preview and Publish |
-| `public/` | Styles, the woven cloth (`cloth.js`, WebGL2), fonts and pictures |
+| `public/` | Styles, script, fonts (IBM Plex, open licence) and pictures |
 | `admin/` | The dashboard, at `/admin/` |
 | `api/`, `vercel/` | The Vercel version of the same API, which also draws the public pages |
 | `server/` | The PHP API (`/api/`), and `.htaccess` for Apache or LiteSpeed |
