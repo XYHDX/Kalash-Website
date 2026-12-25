@@ -34,11 +34,13 @@
   },
   "image": "",
   "gallery": [],
-  "published": true,
   "fair": {
    "ar": "المعرض الدولي التخصصي للأقمشة والمفروشات",
    "en": "International textile fair"
-  }
+  },
+  "logo": "",
+  "dark": false,
+  "published": true
  },
  {
   "id": "sample-contract",
@@ -75,6 +77,8 @@
   },
   "image": "",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": false
  },
  {
@@ -112,6 +116,8 @@
   },
   "image": "",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": true
  },
  {
@@ -149,6 +155,8 @@
   },
   "image": "",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": false
  },
  {
@@ -184,13 +192,15 @@
    "ar": "",
    "en": ""
   },
-  "image": "events/index-saudi",
+  "image": "",
   "gallery": [],
-  "published": true,
   "fair": {
    "ar": "المعرض التجاري السنوي الرائد للتصميم الداخلي والأثاث",
    "en": "Annual leading interior design trade show"
-  }
+  },
+  "logo": "events/index-saudi-mark",
+  "dark": false,
+  "published": true
  },
  {
   "id": "hometex-istanbul",
@@ -225,13 +235,15 @@
    "ar": "",
    "en": ""
   },
-  "image": "events/hometex",
+  "image": "",
   "gallery": [],
-  "published": true,
   "fair": {
    "ar": "المعرض التجاري الرائد لأقمشة ومفروشات المنازل في أوراسيا",
    "en": "Leading home textile exhibition in Eurasia"
-  }
+  },
+  "logo": "events/hometex-mark",
+  "dark": false,
+  "published": true
  },
  {
   "id": "sample-meeting",
@@ -268,6 +280,8 @@
   },
   "image": "",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": false
  },
  {
@@ -305,11 +319,13 @@
   },
   "image": "",
   "gallery": [],
-  "published": true,
   "fair": {
    "ar": "أكبر معرض عالمي للأقمشة والمنسوجات المنزلية",
    "en": "World’s largest apparel and home textiles fair"
-  }
+  },
+  "logo": "events/intertextile-mark",
+  "dark": false,
+  "published": true
  },
  {
   "id": "showroom-opening",
@@ -346,6 +362,8 @@
   },
   "image": "",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": true
  },
  {
@@ -383,6 +401,8 @@
   },
   "image": "brand/egypt-hometex-counters",
   "gallery": [],
+  "logo": "",
+  "dark": false,
   "published": true
  }
 ]

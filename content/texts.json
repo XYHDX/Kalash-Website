@@ -96,14 +96,6 @@
   }
  },
  {
-  "id": "events.more",
-  "group": "events",
-  "value": {
-   "ar": "التفاصيل كاملة",
-   "en": "Full details"
-  }
- },
- {
   "id": "events.book",
   "group": "events",
   "value": {
@@ -405,14 +397,6 @@
   "value": {
    "ar": "ملاحظات عن الأقمشة والخيوط",
    "en": "Notes on fabrics and yarns"
-  }
- },
- {
-  "id": "blog.read",
-  "group": "other",
-  "value": {
-   "ar": "اقرأ",
-   "en": "Read"
   }
  },
  {
@@ -917,6 +901,198 @@
   "value": {
    "ar": "مقالات ذات صلة",
    "en": "Related articles"
+  }
+ },
+ {
+  "id": "nav.search",
+  "group": "menu",
+  "value": {
+   "ar": "بحث",
+   "en": "Search"
+  }
+ },
+ {
+  "id": "search.title",
+  "group": "search",
+  "value": {
+   "ar": "عمّ تبحث؟",
+   "en": "What are you looking for?"
+  }
+ },
+ {
+  "id": "search.hint",
+  "group": "search",
+  "value": {
+   "ar": "منتج، معرض، قسم، سؤال…",
+   "en": "A product, a fair, a desk, a question…"
+  }
+ },
+ {
+  "id": "search.words",
+  "group": "search",
+  "value": {
+   "ar": "شانيل\nخيوط\nغسالة\nهومتكس\nعينات",
+   "en": "Chenille\nYarn\nWashing machine\nHometex\nSamples"
+  }
+ },
+ {
+  "id": "search.none",
+  "group": "search",
+  "value": {
+   "ar": "لا نتائج. جرّب كلمة أقصر، أو اسأل القسم المناسب مباشرة.",
+   "en": "Nothing found. Try a shorter word, or ask the right desk directly."
+  }
+ },
+ {
+  "id": "search.pages",
+  "group": "search",
+  "value": {
+   "ar": "الصفحات",
+   "en": "Pages"
+  }
+ },
+ {
+  "id": "word.all",
+  "group": "words",
+  "value": {
+   "ar": "الكل",
+   "en": "All"
+  }
+ },
+ {
+  "id": "word.soon",
+  "group": "words",
+  "value": {
+   "ar": "قادم",
+   "en": "Upcoming"
+  }
+ },
+ {
+  "id": "word.kind",
+  "group": "words",
+  "value": {
+   "ar": "النوع",
+   "en": "Kind"
+  }
+ },
+ {
+  "id": "word.date",
+  "group": "words",
+  "value": {
+   "ar": "التاريخ",
+   "en": "Date"
+  }
+ },
+ {
+  "id": "word.place",
+  "group": "words",
+  "value": {
+   "ar": "المكان",
+   "en": "Place"
+  }
+ },
+ {
+  "id": "word.with",
+  "group": "words",
+  "value": {
+   "ar": "مع",
+   "en": "With"
+  }
+ },
+ {
+  "id": "word.whatsapp",
+  "group": "words",
+  "value": {
+   "ar": "واتساب",
+   "en": "WhatsApp"
+  }
+ },
+ {
+  "id": "word.phone",
+  "group": "words",
+  "value": {
+   "ar": "هاتف",
+   "en": "Phone"
+  }
+ },
+ {
+  "id": "word.email",
+  "group": "words",
+  "value": {
+   "ar": "البريد الإلكتروني",
+   "en": "Email"
+  }
+ },
+ {
+  "id": "word.minutes",
+  "group": "words",
+  "value": {
+   "ar": "دقائق للقراءة",
+   "en": "min read"
+  }
+ },
+ {
+  "id": "word.minute",
+  "group": "words",
+  "value": {
+   "ar": "دقيقة للقراءة",
+   "en": "min read"
+  }
+ },
+ {
+  "id": "word.view",
+  "group": "words",
+  "value": {
+   "ar": "عرض",
+   "en": "View"
+  }
+ },
+ {
+  "id": "word.music",
+  "group": "words",
+  "value": {
+   "ar": "الموسيقى",
+   "en": "Music"
+  }
+ },
+ {
+  "id": "word.close",
+  "group": "words",
+  "value": {
+   "ar": "إغلاق",
+   "en": "Close"
+  }
+ },
+ {
+  "id": "word.pause",
+  "group": "words",
+  "value": {
+   "ar": "إيقاف الحركة",
+   "en": "Pause the motion"
+  }
+ },
+ {
+  "id": "word.play",
+  "group": "words",
+  "value": {
+   "ar": "تشغيل الحركة",
+   "en": "Play the motion"
+  }
+ },
+ {
+  "id": "map.alt",
+  "group": "contact",
+  "value": {
+   "ar": "خريطة الشرق الأوسط من تركيا إلى مصر والسعودية",
+   "en": "Map of the Middle East from Turkey to Egypt and Saudi Arabia"
+  }
+ },
+ {
+  "id": "search.same",
+  "group": "search",
+  "value": {
+   "ar": "كنب، كنبة، أريكة، صوفا، مفروشات\nهاتف، تلفون، موبايل، جوال، رقم، اتصال، واتساب\nعنوان، موقع، مكان، خريطة\nثلاجة، براد\nسعر، أسعار\nكتالوج، كاتالوغ، كاتالوج\nعينات، عيّنة",
+   "en": "sofa, couch, armchair, settee, upholstery\nphone, telephone, mobile, number, call, WhatsApp\naddress, location, map, office\nfair, trade show, exhibition\nfridge, refrigerator\nprice, prices, quote\ncatalogue, catalog, brochure"
   }
  }
 ]

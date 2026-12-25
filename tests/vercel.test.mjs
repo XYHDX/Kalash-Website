@@ -40,14 +40,21 @@ test('an edit appears only after publishing; stale and broken edits are refused'
   assert.equal((await owner('publish', { site: { url: 'javascript:alert(1)' } })).status, 400); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); assert.equal(await waiting(), false);
   const html = await (await page('/en/events/')).text(); assert.match(html, /Fresh title &lt;b&gt;/); assert.match(html, /canonical" href="https:\/\/example.com/); assert.ok(fs.existsSync(tmp + '/history/events-0.json'));
 });
+test('the owner hides and moves sections, and the pages follow after publishing', async () => {
+  const where = async () => { const h = await (await page('/')).text(); return ['id="brands"', 'id="lines"', 'class="quote"'].map(x => h.indexOf(x)); }, before = await where(); assert.ok(before[1] > 0 && before[1] < before[2] && before[2] < before[0]);
+  const { d } = await owner('content'), s = d.content.settings; assert.equal((await owner('save', { name: 'settings', rev: s.rev, data: { ...s.data, homeOrder: ['brands', 'lines'], showQuote: false, textSize: 'l' } })).status, 200); assert.deepEqual(await where(), before, 'not before it is published');
+  assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); const after = await where(); assert.ok(after[0] > 0 && after[0] < after[1]); assert.equal(after[2], -1); assert.match(await (await page('/en/')).text(), /<html [^>]*data-size="l"/);
+  assert.equal((await owner('save', { name: 'settings', rev: s.rev + 1, data: s.data })).status, 200); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); assert.deepEqual(await where(), before);
+});
 test('two people saving at once: exactly one wins', async () => {
   const { d } = await owner('content'), x = d.content.lines, all = await Promise.all([1, 2, 3].map(() => owner('save', { name: 'lines', rev: x.rev, data: x.data }))); assert.deepEqual(all.map(r => r.status).sort(), [200, 409, 409]);
   const s = folderStore(tmp + '/x'); await Promise.all([1, 2, 3].map(() => update(s, 'n.json', n => (n ?? 0) + 1))); assert.equal((await readJson(s, 'n.json')).data, 3); await assert.rejects(s.write('n.json', '9', null), Conflict);
 });
-test('only real pictures upload, redrawn as WebP', async () => {
+test('only real pictures upload, redrawn as AVIF and WebP in every size', async () => {
   for (const bad of ['<?php echo 1;', '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>']) assert.equal((await owner('media&name=x', bad, { raw: true })).status, 400);
-  const r = await owner('media&name=../../Evil%20Name.php', fs.readFileSync('public/img/logo.webp'), { raw: true }); assert.equal(r.status, 200); assert.match(r.d.name, /^uploads\/evil-name-php-[0-9a-f]{8}$/);
+  const r = await owner('media&name=../../Evil%20Name.php', fs.readFileSync('public/img/logo.webp'), { raw: true }); assert.equal(r.status, 200); assert.match(r.d.name, /^uploads\/evil-name-php-[0-9a-f]{8}-av$/, 'the end of the name says that there are AVIF files');
   const got = await page(`/img/${r.d.name}-480.webp`); assert.equal(got.status, 200); assert.equal(Buffer.from(await got.arrayBuffer()).subarray(8, 12).toString(), 'WEBP');
+  for (const w of [240, 480, 1000, 2000]) { const a = await page(`/img/${r.d.name}-${w}.avif`); assert.equal(a.status, 200, String(w)); assert.equal(a.headers.get('content-type'), 'image/avif'); assert.match(a.headers.get('cache-control'), /max-age=31536000, immutable/); assert.equal(Buffer.from(await a.arrayBuffer()).subarray(4, 12).toString(), 'ftypavif'); }
   const list = (await owner('media')).d; assert.equal(list[0], r.d.name); assert.ok(list.length > 50); assert.equal((await page('/img/uploads/none-480.webp')).status, 404);
 });
 test('a logo keeps its transparent ground, a photo lies on white', async () => {
@@ -57,7 +64,7 @@ test('a logo keeps its transparent ground, a photo lies on white', async () => {
 });
 test('editors cannot touch settings or accounts, and removal signs them out', async () => {
   assert.equal((await owner('users', { user: 'editor1', password: pw, role: 'editor' })).status, 200); const ed = client(); assert.equal((await ed('login', { user: 'editor1', password: pw })).status, 200);
-  const s = (await ed('content')).d.content.settings; assert.equal((await ed('save', { name: 'settings', rev: s.rev, data: s.data })).status, 403); assert.equal((await ed('users')).status, 403);
+  const { settings: s, texts: x } = (await ed('content')).d.content; assert.equal((await ed('save', { name: 'settings', rev: s.rev, data: s.data })).status, 403); assert.equal((await ed('users')).status, 403); assert.equal((await ed('save', { name: 'texts', rev: x.rev, data: x.data })).status, 200, 'but they may write');
   await owner('users', { user: 'editor1', remove: true }); assert.equal((await ed('content')).status, 401);
 });
 test('two-step sign-in, sign out and password change', async () => {

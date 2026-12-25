@@ -94,7 +94,13 @@ if (!$me) fail(401, 'signed out');
 $owner = $users[$me]['role'] === 'owner';
 
 $seed = function () { static $s; return $s ??= json_decode(substr((string)@file_get_contents(__DIR__ . '/seed.php'), strlen(GUARD)), true) ?: ['content' => [], 'site' => ['url' => '', 'index' => false]]; };
-$get = fn(string $n) => load("content/$n") ?? ['rev' => 0, 'data' => $seed()['content'][$n] ?? null];
+// Sections, texts and fields that a newer version of the site brought along are added to what was saved earlier; what somebody emptied stays empty. The same as fill() in src/schema.js.
+$fill = function (string $n, array $data) use ($seed): array {
+  $own = $seed()['content'][$n] ?? []; if ($n === 'settings') return $data + $own;
+  $known = array_column($own, null, 'id'); foreach ($data as &$row) $row += $known[$row['id'] ?? ''] ?? []; unset($row);
+  return $n === 'texts' ? [...$data, ...array_values(array_diff_key($known, array_column($data, null, 'id')))] : $data;
+};
+$get = function (string $n) use ($seed, $fill): array { $d = load("content/$n"); return $d ? ['data' => $fill($n, $d['data'])] + $d : ['rev' => 0, 'data' => $seed()['content'][$n] ?? null]; };
 
 switch ($r) {
   case 'logout': if (!$post) fail(405, 'method'); $_SESSION = []; session_destroy(); out(['ok' => true]);
@@ -122,13 +128,14 @@ switch ($r) {
     if (!function_exists('imagewebp')) fail(500, 'this hosting has no WebP support in PHP');
     $im = @imagecreatefromstring($raw); if (!$im) fail(400, 'picture');
     $name = trim(substr(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)($_GET['name'] ?? ''))), 0, 40), '-') ?: 'photo'; $name = 'uploads/' . $name . '-' . bin2hex(random_bytes(4));
-    // Photos lie on white; a logo keeps its transparent ground.
-    $logo = ($_GET['logo'] ?? '') === '1';
-    foreach ([480, 1000, 2000] as $w) {
+    // Photos lie on white; a logo keeps its transparent ground. AVIF is half as heavy, but not every hosting can write it: a name ending in -av has AVIF files (src/render.js).
+    $logo = ($_GET['logo'] ?? '') === '1'; $pack = function (callable $write, GdImage $c, int $q, int $speed = -1): string { ob_start(); $ok = @$write($c, null, $q, ...($speed < 0 ? [] : [$speed])); $b = (string)ob_get_clean(); return $ok ? $b : ''; };
+    if (function_exists('imageavif') && strlen($pack('imageavif', imagecreatetruecolor(16, 16), 50, 9)) > 100) $name .= '-av'; $av = str_ends_with($name, '-av');
+    foreach ([240, 480, 1000, 2000] as $w) { if ($w === 240 && !$av) continue;
       $k = min(1, $w / $i[0], $w * 1.5 / $i[1]); $W = max(1, (int)round($i[0] * $k)); $H = max(1, (int)round($i[1] * $k));
       $c = imagecreatetruecolor($W, $H); if ($logo) { imagealphablending($c, false); imagesavealpha($c, true); }
       imagefill($c, 0, 0, $logo ? imagecolorallocatealpha($c, 255, 255, 255, 127) : imagecolorallocate($c, 255, 255, 255)); imagecopyresampled($c, $im, 0, 0, 0, 0, $W, $H, $i[0], $i[1]);
-      ob_start(); imagewebp($c, null, $logo ? 90 : 78); put("$ROOT/img/$name-$w.webp", ob_get_clean());
+      if ($w > 240) put("$ROOT/img/$name-$w.webp", $pack('imagewebp', $c, $logo ? 90 : 78)); if ($av) put("$ROOT/img/$name-$w.avif", $pack('imageavif', $c, $logo ? 62 : ($w > 1000 ? 45 : 50), 7));
     }
     out(['name' => $name]);
 

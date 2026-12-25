@@ -3,6 +3,7 @@ Options -Indexes
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 AddType image/webp .webp
+AddType image/avif .avif
 AddType font/woff2 .woff2
 AddType video/mp4 .mp4
 AddType audio/mp4 .m4a
@@ -16,6 +17,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 RewriteRule ^api/(data|setup-code|seed|dev-router) - [R=404,L]
 RewriteRule ^contact(us)?/?$ /contact-us/ [R=301,L]
 # OLD-ADDRESSES
+# scripts and style sheet with a version behind their address may be kept for a year (tools/stamp.mjs)
+RewriteCond %{QUERY_STRING} ^v=
+RewriteRule \.(js|css)$ - [E=KEEP:1]
 </IfModule>
 
 <IfModule mod_headers.c>
@@ -30,8 +34,9 @@ ForceType application/speculationrules+json
 </Files>
 <FilesMatch "\.(html|xml|txt|js|css)$">
 Header set Cache-Control "no-cache"
+Header set Cache-Control "public, max-age=31536000, immutable" env=KEEP
 </FilesMatch>
-<FilesMatch "\.(webp|png|woff2|mp4|m4a)$">
+<FilesMatch "\.(avif|webp|png|woff2|mp4|m4a)$">
 Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
 </IfModule>

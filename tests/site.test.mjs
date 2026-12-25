@@ -1,5 +1,5 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
-import { renderSite, rich, when, sortEvents } from '../src/render.js'; import { SCHEMA, LINES, ID, address, validate } from '../src/schema.js'; import { MAP } from '../src/map.js'; import { arabic } from '../tools/font/build.mjs'; import { latin } from '../tools/font/latin.mjs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import vm from 'node:vm';
+import { renderSite, rich, when, sortEvents } from '../src/render.js'; import { SCHEMA, LINES, ID, address, validate } from '../src/schema.js'; import { MAP } from '../src/map.js'; import { stamp } from '../tools/stamp.mjs'; import { arabic } from '../tools/font/build.mjs'; import { latin } from '../tools/font/latin.mjs';
 const root = new URL('..', import.meta.url).pathname;
 const content = () => Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(fs.readFileSync(`${root}content/${n}.json`, 'utf8'))]));
 const site = renderSite(content(), { siteUrl: 'https://example.com', index: true, today: '2026-12-23' });
@@ -7,8 +7,8 @@ const site = renderSite(content(), { siteUrl: 'https://example.com', index: true
 test('the stored content is valid', () => assert.deepEqual(Object.entries(content()).flatMap(([n, d]) => validate(n, d)), []));
 test('every internal link, picture and script exists', () => {
   const missing = new Set();
-  for (const [f, html] of Object.entries(site)) if (f.endsWith('.html')) for (const m of html.matchAll(/(?:href|src)="(\/[^"#]*)|srcset="(\/\S+)/g)) {
-    const p = (m[1] || m[2]).slice(1); if (!(p.endsWith('/') || p === '' ? site[p + 'index.html'] : site[p] || fs.existsSync(root + 'public/' + p))) missing.add(`${f} → /${p}`);
+  for (const [f, html] of Object.entries(site)) if (f.endsWith('.html')) for (const [, all] of html.matchAll(/(?:href|src|srcset|data-wide|data-small)="(\/[^"#]*)/g)) for (const one of all.split(/,\s+/)) {
+    const p = one.split(/[ ?]/)[0].slice(1); if (!(p.endsWith('/') || p === '' ? site[p + 'index.html'] : site[p] || fs.existsSync(root + 'public/' + p))) missing.add(`${f} → /${p}`);
   }
   assert.deepEqual([...missing], []);
 });
@@ -40,7 +40,7 @@ test('the opening video, the live threads and the needle can be switched off in 
   const read = n => JSON.parse(fs.readFileSync(`content/${n}.json`, 'utf8')), content = Object.fromEntries(['events', 'products', 'lines', 'brands', 'projects', 'pages', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, read(n)]));
   const on = renderSite(content)['index.html']; assert.match(on, /<video muted loop playsinline preload="none"/); assert.match(on, /data-look=/); assert.doesNotMatch(on, / style="/);
   for (const f of on.match(/\/video\/[a-z0-9-]+\.mp4/g)) assert.ok(fs.existsSync('public' + f), f);
-  assert.match(on, /<html[^>]* data-loom>/); assert.match(on, /<link rel="modulepreload" href="\/loom.js">/);
+  assert.match(on, /<html[^>]* data-loom>/); assert.match(on, /<link rel="modulepreload" href="\/loom\.js"/);
   const off = renderSite({ ...content, settings: { ...content.settings, showVideo: false, showCursor: false, showLoom: false } })['index.html']; assert.doesNotMatch(off, /<video|data-look|loom/); assert.match(off, /class="slide on"/);
   const { showLoom, ...older } = content.settings; assert.match(renderSite({ ...content, settings: older })['index.html'], / data-loom>/, 'content saved before this setting existed keeps the threads');
 });
@@ -89,7 +89,7 @@ test('the exhibition is ordinary content: every piece is a link with its name an
   for (const [l, way] of [['ar', ''], ['en', 'en/']]) {
     const hall = site[`${way}index.html`].match(/<ul class="stands">[^]*?<\/ul>/)[0]; assert.equal(hall.match(/<li class="stand">/g).length, goods.length);
     for (const p of goods) assert.ok(hall.includes(`href="/${way}products/${p.id}/"`) && hall.includes(`<b>${p.name[l]}</b><small>${p.code}`), p.id);
-    assert.match(site[`${way}uzbak/index.html`], /<li class="stand wide"><img/);
+    assert.match(site[`${way}uzbak/index.html`], /<li class="stand wide"><picture/);
   }
 });
 
@@ -108,10 +108,24 @@ test('the walk through the Trade House stops before every picture, and on every 
   }
 });
 
+test('every picture is offered in AVIF first, in small sizes for small places, and a photograph brings its colours along', () => {
+  const html = Object.entries(site).filter(([f]) => f.endsWith('.html')).map(([, h]) => h).join(''), all = [...html.matchAll(/<picture([^>]*)>([^]*?)<\/picture>/g)]; assert.ok(all.length > 500);
+  for (const [, own, inner] of all) { assert.match(inner, /^<source type="image\/avif" srcset="\/img\/[a-z0-9-]+\/[a-z0-9-]+-240\.avif 240w, [^"]+" sizes="[^"]+"><img [^>]*src="[^"]+\.webp" srcset="[^"]+480w[^"]*" sizes="[^"]+" alt="/); assert.match(own, /class="bare"|data-dye="[0-9a-f]{15}"/); }
+  assert.doesNotMatch(html.replace(/<picture[^]*?<\/picture>/g, ''), /<img/, 'no picture without its small sizes');
+  const heavy = fs.globSync('*/*-480.avif', { cwd: root + 'public/img' }).filter(f => fs.statSync(`${root}public/img/${f}`).size > 60e3); assert.deepEqual(heavy, [], 'a picture for a phone stays below 60 KB');
+  const c = content(); c.lines[1].image = 'uploads/old-1a2b3c4d'; c.lines[1].slides = ['uploads/new-1a2b3c4d-av']; const page = renderSite(c)[`${c.lines[1].id}/index.html`]; assert.match(page, /<picture><img src="\/img\/uploads\/old-1a2b3c4d-1000\.webp"/, 'an upload from before AVIF has only WebP'); assert.doesNotMatch(page, /old-1a2b3c4d-\d+\.avif/);
+});
+
+test('scripts and the style sheet carry a word that changes with them, so browsers may keep them for a year', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kalash-stamp-')); try { fs.writeFileSync(dir + '/a.js', '1'); fs.writeFileSync(dir + '/b.css', '1'); fs.writeFileSync(dir + '/c.woff2', '1'); const one = stamp(dir); assert.match(one, /^[0-9a-f]{10}$/); fs.writeFileSync(dir + '/c.woff2', '2'); assert.equal(stamp(dir), one); fs.writeFileSync(dir + '/b.css', '2'); assert.notEqual(stamp(dir), one); } finally { fs.rmSync(dir, { recursive: true }); }
+  for (const [f, h] of Object.entries(renderSite(content(), { version: 'abc123' }))) if (f.endsWith('.html')) for (const [, to] of h.matchAll(/(?:href|src)="(\/[^"]+\.(?:js|css)[^"]*)"/g)) assert.match(to, /\?v=abc123$/, `${f}: ${to}`);
+  const app = fs.readFileSync(root + 'public/app.js', 'utf8'); for (const [all, to] of app.matchAll(/import\((.)\/[a-z]+\.js/g)) assert.equal(to, '`', `${all}: what app.js fetches carries the word too`); assert.doesNotMatch(app, /import\('\//);
+});
+
 test('the font of the site has every letter it needs, for the web and to install', () => {
   const ar = arabic(false).font.map, en = latin(false, { draw: g => ({ ...g, contours: [], moves: [], threads: [] }), open: null, TAGS: [], FONT: {}, U: x => x, kern: () => {}, layout: () => {} }).font.map, lacks = (m, s) => [...s].filter(c => !m.has(c.codePointAt(0))).join('');
   assert.equal(lacks(ar, 'ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىيپچڤگ٠١٢٣٤٥٦٧٨٩0123456789،؛؟.:!-–()«»%+/ '), ''); assert.equal(lacks(en, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789éüöçşğı.,:;!?&@–-()+/%’“”© '.replace('©', '')), '');
-  for (const f of ['arabic-500', 'arabic-700', 'arabic-threads', 'latin-500', 'latin-700', 'latin-threads']) assert.equal(fs.readFileSync(`${root}public/fonts/nawl-${f}.woff2`).toString('latin1', 0, 4), 'wOF2', f);
+  for (const f of ['arabic-500', 'arabic-700', 'arabic-open', 'latin-500', 'latin-700', 'latin-open']) assert.equal(fs.readFileSync(`${root}public/fonts/nawl-${f}.woff2`).toString('latin1', 0, 4), 'wOF2', f);
   for (const f of ['KalashNawl-Regular', 'KalashNawl-Bold', 'KalashNawlThreads-Regular', 'KalashNawlThreadsLatin-Regular']) assert.equal(fs.readFileSync(`${root}font/${f}.ttf`).readUInt32BE(0), 0x00010000, f);
 });
 
@@ -130,8 +144,8 @@ test('pictures under an open licence name their author', () => {
 });
 
 test('content published before these sections existed still gives whole pages', () => {
-  const c = content(), later = /^(legacy|channels|map|samples|find|fabrics)\.|^(story\.craft|contact\.hello|product\.credit|blog\.text|blog\.other)$/; c.texts = c.texts.filter(t => !later.test(t.id)); for (const k of ['company', 'showKnit']) delete c.settings[k]; for (const p of c.products) { delete p.credit; delete p.creditUrl; } for (const p of c.posts) { delete p.tags; delete p.minutes; } for (const e of c.events) delete e.fair;
-  for (const [f, h] of Object.entries(renderSite(c, { siteUrl: 'https://example.com' }))) if (f.endsWith('.html')) { assert.ok(!h.includes('undefined'), f); assert.doesNotMatch(h, /class="(band where|find|direct|since|invite)|<h2><\/h2>/, f); }
+  const c = content(), later = /^(legacy|channels|map|samples|find|fabrics|search)\.|^(story\.craft|contact\.hello|product\.credit|blog\.text|blog\.other)$/; c.texts = c.texts.filter(t => !later.test(t.id)); for (const k of ['company', 'showKnit']) delete c.settings[k]; for (const p of c.products) { delete p.credit; delete p.creditUrl; } for (const p of c.posts) { delete p.tags; delete p.minutes; } for (const e of c.events) for (const k of ['fair', 'logo', 'dark']) delete e[k];
+  for (const [f, h] of Object.entries(renderSite(c, { siteUrl: 'https://example.com' }))) if (f.endsWith('.html')) { const main = /<main[^]*<\/main>/.exec(h)[0]; assert.ok(!h.includes('undefined'), f); assert.doesNotMatch(main, /class="(band where|direct|since|invite)|<h2><\/h2>/, f); if (!f.includes('search/')) assert.doesNotMatch(main, /class="find"/, f); }
 });
 
 test('the server accepts the address of every text', () => { for (const t of content().texts) assert.match(t.id, /^[a-z0-9.]+$/); });

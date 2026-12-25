@@ -1,7 +1,7 @@
 // The Vercel version of the site's server: the same dashboard API as server/index.php,
 // plus the public pages, which are drawn from the last published copy of the content.
 import { createHmac, randomBytes, randomInt, scrypt, timingSafeEqual, createHash } from 'node:crypto'; import { promisify } from 'node:util';
-import { renderSite } from '../src/render.js'; import { SCHEMA, validate } from '../src/schema.js'; import { Conflict, readJson, update } from './store.js';
+import { renderSite } from '../src/render.js'; import { SCHEMA, fill, validate } from '../src/schema.js'; import { Conflict, readJson, update } from './store.js';
 
 const NAMES = Object.keys(SCHEMA), HOURS8 = 28800, DAY = 86400, KEEP = 30;
 class Refused extends Error { constructor(status, why) { super(why); this.status = status; } }
@@ -31,10 +31,11 @@ export function totp(secret, code) {
 
 /**
  * store: see store.js, or null when no storage is connected. seed: content from the repository.
- * pictures: names of the pictures that ship with the site. shrink(bytes, logo) → { 480, 1000, 2000 } WebP; a logo keeps its transparent ground.
+ * pictures: names of the pictures that ship with the site. shrink(bytes, logo) → { '480.webp': bytes, '240.avif': bytes, … }; a logo keeps its transparent ground.
+ * version: a word that changes with the scripts and the style sheet (tools/stamp.mjs).
  * purge(): forget the pages kept at the edge.
  */
-export function createApp({ store, seed, pictures = [], shrink, purge = async () => {}, setupCode = '' }) {
+export function createApp({ store, seed, pictures = [], shrink, version = '', purge = async () => {}, setupCode = '' }) {
   const first = { content: seed, site: { url: '', index: false } };
   const need = () => store ?? fail(503, 'storage is not connected');
   const accounts = async () => store ? (await readJson(store, 'accounts.json')).data : null;
@@ -53,10 +54,9 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
   };
   const json = async request => { let d; try { d = JSON.parse(await body(request)); } catch (e) { if (e instanceof Refused) throw e; } return d && typeof d === 'object' && !Array.isArray(d) ? d : fail(400, 'bad json'); };
 
-  // Sections, texts and settings that a newer version of the site brought along are added to what was saved earlier.
-  const fill = (n, data) => data === undefined ? seed[n] : n === 'settings' ? { ...seed[n], ...data } : n === 'texts' ? [...data, ...seed[n].filter(x => !data.some(y => y.id === x.id))] : data;
-  const current = async n => { const { data: d } = await readJson(store, `content/${n}.json`); return d ? { ...d, data: fill(n, d.data) } : { rev: 0, data: seed[n] }; };
-  const published = async () => { const d = store && (await readJson(store, 'published.json')).data; return d ? { ...d, content: Object.fromEntries(NAMES.map(n => [n, fill(n, d.content[n])])) } : { ...first, at: null }; };
+  // Sections, texts and fields that a newer version of the site brought along are added to what was saved earlier (fill).
+  const current = async n => { const { data: d } = await readJson(store, `content/${n}.json`); return d ? { ...d, data: fill(n, d.data, seed[n]) } : { rev: 0, data: seed[n] }; };
+  const published = async () => { const d = store && (await readJson(store, 'published.json')).data; return d ? { ...d, content: Object.fromEntries(NAMES.map(n => [n, fill(n, d.content[n], seed[n])])) } : { ...first, at: null }; };
   // The public pages outlive a database that does not answer: last known content, not kept at the edge.
   let known = null; const shown = async () => { try { return known = await published(); } catch (e) { console.error(e); return { ...(known ?? first), stale: true }; } };
   const check = content => { const bad = NAMES.flatMap(n => validate(n, content[n])); if (bad.length) fail(400, bad[0]); };
@@ -116,8 +116,8 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
       case 'media': {
         if (!post) return out([...((await readJson(store, 'pictures.json')).data ?? []), ...pictures]);
         const small = await shrink(await body(request, 4.4e6), url.searchParams.get('logo') === '1').catch(() => fail(400, 'picture'));
-        const clean = (url.searchParams.get('name') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '') || 'photo', name = `uploads/${clean}-${randomBytes(4).toString('hex')}`;
-        await Promise.all([480, 1000, 2000].map(w => store.write(`img/${name}-${w}.webp`, small[w], null, 'image/webp'))); await update(store, 'pictures.json', l => [name, ...(l ?? [])]); return out({ name });
+        const clean = (url.searchParams.get('name') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '') || 'photo', name = `uploads/${clean}-${randomBytes(4).toString('hex')}${small['240.avif'] ? '-av' : ''}`;  // render.js: a name ending in -av has AVIF files
+        await Promise.all(Object.entries(small).map(([file, bytes]) => store.write(`img/${name}-${file}`, bytes, null, `image/${file.split('.')[1]}`))); await update(store, 'pictures.json', l => [name, ...(l ?? [])]); return out({ name });
       }
       case 'publish': {
         const d = await json(request), site = { url: String(d.site?.url ?? ''), index: d.site?.index === true }; if (site.url && !/^https?:\/\/[a-z0-9.:-]+$/i.test(site.url)) fail(400, 'address');
@@ -151,7 +151,7 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
   const keep = { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Vercel-CDN-Cache-Control': `public, max-age=${DAY}, stale-while-revalidate=${DAY * 7}`, 'Vercel-Cache-Tag': 'pages' };
 
   async function page(path) {
-    const { content, site, stale } = await shown(), files = renderSite(content, { siteUrl: site.url, index: site.index }), has = p => Object.hasOwn(files, p), kept = stale ? { 'Cache-Control': 'no-store' } : keep, go = to => new Response(null, { status: 301, headers: { Location: to, ...kept } });
+    const { content, site, stale } = await shown(), files = renderSite(content, { siteUrl: site.url, index: site.index, version }), has = p => Object.hasOwn(files, p), kept = stale ? { 'Cache-Control': 'no-store' } : keep, go = to => new Response(null, { status: 301, headers: { Location: to, ...kept } });
     let p = path.slice(1); if (p === '' || p.endsWith('/')) p += 'index.html'; else if (has(p + '/index.html')) return go(`/${p}/`);
     if (has(p) && !p.endsWith('404.html')) return new Response(files[p], { headers: { 'Content-Type': TYPES[p.split('.').pop()], ...kept } });
     if (/^\/contact(us)?\/?$/.test(path)) return go('/contact-us/');
@@ -160,7 +160,7 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
   }
   async function picture(key) {
     const r = store && await store.read(key, false); if (!r) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
-    return new Response(r.bytes, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=31536000, immutable', 'Vercel-CDN-Cache-Control': 'public, max-age=31536000' } });
+    return new Response(r.bytes, { headers: { 'Content-Type': `image/${key.split('.').pop()}`, 'Cache-Control': 'public, max-age=31536000, immutable', 'Vercel-CDN-Cache-Control': 'public, max-age=31536000' } });
   }
 
   return async function handle(request) {
@@ -171,6 +171,6 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
       res.headers.set('Cache-Control', 'no-store'); return res;
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
-    const up = /^\/img\/(uploads\/[a-z0-9-]+-(?:480|1000|2000)\.webp)$/.exec(path); return up ? picture('img/' + up[1]) : page(path);
+    const up = /^\/img\/(uploads\/[a-z0-9-]+-(?:(?:480|1000|2000)\.webp|(?:240|480|1000|2000)\.avif))$/.exec(path); return up ? picture('img/' + up[1]) : page(path);
   };
 }

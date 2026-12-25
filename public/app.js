@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, phone = innerWidth < 860;
 const make = (tag, name, more = {}) => Object.assign(document.createElement(tag), { className: name, ...more });
 const draw = (tag, more = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in more) e.setAttribute(k, more[k]); return e; };
+const v = /\?v=\w+$/.exec(document.currentScript?.src ?? '')?.[0] ?? '';  // the other scripts come in the version of this one
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
 let ring = () => {};  // the sound of a touched thread; the music below fills it in
@@ -22,51 +23,38 @@ let speed = 0; { let y = scrollY, t = performance.now(); addEventListener('scrol
 /* what is going on is written on the root element: knitted, loaded, ready (see knit.js) */
 const ready = () => root.classList.add('ready'), hears = name => new Promise(ok => { const has = () => root.classList.contains(name); if (has()) return ok(); const o = new MutationObserver(() => { if (has()) { o.disconnect(); ok(); } }); o.observe(root, { attributes: true, attributeFilter: ['class'] }); });
 
+/** Something small to remember until the window is closed. */
+const note = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+const shown = new Promise(ok => document.prerendering ? document.addEventListener('prerenderingchange', ok, { once: true }) : ok()), later = window.requestIdleCallback ?? (f => setTimeout(f, 300));
+const cover = $('#load'), opening = !!cover?.querySelector('canvas');  // the loading screen is at work (knit.js); it says "ready" when it opens
+if (cover && !opening) cover.remove();
+
+/* ---------- pictures. app.js fetches them in the order of the page, a few at a time: the first ones while the loading screen is up, the others as soon as the page is open.
+   Where one is late, threads in its own colours hang in its place (style.css: .due), and it is woven in when it comes. */
+const here = img => img.complete && img.naturalWidth > 0, arrives = img => new Promise(ok => { if (here(img)) return ok(); for (const e of ['load', 'error']) img.addEventListener(e, ok, { once: true }); setTimeout(ok, 15000); });
+/** Fetches pictures one after another in so many rows; each: called after every one. */
+const bring = (all, many, each = () => {}) => { const row = [...all], one = async () => { for (let img; (img = row.shift());) { img.loading = 'eager'; await arrives(img); each(); } }; return Promise.all(Array.from({ length: many }, one)); };
+/** How fast the line is, in KB a second: everything that came in, over the time in which something was coming in. 0: not known. */
+const line = () => { let bytes = 0, time = 0, end = 0; for (const r of performance.getEntriesByType('resource').filter(r => r.transferSize > 1000).sort((a, b) => a.requestStart - b.requestStart)) { bytes += r.transferSize; time += Math.max(0, r.responseEnd - Math.max(end, r.requestStart)); end = Math.max(end, r.responseEnd); } if (bytes > 6e4) note('line', Math.round(bytes / time)); return Number(note('line')) || 0; };
+for (const p of $$('picture:not(.bare)')) {
+  const img = p.querySelector('img'), d = p.dataset.dye; if (here(img)) continue; if (d) p.style.setProperty('--dyes', [0, 3, 6, 9, 12].map(i => '#' + d.slice(i, i + 3)).join()); p.classList.add('due');
+  img.addEventListener('load', () => { const r = p.getBoundingClientRect(); p.classList.remove('due'); if (still || r.bottom < 0 || r.top > innerHeight || !r.width) return; p.classList.add('come'); p.addEventListener('animationend', () => p.classList.remove('come'), { once: true }); }, { once: true });
+}
+/* On a slow line the pictures further down come in a smaller file first, and sharpen near the screen once all of them are there. What is nearer, the browser has asked for already. */
+const slow = line() > 0 && line() < 120, reach = innerHeight + (/[23]g/.test(navigator.connection?.effectiveType ?? '') ? 2500 : 1250), light = slow ? $$('main picture:not(.bare,.house *)').filter(p => !here(p.lastElementChild) && p.getBoundingClientRect().top > reach) : [];
+for (const p of light) for (const x of p.children) { x.dataset.sizes = x.sizes; x.sizes = x.sizes.replace(/([\d.]+)(vw|px)(?=,|$)/g, (_, n, unit) => (n * .55).toFixed(1) + unit); }
+const sharpen = () => { for (const p of light) whenNear(p, () => { for (const x of p.children) x.sizes = x.dataset.sizes; }, '900px'); };
+
 /* menu */
-const bar = $('header'), body = document.body, tall = () => innerWidth < 861 && body.classList.contains('nav') ? innerHeight - bar.offsetTop - 16 : bar.offsetHeight; let weft = () => {};
-const menu = on => { body.classList.toggle('nav', on); $('#menu').setAttribute('aria-expanded', on); $('main').inert = $('footer').inert = on; weft(); };
+const body = document.body, menu = on => { body.classList.toggle('nav', on); $('#menu').setAttribute('aria-expanded', on); $('main').inert = $('footer').inert = on; };
 $('#menu').onclick = () => menu(!body.classList.contains('nav')); $('#nav').onclick = () => menu(false); addEventListener('resize', () => innerWidth > 860 && body.classList.contains('nav') && menu(false));
 addEventListener('keydown', e => e.key === 'Escape' && menu(false));
 
-/* The bar at the top is cloth on a loom. A thread runs along its lower edge across the whole screen, and a shuttle rides on it. The shuttle flies to the item under the pointer
-   and weaves the cloth longer for what that item holds; while the bar is rolled up, it shows how far the visitor has read. */
-if (!still) {
-  const svg = draw('svg', { class: 'weft', 'aria-hidden': 'true' }), first = root.classList.contains('first'), rtl = root.dir === 'rtl', links = $$('nav a:not(.call)'), here = $('nav [aria-current]') ?? $('.logo');
-  svg.innerHTML = '<linearGradient id="dyes" gradientUnits="userSpaceOnUse" x1="0" x2="260" y1="0" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#d23a22"/><stop offset=".34" stop-color="#d23a22"/><stop offset=".36" stop-color="#f2ab27"/><stop offset=".6" stop-color="#f2ab27"/><stop offset=".62" stop-color="#15a3a1"/><stop offset=".97" stop-color="#15a3a1"/><stop offset="1" stop-color="#d23a22"/></linearGradient><path/><path class="dyed"/><g><path d="M-34 0Q-22-8.5-10-8.5H10Q22-8.5 34 0 22 8.5 10 8.5H-10Q-22 8.5-34 0Z" fill="#f2ab27" stroke="#12143a" stroke-width="1.6"/><rect x="-14" y="-4" width="28" height="8" rx="4" fill="#12143a"/><path d="M-8-4V4M-4-4V4M0-4V4M4-4V4M8-4V4" stroke="#6fe3de" stroke-width="2.2"/></g>';
-  const [, thread, dyed, boat] = svg.children; bar.append(svg); let W, L, end, at = null, over = false;
-  let x, v = 0, tx, h = first ? 0 : tall(), u = 0, th = h, d = 0, w = 0, turn = 0, wrote = NaN, waiting = first;  // where the shuttle is, how long the cloth is, how far the thread sags; each with its speed
-  const size = () => { W = root.clientWidth; L = bar.offsetLeft; end = Math.max(1, root.scrollHeight - innerHeight); };
-  const middle = el => { const r = el.getBoundingClientRect(); return r.left + r.width / 2 - L; };
-  const step = dt => {
-    v += ((tx - x) * 130 - v * 17) * dt; x += v * dt; u += ((th - h) * 210 - u * 25) * dt; h = Math.max(0, h + u * dt); w += (-d * 560 - w * 6.5) * dt; d += w * dt;
-    const busy = clamp((Math.abs(th - h) - 3) / 60); turn += dt * 21 * busy; const wide = bar.offsetWidth, sx = x + (wide / 2 + Math.sin(turn) * wide * .47 - x) * busy, y = h, low = y + d, from = -L, to = W - L, sag = y + d * .3;
-    if (!(Math.abs(h - wrote) <= .3)) { wrote = h; bar.style.setProperty('--h', `${h.toFixed(1)}px`); }
-    const a = `${sx.toFixed(1)} ${low.toFixed(1)}`, q = (e, m) => `Q${m.toFixed(1)} ${sag.toFixed(1)} ${e}`; thread.setAttribute('d', `M${from} ${y}${q(a, (from + sx) / 2)}${q(`${to} ${y}`, (sx + to) / 2)}`); dyed.setAttribute('d', rtl ? `M${to} ${y}${q(a, (sx + to) / 2)}` : `M${from} ${y}${q(a, (from + sx) / 2)}`);
-    const fast = Math.min(.3, Math.abs(v) / 7000 + busy * .16); boat.setAttribute('transform', `translate(${a}) rotate(${clamp(d * .5 + v * .002, -9, 9).toFixed(1)}) scale(${(1 + fast).toFixed(3)} ${(1 - fast * .6).toFixed(3)})`);
-    if (Math.abs(v) + Math.abs(tx - x) < .6 && Math.abs(u) + Math.abs(th - h) < .6 && Math.abs(w) < 2 && Math.abs(d) < .15) { h = th; if (h === bar.offsetHeight) { bar.style.removeProperty('--h'); wrote = NaN; if (box && at === null) box.hidden = true; } bar.classList.remove('sewing'); rest(step); }
-  };
-  /** Where should the shuttle be, and how long the cloth? */
-  weft = (pluck = 0) => {
-    if (x === undefined || waiting) return; const rolled = body.classList.contains('away') && !over && !body.classList.contains('nav') && !bar.matches(':has(:focus-visible)'), p = clamp(scrollY / end); th = at === null ? tall() : bar.offsetHeight + box.children[at].offsetHeight;
-    const goal = rolled ? (rtl ? 1 - p : p) * W - L : middle(over || here); if (Math.abs(goal - tx) > 60) pluck ||= 1; tx = goal; w += pluck * 170; go(step);
-  };
-  /* what an item holds: woven when the mouse stays on it */
-  let box, wait; const show = i => {
-    if (!box) { box = make('div', 'pocket', { ariaHidden: 'true' }); box.append($('#under').content.cloneNode(true)); bar.append(box); } box.hidden = false; const lists = [...box.children]; if (!lists[i]?.children.length) i = null;
-    lists.forEach((b, n) => { b.classList.toggle('on', n === i); b.style.setProperty('--side', `${(n < i) === rtl ? 46 : -46}px`); }); at = i; weft(1); };
-  const hide = () => { clearTimeout(wait); over = false; links.forEach(a => a.classList.remove('at')); if (at !== null) { at = null; box.querySelector('.on')?.classList.remove('on'); } weft(); };
-  bar.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse' || innerWidth < 861) return; clearTimeout(wait); const a = e.target.closest('nav a,#lang,.logo'); if (!a) return; over = a; const i = links.indexOf(a); links.forEach(l => l.classList.toggle('at', l === a)); weft(); wait = setTimeout(() => i < 0 ? at !== null && show(null) : show(i), at === null ? 130 : 70); });
-  bar.addEventListener('pointerleave', () => { clearTimeout(wait); wait = setTimeout(hide, 240); }); addEventListener('keydown', e => e.key === 'Escape' && hide()); bar.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { over = e.target.closest('nav a,#lang,.logo') || false; weft(); } }); bar.addEventListener('focusout', () => { over = false; weft(); });
-  let was = scrollY; addEventListener('scroll', () => { if (at !== null && Math.abs(scrollY - was) > 40) hide(); if (at === null) was = scrollY; weft(clamp(speed * .08, -.4, .4)); }, { passive: true }); new MutationObserver(() => weft()).observe(body, { attributes: true, attributeFilter: ['class'] });
-  /* the thread can be plucked */
-  let py = 0; if (mouse) addEventListener('pointermove', e => { const y = bar.getBoundingClientRect().top + h; if ((py < y) !== (e.clientY < y) && py) { w += clamp((e.clientY - py) * 26, -330, 330); go(step); ring(e.clientX / W, 0, .6); } py = e.clientY; }, { passive: true });
-  new ResizeObserver(() => { size(); if (x === undefined) { x = tx = first ? (rtl ? W - L + 60 : -L - 60) : middle(here); if (first) { bar.classList.add('sewing'); bar.style.setProperty('--h', '0px'); h = th = 0; if (!waiting) weft(1); } go(step); } else weft(); }).observe(body);
-  if (first) hears('ready').then(() => { waiting = false; weft(1); });
-}
+/* bar.js sets the bar in motion: the cloth, the mark, the name, and what hangs under every item */
+const strip = still ? Promise.resolve() : import(`/bar.js${v}`).then(m => m.default({ draw, make, go, rest, hears, mouse, ring: (...a) => ring(...a), speed: () => speed, note })).catch(e => console.error(e));
 
 /* ---------- opening: patterns, a film or photographs, seen through the letters only */
-const hero = $('.hero'), tabs = $$('.tabs [data-i]'), film = $('.hero video'), hold = $('#pause'), cover = $('#load'); let held = still, turn = 0, sync = () => {};
-const opening = !!cover?.querySelector('canvas');  // the loading screen is at work (knit.js); it says "ready" when it opens
+const hero = $('.hero'), tabs = $$('.tabs [data-i]'), film = $('.hero video'), hold = $('#pause'); let held = still, turn = 0, sync = () => {}, late = false;
 if (hero) {
   const slides = $$('.slide'), show = n => { turn = n; tabs.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); slides.forEach((x, i) => x.classList.toggle('on', i === n)); };
   tabs.forEach((b, i) => { b.onclick = () => show(i); b.addEventListener('animationend', () => show((i + 1) % tabs.length)); });
@@ -74,11 +62,11 @@ if (hero) {
 }
 
 /* ---------- live threads: loom.js draws them. Without it, or when the machine cannot keep up, the ordinary pictures stay. */
-const shown = new Promise(ok => document.prerendering ? document.addEventListener('prerenderingchange', ok, { once: true }) : ok());
 const plain = () => {
-  root.classList.add('plain'); if (!house?.classList.contains('live')) return; const inside = walked() > 0;  // the Trade House becomes an ordinary section again
+  root.classList.add('plain'); for (const x of $$('.cloth :is(source,img)')) x.sizes = '100vw';  // no threads: the photograph itself is looked at
+  if (!house?.classList.contains('live')) return; const inside = walked() > 0;  // the Trade House becomes an ordinary section again
   house.classList.remove('live', 'in'); $('.hall').classList.remove('woven', 'open'); $$('.house canvas').forEach(x => x.remove()); $('.stands').innerHTML = stands; if (inside) house.scrollIntoView({ behavior: 'instant' });  // the hall was many screens long
-}, weaving = 'loom' in root.dataset && !root.classList.contains('plain') ? import('/loom.js').catch(() => null) : Promise.resolve(null);
+}, weaving = 'loom' in root.dataset && !root.classList.contains('plain') ? import(`/loom.js${v}`).catch(() => null) : Promise.resolve(null);
 
 /** Fetches the font a text is set in. Only the first one of the list: asked for the whole list, a browser fetches every fallback too. */
 const face = (el, from) => { const c = getComputedStyle(el), list = from ? c.getPropertyValue(from) : c.fontFamily; return document.fonts.load(`${c.fontWeight} 40px ${list.trim().split(',')[0]}`, el.textContent); };
@@ -129,11 +117,11 @@ function setHero(L) {
   if (!loom) return; shape.draw(); loom.cut(shape.canvas); const patterns = ['kalash', 'aleppo', 'khan'].map(w => loom.add(seed(w))), reel = film ? loom.add(film) : -1, pictures = $$('.slide img').map(i => { i.loading = 'eager'; return loom.add(i); });
   const turns = pictures.length ? pictures : film ? [patterns[0], reel, patterns[1], reel, patterns[2], reel] : patterns; from = to = pictures.length ? patterns[0] : turns[0];
   const again = () => { shape.draw(); loom.load(loom.sources[loom.shape]); }; new ResizeObserver(again).observe(hero); face($('.say-2 .thr'), '--type').then(again, () => {}); hero.classList.add('go');
-  /* the film comes last, after everything the visitor waits for; the small file on phones and slow lines, none at all if the visitor saves data */
+  /* the film comes last, after every picture (late), and only on a line that can carry it; until then, and otherwise for good, patterns dye the words */
   if (film && !navigator.connection?.saveData) {
-    const s = loom.sources[reel], see = () => { s.ready ? s.fresh = true : loom.load(s); film.requestVideoFrameCallback?.(see); }; film.requestVideoFrameCallback ? film.requestVideoFrameCallback(see) : film.addEventListener('timeupdate', see); let inView = true, late = false;
-    sync = () => { if (!late || held || !inView) return film.pause(); if (!film.src) film.src = innerWidth < 860 || /2g|3g/.test(navigator.connection?.effectiveType || '') ? film.dataset.small : film.dataset.wide; film.play().catch(() => {}); };
-    watch(hero, yes => { inView = yes; sync(); }); setTimeout(() => { late = true; sync(); }, 4000);
+    const s = loom.sources[reel], see = () => { s.ready ? s.fresh = true : loom.load(s); film.requestVideoFrameCallback?.(see); }; film.requestVideoFrameCallback ? film.requestVideoFrameCallback(see) : film.addEventListener('timeupdate', see); let inView = true;
+    sync = () => { if (!late || held || !inView) return film.pause(); if (!film.src) film.src = innerWidth < 860 || line() < 500 ? film.dataset.small : film.dataset.wide; film.play().catch(() => {}); };
+    watch(hero, yes => { inView = yes; sync(); });
   }
 }
 
@@ -167,7 +155,7 @@ if (house) { const all = $$('.stand'); if (innerWidth / innerHeight < 1.05) all.
   const back = /back|reload/.test(performance.getEntriesByType('navigation')[0]?.type); if (back) root.style.overflowAnchor = 'none'; house.classList.add('live'); if (back) { house.offsetHeight; root.style.overflowAnchor = ''; } }
 const parted = a => clamp((a - .12) / .95);  // how far the curtain is open at this point of the walk
 async function openHall() {
-  const { Hall, Tour } = await import('/hall.js'), tour = new Tour(house, root.dir === 'rtl'); let at = walked();
+  const { Hall, Tour } = await import(`/hall.js${v}`), tour = new Tour(house, root.dir === 'rtl'); let at = walked();
   const hall = dress({ Loom: Hall }, $('.world'), { max: phone ? 1.4 : 1.6 }, (hall, dt) => { if (tour.fits()) at = walked(); tour.frame(hall, dt, at, parted(at)); }); if (!hall) return;
   // a phone is turned, a window changes: the hall is measured again, and the visitor still stands before the same picture
   new ResizeObserver(() => {
@@ -209,16 +197,27 @@ async function weaveName(L, box) {
   if (!loom) return; loom.cut(shape); loom.from = loom.to = loom.add(seed(text)); new ResizeObserver(() => { draw(); loom.load(loom.sources[loom.shape]); }).observe(box);
 }
 
+/** What follows the pointer over the list of events: a banner in the dyes, with the logo of the exhibition, or its name, on a light field. */
+function banner(li, n) {
+  const W = 580, H = 740, c = make('canvas', '', { width: W, height: H }), g = c.getContext('2d'), fair = li.querySelector('.fair'), img = fair.querySelector('img'), mark = fair.querySelector('.mark'), night = fair.classList.contains('dark'), light = night ? '#0b0c24' : '#f3f1ea', all = ['#d23a22', '#f2ab27', '#15a3a1', '#32349a', '#3fa639'], dye = i => all[(n + i) % 5];
+  const field = (color, y, h) => { g.fillStyle = color; g.fillRect(0, y, W, h); }; field(light, 0, H);
+  for (const up of [true, false]) { const at = (y, h) => up ? y : H - y - h; field(dye(0), at(0, 34), 34); field(dye(3), at(44, 104), 104); field(dye(1), at(158, 14), 14); for (let i = -1; i < 7; i++) for (const [r, color] of [[50, light], [36, dye(1)], [18, dye(4)]]) { const x = i * 116 + 58, y = at(44, 104) + 52; g.fillStyle = color; g.beginPath(); g.moveTo(x - r, y); g.lineTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.fill(); } }
+  const w = W * .8, h = 300; g.save(); g.translate(W / 2, H / 2);
+  if (img) { const k = Math.min(w / img.naturalWidth, h / img.naturalHeight); g.globalCompositeOperation = night ? 'source-over' : 'multiply'; g.drawImage(img, -img.naturalWidth * k / 2, -img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k); }
+  else if (mark) { const k = h / 672; g.scale(k, k); g.translate(-354, -370); for (const path of mark.children) { g.fillStyle = getComputedStyle(path).fill; g.fill(new Path2D(path.getAttribute('d'))); } }
+  else { const words = fair.textContent.trim().split(/\s+/), rows = words.length > 2 ? [words[0], words.slice(1).join(' ')] : words, family = getComputedStyle(fair.querySelector('b')).fontFamily; g.fillStyle = '#32349a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 100px ${family}`; const size = Math.min(150, 100 * w / Math.max(...rows.map(r => g.measureText(r).width)), h / rows.length); g.font = `700 ${size}px ${family}`; rows.forEach((r, i) => g.fillText(r, 0, (i - (rows.length - 1) / 2) * size * 1.06)); }
+  g.restore(); return c;
+}
 /* the cloth of an event follows the pointer over the list */
 function peek(L) {
   const list = $('#list'); if (!mouse || !list?.querySelector('.ev')) return; let box, loom, x = 0, y = 0, X, Y, a, b, p = 1, t = 0; const known = new Map();
   const step = dt => {
     X ??= x; Y ??= y; X += (x - X) * Math.min(1, dt * 9); Y += (y - Y) * Math.min(1, dt * 9); box.style.transform = `translate(${X + (root.dir === 'rtl' ? -200 : 200)}px,${Y}px) rotate(${clamp((x - X) * .05, -9, 9)}deg)`; t += dt; p = Math.min(1, p + dt / .75); if (p >= 1) a = b; loom.from = a; loom.to = b;
-    Object.assign(loom.now, { loose: .14, weft: .84, fold: .5, detail: .6, thick: 1, gain: 1 }); loom.draw(dt, { slip: .014 + clamp(Math.abs(x - X) / 900, 0, .2), progress: p }); if (!box.classList.contains('on') && t > 1) rest(step);
+    Object.assign(loom.now, { loose: .1, weft: .9, fold: .2, detail: 1, edge: 1, thick: 1, gain: 1.06 }); loom.draw(dt, { slip: .014 + clamp(Math.abs(x - X) / 900, 0, .2), progress: p }); if (!box.classList.contains('on') && t > 1) rest(step);
   };
   const show = li => {
-    if (!box) { box = make('div', '', { id: 'peek', ariaHidden: 'true' }); const c = make('canvas', ''); box.append(c); document.body.append(box); try { loom = new L.Loom(c, { pitch: 6, motif: 150, max: 1.6, span: 2 }); } catch { box.remove(); return list.removeEventListener('pointerover', over); } }
-    const id = li.dataset.cloth; if (!known.has(id)) known.set(id, loom.add(L.seed(id)));
+    if (!box) { box = make('div', '', { id: 'peek', ariaHidden: 'true' }); const c = make('canvas', ''); box.append(c); document.body.append(box); try { loom = new L.Loom(c, { pitch: 3.4, motif: 150, max: 2, span: 2 }); } catch { box.remove(); return list.removeEventListener('pointerover', over); } }
+    const id = li.dataset.cloth, img = li.querySelector('.fair img'); if (!known.has(id)) known.set(id, loom.add(img && !here(img) ? L.seed(id) : banner(li, known.size)));
     if (a === undefined) a = b = known.get(id); else if (known.get(id) !== b) { a = b; b = known.get(id); p = 0; } if (!box.classList.contains('on')) { X = x; Y = y; t = 0; } box.classList.add('on'); go(step);
   };
   const over = e => { const li = e.target.closest('.ev'); if (li && e.pointerType === 'mouse') { x = e.clientX; y = e.clientY; show(li); } };
@@ -232,11 +231,14 @@ function sample(L) {
 }
 
 if (!opening) shown.then(ready);
-// The knitted piece waits for the letters of the first screen only, not for every font of the page.
+// The knitted piece grows with what has arrived: the letters of the first screen and the first pictures (knit.js reads data-load).
 const letters = () => Promise.all(['h1 .thr', '.hero-foot p', 'nav a'].map($).filter(Boolean).map(x => face(x))).catch(() => {});
+const thrifty = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType ?? ''), album = $$('main picture img').filter(i => !i.closest('[hidden],.media')), first = album.filter(i => !i.closest('.house,.story')).slice(0, 18);
+if (opening) { let got = 0; const tell = (n = 1) => { root.dataset.load = ((got += n) / (first.length + 5)).toFixed(3); }; letters().then(() => tell(5)); bring(first, 6, tell); }
+if (!thrifty) hears('ready').then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => later(async () => { await bring(album, 5); late = line() >= 150; sync(); (await strip)?.pockets(); sharpen(); }));
 weaving.then(async L => {
   await shown; if (opening) await hears('knitted');  // heavy work waits until the knitted piece is finished and rests
-  if (!L) plain(); else if (hero) setHero(L); if (opening) Promise.race([letters(), new Promise(ok => setTimeout(ok, 1500))]).then(() => requestAnimationFrame(() => root.classList.add('loaded'))); if (!L) return; if (house) whenNear(house, () => { hangCurtain(L); openHall().catch(plain); }, '1100px'); $$('.cloth').forEach(x => hangCloth(L, x)); const later = window.requestIdleCallback ?? (f => setTimeout(f, 300)); later(() => { peek(L); sample(L); const name = $('.big'); if (name) whenNear(name, () => weaveName(L, name), '500px'); });
+  if (!L) plain(); else if (hero) setHero(L); if (opening) requestAnimationFrame(() => root.classList.add('loaded')); if (!L) return; if (house) whenNear(house, () => { hangCurtain(L); openHall().catch(plain); }, '1100px'); $$('.cloth').forEach(x => hangCloth(L, x)); later(() => { peek(L); sample(L); const name = $('.big'); if (name) whenNear(name, () => weaveName(L, name), '500px'); });
 });
 /* ---------- motion on scroll. Only what is still below the screen is marked, so nothing is hidden without this file. */
 if (!still) {
@@ -248,7 +250,8 @@ if (!still) {
     h.replaceChildren(...rows.map((r, i) => { const x = make('span', 'ln', { textContent: r.join(' ') }); x.style.setProperty('--i', i); return x; })); return () => h.replaceChildren(...kept);
   };
   const weave = h => { if (h.dataset.done) return; h.dataset.done = 1; const undo = lines(h); h.classList.remove('wait'); h.classList.add('weave'); const n = h.querySelectorAll('.ln').length; setTimeout(() => { h.classList.remove('weave'); undo(); }, 1250 + n * 130); };
-  const below = x => x.getBoundingClientRect().top > innerHeight * .92, titles = $$('h1:not(.hero h1,.house h1),h2:not(.ranges-top h2,#faq h2,.house h2),.three h3,.head .city'), parts = $$('.top p,.top .lnk,.ev,.range-in>.pic,.range-say>*,.bits li,.story>div>:not(h2),.brands li,#desks li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead,img),#wa>*,footer .cols>*,footer .end,.quote figcaption,.stats div,.since li,.where p,.map,.places li,.tags li,.invite>*');
+  // headings marked data-done are left alone: the picture of the page in the dashboard marks them, so that they can be read at once
+  const below = x => x.getBoundingClientRect().top > innerHeight * .92, titles = $$('h1:not(.hero h1,.house h1,.looking h1),h2:not(.ranges-top h2,#faq h2,.house h2,.finds h2),.three h3,.head .city').filter(h => !h.dataset.done), parts = $$('.top p,.top .lnk,.ev,.range-in>.pic,.range-say>*,.bits li,.story>div>:not(h2),.brands li,#desks li,.facts li,.prose:not(.post)>*,.post>:not(h1,.lead,picture),#wa>*,footer .cols>*,footer .end,.quote figcaption,.stats div,.since li,.where p,.map,.places li,.tags li,.invite>*');
   const count = dd => { const m = /^(\D*)(\d+)(\D*)$/.exec(dd.textContent.trim()); if (!m) return; const from = performance.now(), step = now => { const k = clamp((now - from) / 1700); dd.textContent = m[1] + Math.round(m[2] * (1 - (1 - k) ** 4)) + m[3]; if (k < 1) requestAnimationFrame(step); }; step(from); };
   const eye = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) { if (!isIntersecting) continue; eye.unobserve(x); if (titles.includes(x)) { weave(x); continue; } x.style.animationDelay = `${Math.min(n++ * 70, 420)}ms`; x.classList.replace('wait', 'seen'); const dd = x.querySelector('dd'); if (dd) count(dd); } }, { rootMargin: '0px 0px -9% 0px' });
   // a heading that can already be read stays as it is
@@ -256,11 +259,11 @@ if (!still) {
   if (opening) hears('ready').then(() => start(true)); else shown.then(() => start());
   /* photographs come in strip by strip, small ones only glide */
   const settle = new IntersectionObserver(seen => { let n = 0; for (const { target: x, isIntersecting } of seen) if (isIntersecting) { settle.unobserve(x); x.style.animationDelay = x.style.transitionDelay = `${Math.min(n++ * 60, 300)}ms`; x.classList.remove('low'); x.classList.add('there'); } }, { rootMargin: '0px 0px -6% 0px' });
-  for (const x of $$('.cards li,.posts li').filter(below)) { x.classList.add('photo', 'low'); settle.observe(x); } for (const x of $$('.story>.pic,.strip img,.gallery img,.shots img+img').filter(below)) { x.classList.add('strips', 'low'); settle.observe(x); }
+  for (const x of $$('.cards li,.posts li').filter(below)) { x.classList.add('photo', 'low'); settle.observe(x); } for (const x of $$('.story>.pic,.strip picture,.gallery picture,.shots picture+picture').filter(below)) { x.classList.add('strips', 'low'); settle.observe(x); }
   /* the quotation, word by word */
-  const q = $('.quote blockquote'); if (q) { const w = q.textContent.trim().split(/\s+/); q.replaceChildren(...w.flatMap((x, i) => { const s = make('span', 'wd', { textContent: x }); s.style.setProperty('--k', (i / w.length).toFixed(3)); return i ? [' ', s] : [s]; })); }
+  const q = $('.quote blockquote:not([data-done])'); if (q) { const w = q.textContent.trim().split(/\s+/); q.replaceChildren(...w.flatMap((x, i) => { const s = make('span', 'wd', { textContent: x }); s.style.setProperty('--k', (i / w.length).toFixed(3)); return i ? [' ', s] : [s]; })); }
   /* hung samples and fringes swing with the scroll */
-  const hung = $$('.hung'), on = new Set(); if (hung.length) { let reach = 1; new ResizeObserver(() => { reach = Math.min(1, 380 / hung[0].offsetWidth); }).observe(hung[0]);  // wide pieces swing less, or they would touch
+  const hung = $$('.hung,.fairs>.fair'), on = new Set(); if (hung.length) { let reach = 1; new ResizeObserver(() => { reach = Math.min(1, 380 / hung[0].offsetWidth); }).observe(hung[0]);  // wide pieces swing less, or they would touch
     const swing = hung.map((_, i) => ({ a: 0, v: 0, k: 34 + i * 7 })), step = dt => { hung.forEach((x, i) => { const s = swing[i]; s.v += (-s.a * s.k - s.v * 1.5 + speed * (i % 2 ? -16 : 20)) * dt; s.a += s.v * dt; x.style.rotate = `${(s.a * reach).toFixed(3)}deg`; }); if (!hero) speed *= Math.exp(-dt * 5); }; new IntersectionObserver(s => { for (const x of s) x.isIntersecting ? on.add(x.target) : on.delete(x.target); on.size ? go(step) : rest(step); }).observe(hung[0].parentElement); }
   let before = scrollY; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - before) < 8) return; body.classList.toggle('away', y > before && y > 500); before = y; }, { passive: true });
 }
@@ -293,7 +296,7 @@ if (!still && mouse) {
 
 /* common questions */
 const faq = $('#faq');
-if (faq) { $('#ask').onclick = () => faq.showModal(); $('#faq-x').onclick = () => faq.close(); faq.addEventListener('click', e => e.target === faq && faq.close()); }
+if (faq) { $('#ask').onclick = () => faq.showModal(); $('#faq .shut').onclick = () => faq.close(); faq.addEventListener('click', e => e.target === faq && faq.close()); }
 
 /* music: browsers allow sound only after a click, so it begins with the first one, unless the visitor turned it off before */
 const tune = $('#tune');
@@ -303,7 +306,7 @@ if (tune) {
   const level = to => { clearInterval(fade); fade = setInterval(() => { const v = song.volume + (to > song.volume ? .02 : -.04); song.volume = Math.min(.4, Math.max(0, v)); if (to ? v >= to : v <= 0) { clearInterval(fade); if (!to) song.pause(); } }, 60); };
   const start = async () => { if (!song.src) { song.src = '/audio/calm.m4a'; const at = Number(keep('music-at')); if (at) song.currentTime = at; } try { await song.play(); tune.setAttribute('aria-pressed', 'true'); level(.4); return true; } catch { return false; } };
   const stop = () => { tune.setAttribute('aria-pressed', 'false'); level(0); };
-  const first = e => { if (e.target.closest?.('#tune')) return off(); if (want) start().then(ok => ok && off()); }, off = () => { removeEventListener('click', first); removeEventListener('keydown', first); };
+  const first = e => { if (e.target.closest?.('#tune')) return off(); if (want && !(line() < 150 && album.some(i => i.loading === 'eager' && !i.complete))) start().then(ok => ok && off()); }, off = () => { removeEventListener('click', first); removeEventListener('keydown', first); };
   addEventListener('click', first); addEventListener('keydown', first);
   tune.onclick = () => { want = tune.getAttribute('aria-pressed') !== 'true'; keep('music', want ? 'on' : 'off'); want ? start() : stop(); };
   // It carries on from the same second on the next page, and is silent while the tab is hidden.
@@ -325,11 +328,18 @@ if (tune) {
   };
 }
 
+/* One Arabic word can be written in several ways, so signs above and below letters do not count when words are compared, and neither does "the". */
+const flat = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/شنيل/g, 'شانيل').replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/(^|\s)ال(?=\S{2})/g, '$1');
+
+/* search: find.js sifts everything there is, on the page /search/ or in a cloth that comes down over this one */
+const seek = $('#seek'); if (seek) {
+  let open; const get = () => import(`/find.js${v}`).then(m => { open = m.default({ flat, make, still, menu }); }).catch(() => {}); if ($('#finds')) get(); else hears('ready').then(() => later(get));
+  seek.addEventListener('click', e => { if (!open || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(); });
+}
+
 /* choosing a kind of event or product */
 {
-  const things = $$('[data-type]'), field = $('#find'), found = $('#found'), none = $('#none'), pop = $$('.pop button'); let kind = 'all';
-  // One Arabic word can be written in several ways, so signs above and below letters do not count, and neither does "the".
-  const flat = s => s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/شنيل/g, 'شانيل').replace(/(^|\s)ال(?=\S{2})/g, '$1'), texts = new Map(things.map(x => [x, flat(x.dataset.find ?? '')]));
+  const things = $$('[data-type]'), field = $('#find'), found = $('#found'), none = $('#none'), pop = $$('.pop button'); let kind = 'all'; const texts = new Map(things.map(x => [x, flat(x.dataset.find ?? '')]));
   const sift = () => {
     const words = field ? flat(field.value).split(/\s+/).filter(Boolean) : []; let n = 0; for (const x of things) { x.hidden = (kind !== 'all' && x.dataset.type !== kind) || !words.every(w => texts.get(x).includes(w)); if (!x.hidden) n++; }
     if (!field) return; found.textContent = words.length ? n : ''; none.hidden = n > 0; for (const b of pop) b.setAttribute('aria-pressed', flat(b.textContent) === words.join(' '));
@@ -346,14 +356,14 @@ if (list) {
   for (const li of $$('.ev[data-end]')) if (li.dataset.end >= today) li.classList.add('soon');
 }
 
-/* the photograph or name you press carries over to the next page */
+/* the photograph, name or label you press carries over to the next page */
 document.addEventListener('click', e => {
-  const a = e.target.closest('.cards a,.ev a,.bits a,.stand a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; $$('.morph').forEach(x => { x.style.viewTransitionName = 'none'; }); const x = a.querySelector('img,.city'); if (!x) return; x.style.viewTransitionName = 'morph';
+  const a = e.target.closest('.cards a,.ev a,.bits a,.stand a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; $$('.morph,.fair').forEach(x => { x.style.viewTransitionName = 'none'; }); const x = a.querySelector(a.closest('.live') ? 'img' : '.city,picture:not(.bare)'), label = a.querySelector('.fair'); if (label) label.style.viewTransitionName = 'fair'; if (!x) return; x.style.viewTransitionName = 'morph';
   // in the exhibition the photograph lies unseen over the woven one (hall.js): now it steps out, in its true shape
   if (!a.closest('.live')) return; const r = x.getBoundingClientRect(), was = x.style.cssText, back = () => { x.style.cssText = was; };
   x.style.cssText += `;width:${r.width}px;height:${r.height}px;transform:translate(${r.left}px,${r.top}px);opacity:1`; setTimeout(back, 2500); addEventListener('pageshow', back, { once: true });  // if the visitor stays, or comes back
 });
-const m = $('.morph'); if (m) m.style.viewTransitionName = 'morph';
+for (const [q, name] of [['.morph', 'morph'], ['.fairs>.fair', 'fair']]) { const x = $(q); if (x) x.style.viewTransitionName = name; }
 
 /* contact form opens WhatsApp with the message written */
 $('#wa')?.addEventListener('submit', e => { e.preventDefault(); const f = new FormData(e.target); location.href = `https://wa.me/${f.get('desk')}?text=${encodeURIComponent([['name', 'company', 'phone', 'reason'].map(k => f.get(k)).filter(Boolean).join('\n'), f.get('msg')].join('\n\n'))}`; });

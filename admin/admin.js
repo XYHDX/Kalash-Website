@@ -1,10 +1,11 @@
-import { SCHEMA, validate, address, IMG } from './src/schema.js';
+import { SCHEMA, PAGES, arrange, textName, validate, address, IMG } from './src/schema.js';
 import { renderSite, sortEvents, when } from './src/render.js';
+import { VERSION } from './src/version.js';
 
-let L = localStorage.getItem('kalash-admin-lang') === 'en' ? 'en' : 'ar', me, C, site, publishedAt, view = 'events', filter = '', q = '', unpublished = false, leave = null;
+let L = localStorage.getItem('kalash-admin-lang') === 'en' ? 'en' : 'ar', me, C, site, publishedAt, view = 'sections', filter = '', q = '', unpublished = false, leave = null;
 const W = {
-  ar: { signin: 'الدخول إلى لوحة كلش', first: 'إنشاء الحساب الأول', setupHelp: 'ارفع ملفاً باسم setup-code.txt إلى مجلد api عبر FTP، واكتب فيه رمزاً من 12 حرفاً أو أكثر، ثم اكتبه هنا.', setupVercel: 'اكتب الرمز المحفوظ في إعدادات Vercel باسم KALASH_SETUP_CODE.', code0: 'رمز الإعداد', user: 'اسم المستخدم', pass: 'كلمة المرور', passHelp: '12 حرفاً على الأقل', code: 'رمز التحقق من التطبيق', enter: 'دخول', create: 'إنشاء', out: 'خروج', add: 'إضافة', search: 'بحث', all: 'الكل', live: 'ظاهر', draft: 'مخفي', save: 'احفظ دون نشر', saveGo: 'احفظ وانشر', back: 'رجوع', del: 'حذف', delSure: 'احذف نهائياً؟', preview: 'معاينة', publish: 'انشر على الموقع', dirty: 'تغييرات لم تُنشر بعد', clean: 'الموقع محدّث', saved: 'حُفظ، ولم يُنشر بعد. اضغط «انشر على الموقع» حين تجهز.', gone: 'حُذف. اضغط «انشر على الموقع» ليختفي منه.', done: 'نُشر الموقع', hid: 'نُشر الموقع، وهذا العنصر مخفي فيه.', see: 'شاهده على الموقع', stuck: 'حُفظ، لكن النشر لم ينجح', more: 'تفاصيل إضافية (اختيارية)', alsoAr: 'اكتبه بالعربية أيضاً', alsoEn: 'اكتبه بالإنجليزية أيضاً', choose: 'اختر صورة', upload: 'ارفع صورة', addPic: 'أضف صوراً', remove: 'أزل', close: 'إغلاق', id: 'عنوان الصفحة', idHelp: 'يُكتب وحده من الاسم الإنجليزي، ولا يتغير بعد الحفظ', account: 'حسابي والنشر', users: 'الحسابات', editor: 'محرر', owner: 'مالك', unsaved: 'لديك تغييرات غير محفوظة. هل تتركها؟', address: 'عنوان الموقع', index: 'يظهر في محركات البحث', newPass: 'كلمة مرور جديدة', oldPass: 'كلمة المرور الحالية', change: 'تغيير كلمة المرور', two: 'التحقق بخطوتين', twoOn: 'مفعّل', twoGo: 'تفعيل', twoOff: 'إيقاف', twoHelp: 'أضف هذا المفتاح في تطبيق المصادقة ثم اكتب الرمز:', richHelp: 'اترك سطراً فارغاً بين الفقرات', up: 'إلى الأعلى', none: 'لا شيء هنا بعد' },
-  en: { signin: 'Sign in to the Kalash dashboard', first: 'Create the first account', setupHelp: 'Upload a file called setup-code.txt to the api folder by FTP, with a code of 12 characters or more in it, then type the code here.', setupVercel: 'Type the code kept in the Vercel settings as KALASH_SETUP_CODE.', code0: 'Setup code', user: 'User name', pass: 'Password', passHelp: 'At least 12 characters', code: 'Code from your authenticator app', enter: 'Sign in', create: 'Create', out: 'Sign out', add: 'Add', search: 'Search', all: 'All', live: 'Shown', draft: 'Hidden', save: 'Save only', saveGo: 'Save and publish', back: 'Back', del: 'Delete', delSure: 'Delete for good?', preview: 'Preview', publish: 'Publish to the site', dirty: 'Changes not published yet', clean: 'The site is up to date', saved: 'Saved, not on the site yet. Press Publish when you are ready.', gone: 'Deleted. Press Publish to take it off the site.', done: 'The site is published', hid: 'The site is published; this item is hidden on it.', see: 'See it on the site', stuck: 'Saved, but publishing did not work', more: 'More details (optional)', alsoAr: 'write it in Arabic too', alsoEn: 'write it in English too', choose: 'Choose a picture', upload: 'Upload a picture', addPic: 'Add pictures', remove: 'Remove', close: 'Close', id: 'Page address', idHelp: 'Written for you from the English name. It cannot change after saving', account: 'Account and publishing', users: 'Accounts', editor: 'Editor', owner: 'Owner', unsaved: 'You have unsaved changes. Leave them?', address: 'Site address', index: 'Visible to search engines', newPass: 'New password', oldPass: 'Current password', change: 'Change password', two: 'Two-step sign-in', twoOn: 'On', twoGo: 'Turn on', twoOff: 'Turn off', twoHelp: 'Add this key to your authenticator app, then type the code:', richHelp: 'Leave an empty line between paragraphs', up: 'Move up', none: 'Nothing here yet' }
+  ar: { signin: 'الدخول إلى لوحة كلش', first: 'إنشاء الحساب الأول', setupHelp: 'ارفع ملفاً باسم setup-code.txt إلى مجلد api عبر FTP، واكتب فيه رمزاً من 12 حرفاً أو أكثر، ثم اكتبه هنا.', setupVercel: 'اكتب الرمز المحفوظ في إعدادات Vercel باسم KALASH_SETUP_CODE.', code0: 'رمز الإعداد', user: 'اسم المستخدم', pass: 'كلمة المرور', passHelp: '12 حرفاً على الأقل', code: 'رمز التحقق من التطبيق', enter: 'دخول', create: 'إنشاء', out: 'خروج', add: 'إضافة', search: 'بحث', all: 'الكل', live: 'ظاهر', draft: 'مخفي', save: 'احفظ دون نشر', saveGo: 'احفظ وانشر', back: 'رجوع', del: 'حذف', delSure: 'احذف نهائياً؟', preview: 'معاينة', publish: 'انشر على الموقع', dirty: 'تغييرات لم تُنشر بعد', clean: 'الموقع محدّث', saved: 'حُفظ، ولم يُنشر بعد. اضغط «انشر على الموقع» حين تجهز.', savedHere: 'حُفظ، ولم يُنشر بعد. اضغط «احفظ وانشر» حين تجهز.', gone: 'حُذف. اضغط «انشر على الموقع» ليختفي منه.', done: 'نُشر الموقع', hid: 'نُشر الموقع، وهذا العنصر مخفي فيه.', see: 'شاهده على الموقع', stuck: 'حُفظ، لكن النشر لم ينجح', more: 'تفاصيل إضافية (اختيارية)', alsoAr: 'اكتبه بالعربية أيضاً', alsoEn: 'اكتبه بالإنجليزية أيضاً', choose: 'اختر صورة', upload: 'ارفع صورة', addPic: 'أضف صوراً', remove: 'أزل', close: 'إغلاق', id: 'عنوان الصفحة', idHelp: 'يُكتب وحده من الاسم الإنجليزي، ولا يتغير بعد الحفظ', account: 'حسابي والنشر', users: 'الحسابات', editor: 'محرر', owner: 'مالك', unsaved: 'لديك تغييرات غير محفوظة. هل تتركها؟', address: 'عنوان الموقع', index: 'يظهر في محركات البحث', newPass: 'كلمة مرور جديدة', oldPass: 'كلمة المرور الحالية', change: 'تغيير كلمة المرور', two: 'التحقق بخطوتين', twoOn: 'مفعّل', twoGo: 'تفعيل', twoOff: 'إيقاف', twoHelp: 'أضف هذا المفتاح في تطبيق المصادقة ثم اكتب الرمز:', richHelp: 'اترك سطراً فارغاً بين الفقرات', up: 'إلى الأعلى', down: 'إلى الأسفل', none: 'لا شيء هنا بعد', sections: 'أقسام الصفحات', whole: 'الصفحة كلها', offPage: 'هذه الصفحة مخفية الآن', ownerOnly: 'الإظهار والإخفاء والترتيب للمالك فقط', press: 'اضغط على أي قسم في الصورة لتعديله', computer: 'كمبيوتر', phone: 'هاتف', full: 'معاينة كاملة مع الحركة', word: 'كلمة', shows: 'يظهر على الموقع' },
+  en: { signin: 'Sign in to the Kalash dashboard', first: 'Create the first account', setupHelp: 'Upload a file called setup-code.txt to the api folder by FTP, with a code of 12 characters or more in it, then type the code here.', setupVercel: 'Type the code kept in the Vercel settings as KALASH_SETUP_CODE.', code0: 'Setup code', user: 'User name', pass: 'Password', passHelp: 'At least 12 characters', code: 'Code from your authenticator app', enter: 'Sign in', create: 'Create', out: 'Sign out', add: 'Add', search: 'Search', all: 'All', live: 'Shown', draft: 'Hidden', save: 'Save only', saveGo: 'Save and publish', back: 'Back', del: 'Delete', delSure: 'Delete for good?', preview: 'Preview', publish: 'Publish to the site', dirty: 'Changes not published yet', clean: 'The site is up to date', saved: 'Saved, not on the site yet. Press Publish when you are ready.', savedHere: 'Saved, not on the site yet. Press "Save and publish" when you are ready.', gone: 'Deleted. Press Publish to take it off the site.', done: 'The site is published', hid: 'The site is published; this item is hidden on it.', see: 'See it on the site', stuck: 'Saved, but publishing did not work', more: 'More details (optional)', alsoAr: 'write it in Arabic too', alsoEn: 'write it in English too', choose: 'Choose a picture', upload: 'Upload a picture', addPic: 'Add pictures', remove: 'Remove', close: 'Close', id: 'Page address', idHelp: 'Written for you from the English name. It cannot change after saving', account: 'Account and publishing', users: 'Accounts', editor: 'Editor', owner: 'Owner', unsaved: 'You have unsaved changes. Leave them?', address: 'Site address', index: 'Visible to search engines', newPass: 'New password', oldPass: 'Current password', change: 'Change password', two: 'Two-step sign-in', twoOn: 'On', twoGo: 'Turn on', twoOff: 'Turn off', twoHelp: 'Add this key to your authenticator app, then type the code:', richHelp: 'Leave an empty line between paragraphs', up: 'Move up', down: 'Move down', none: 'Nothing here yet', sections: 'Sections', whole: 'The whole page', offPage: 'This page is hidden now', ownerOnly: 'Only the owner can show, hide and move sections', press: 'Press any section in the picture to change it', computer: 'Computer', phone: 'Phone', full: 'Full preview with motion', word: 'Word', shows: 'Shown on the site' }
 };
 const ERR = {
   ar: { login: 'اسم المستخدم أو كلمة المرور أو الرمز غير صحيح', wait: 'محاولات كثيرة. انتظر 15 دقيقة.', 'changed by someone else': 'عدّل شخص آخر هذا القسم. أعد تحميل الصفحة ثم كرر التغيير.', 'signed out': 'انتهت الجلسة. سجّل الدخول من جديد.', password: 'كلمة المرور الحالية غير صحيحة', account: 'تحقق من اسم المستخدم (3 أحرف إنجليزية أو أكثر) وكلمة المرور (12 حرفاً أو أكثر)', code: 'اكتب رمز التحقق الصحيح', picture: 'الملف ليس صورة مدعومة', 'owner only': 'هذا للمالك فقط', 'wrong setup code': 'رمز الإعداد غير صحيح', required: 'مطلوب', 'setup code missing': 'أضف KALASH_SETUP_CODE (12 حرفاً أو أكثر) في إعدادات Vercel ثم أعد النشر', 'storage is not connected': 'لم تُربط قاعدة البيانات بعد. اربط Neon بالمشروع في Vercel ثم أعد النشر.', 'too large': 'الملف كبير جداً', 'bad address': 'عنوان غير صالح', 'used twice': 'العنوان مستخدم', 'digits only': 'أرقام فقط', 'must start with https://': 'يبدأ بـ https://', 'ends before it starts': 'ينتهي قبل أن يبدأ' },
@@ -26,7 +27,7 @@ async function api(r, data, raw) {
 }
 const run = (btn, fn) => async e => { e?.preventDefault(); const b = btn?.() ; if (b) b.disabled = true; try { await fn(e); } catch (x) { toast(tr(x.message), true); } finally { if (b) b.disabled = false; } };
 const input = (label, a, help) => h('div', { class: 'field' }, h('label', { for: a.id }, label), h('input', a), help && h('small', {}, help));
-const langBtn = () => h('button', { type: 'button', class: 'mini', style: null, onclick: () => { if (!okLeave()) return; L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('kalash-admin-lang', L); draw(); } }, L === 'ar' ? 'English' : 'العربية');
+const langBtn = () => h('button', { type: 'button', class: 'mini', style: null, onclick: () => { if (!okLeave()) return; L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('kalash-admin-lang', L); at.lang = ''; draw(); } }, L === 'ar' ? 'English' : 'العربية');
 const okLeave = () => { if (!leave || !leave()) return true; if (confirm(t('unsaved'))) { leave = null; return true; } return false; };
 addEventListener('beforeunload', e => { if (leave?.()) e.preventDefault(); });
 
@@ -53,16 +54,16 @@ function shell(body) {
   const names = Object.keys(SCHEMA).filter(k => k !== 'settings' || me.role === 'owner');
   const main = h('main', { class: 'main' });
   app.replaceChildren(h('div', { class: 'shell' }, h('nav', { class: 'side' }, h('div', { class: 'brand' }, h('img', { src: '/img/logo.webp', alt: '', width: 40 }), h('span', {}, L === 'ar' ? 'لوحة كلش' : 'Kalash')),
-    h('ul', {}, names.map(k => item(k, SCHEMA[k].label[L], SCHEMA[k].single || SCHEMA[k].fixed ? null : C[k].data.length)), item('account', t('account'))),
-    h('ul', { class: 'low' }, h('li', {}, h('button', { type: 'button', onclick: () => { if (!okLeave()) return; L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('kalash-admin-lang', L); draw(); } }, L === 'ar' ? 'English' : 'العربية')), h('li', {}, h('button', { type: 'button', onclick: run(null, async () => { if (!okLeave()) return; await api('logout', {}); me = null; leave = null; boot(); }) }, t('out'))))), main));
-  if (body) main.append(...body); else if (view === 'account') account(main); else if (SCHEMA[view].single) edit(main, view, C[view].data); else listing(main);
+    h('ul', {}, item('sections', t('sections')), names.map(k => item(k, SCHEMA[k].label[L], SCHEMA[k].single || SCHEMA[k].fixed ? null : C[k].data.length)), item('account', t('account'))),
+    h('ul', { class: 'low' }, h('li', {}, h('button', { type: 'button', onclick: () => { if (!okLeave()) return; L = L === 'ar' ? 'en' : 'ar'; localStorage.setItem('kalash-admin-lang', L); at.lang = ''; draw(); } }, L === 'ar' ? 'English' : 'العربية')), h('li', {}, h('button', { type: 'button', onclick: run(null, async () => { if (!okLeave()) return; await api('logout', {}); me = null; leave = null; boot(); }) }, t('out'))))), main));
+  if (body) main.append(...body); else if (view === 'account') account(main); else if (view === 'sections') sections(main); else if (SCHEMA[view].single) edit(main, view, C[view].data); else listing(main);
 }
 let pubBtn;
 const pubBar = () => [h('span', { class: 'pub' + (unpublished ? ' dirty' : '') }, unpublished ? t('dirty') : t('clean')), pubBtn = h('button', { type: 'button', class: 'b r', onclick: run(() => pubBtn, () => publish()) }, t('publish'))];
 async function publish(said = t('done'), to = '') {
   if (!okLeave()) return; const all = Object.fromEntries(Object.keys(SCHEMA).map(n => [n, C[n].data]));
   const bad = Object.keys(SCHEMA).flatMap(n => validate(n, all[n])); if (bad.length) throw Error(why(bad[0]));
-  const r = await api('publish', me.host === 'vercel' ? { site } : { files: renderSite(all, { siteUrl: site.url, index: site.index }), site, revs: Object.fromEntries(Object.keys(SCHEMA).map(n => [n, C[n].rev])) }); publishedAt = r.at; setDirty(false); toast(said, false, to); shell();
+  const r = await api('publish', me.host === 'vercel' ? { site } : { files: renderSite(all, { siteUrl: site.url, index: site.index, version: VERSION }), site, revs: Object.fromEntries(Object.keys(SCHEMA).map(n => [n, C[n].rev])) }); publishedAt = r.at; setDirty(false); toast(said, false, to); shell();
 }
 /** "events/nastex-2027/name: required" in the words of the dashboard. */
 function why(bad) {
@@ -75,11 +76,11 @@ const placeOf = (name, x) => ({ events: `/events/${x.id}/`, products: `/products
 const nameOf = (s, r) => r[s.title]?.[L] || r[s.title]?.ar || r.id;
 
 function listing(main) {
-  const s = SCHEMA[view], data = C[view].data, dated = view === 'events', order = dated ? sortEvents(data, new Date().toISOString().slice(0, 10)) : data, sel = s.fields.find(f => f.type === 'select'), groups = sel?.options || s.grouped, key = sel?.key || 'group';
+  const s = SCHEMA[view], data = C[view].data, dated = view === 'events', logoOf = r => dated ? r.logo : s.image === 'logo' && r.logo, order = dated ? sortEvents(data, new Date().toISOString().slice(0, 10)) : data, sel = s.fields.find(f => f.type === 'select'), groups = sel?.options || s.grouped, key = sel?.key || 'group';
   const ul = h('ul', { class: 'rows' + (s.image ? '' : ' plain') });
   const fill = () => { const rows = order.filter(r => (!filter || r[key] === filter) && (!q || JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
-    ul.replaceChildren(...rows.map(r => { const i = data.indexOf(r); return h('li', { 'data-id': r.id }, s.image && (r[s.image] ? h('img', { src: `/img/${r[s.image]}-480.webp`, alt: '', loading: 'lazy', class: s.image === 'logo' ? 'mark' + (r.dark ? ' dark' : '') : null }) : h('span', { class: 'no' })),
-      h('button', { type: 'button', class: 'open', onclick: () => shellEdit(r) }, h('b', {}, nameOf(s, r)), h('small', {}, [r[key] && groups?.[r[key]]?.[L], r.city?.[L], dated && when(r, L), view === 'texts' ? r.id : ''].filter(Boolean).join(' · '))),
+    ul.replaceChildren(...rows.map(r => { const i = data.indexOf(r); return h('li', { 'data-id': r.id }, s.image && (logoOf(r) || r[s.image] ? h('img', { src: `/img/${logoOf(r) || r[s.image]}-480.webp`, alt: '', loading: 'lazy', class: logoOf(r) ? 'mark' + (r.dark ? ' dark' : '') : null }) : h('span', { class: 'no' })),
+      h('button', { type: 'button', class: 'open', onclick: () => view === 'texts' ? toText(r.id) : shellEdit(r) }, h('b', {}, nameOf(s, r)), h('small', {}, [r[key] && groups?.[r[key]]?.[L], r.city?.[L], dated && when(r, L), view === 'texts' && textName(r.id)[L]].filter(Boolean).join(' · '))),
       h('div', { class: 'act' }, 'published' in r && h('span', { class: 'st' + (r.published ? '' : ' off') }, r.published ? t('live') : t('draft')), !s.fixed && !dated && i > 0 && !filter && !q && h('button', { type: 'button', class: 'mini', title: t('up'), 'aria-label': t('up'), onclick: run(null, async () => { const d = clone(data); [d[i - 1], d[i]] = [d[i], d[i - 1]]; await store(view, d); shell(); }) }, '↑'))); }));
     if (!rows.length) ul.append(h('p', {}, t('none'))); };
   main.append(h('div', { class: 'bar' }, h('h1', {}, s.label[L]), !s.fixed && h('button', { type: 'button', class: 'b p', id: 'add', onclick: () => shellEdit(null) }, '+ ' + s.add[L]), ...pubBar()),
@@ -90,37 +91,40 @@ function listing(main) {
 function reveal(id) { const li = document.querySelector(`.rows [data-id="${id}"]`); if (!li) return scrollTo(0, 0); li.scrollIntoView({ block: 'center' }); li.classList.add('fresh'); }
 function shellEdit(row) { const m = []; const box = { append: (...x) => m.push(...x) }; edit(box, view, row); shell(m); scrollTo(0, 0); }
 
+/** The fields of a form. They change v, a working copy. again: what has to be painted anew when a switch changes. pre goes before their names in the page. */
+const controls = (v, again = {}, pre = 'f-') => f => {
+  const id = pre + f.key, help = f.help && h('small', {}, f.help[L]), lab = f.label[L] + (f.required ? ' *' : '');
+  if (f.type === 'bool') return h('label', { class: 'sw' }, h('input', { id, type: 'checkbox', checked: f.part ? v[f.key] !== false : !!v[f.key], onchange: e => { v[f.key] = e.target.checked; for (const paint of Object.values(again)) paint(); } }), f.label[L]);
+  const wrap = (...k) => h('div', { class: 'field', 'data-k': f.key }, ...k, help);
+  if (f.type.endsWith('2')) { v[f.key] ??= { ar: '', en: '' }; const one = l => h('label', {}, h('em', {}, l === 'ar' ? 'العربية' : 'English'), h(f.type === 'text2' ? 'input' : 'textarea', { id: `${id}-${l}`, dir: l === 'ar' ? 'rtl' : 'ltr', lang: l, class: f.type === 'rich2' ? 'rich' : null, rows: f.type === 'long2' ? Math.min(8, String(v[f.key][l] ?? '').split('\n').reduce((n, x) => n + 1 + Math.floor(x.length / 40), 0)) : null, value: v[f.key][l], oninput: e => v[f.key][l] = e.target.value }));
+    return wrap(h('span', {}, lab), h('div', { class: 'two' }, one('ar'), one('en')), f.type === 'rich2' && h('small', {}, t('richHelp'))); }
+  if (f.type === 'select') return wrap(h('label', { for: id }, lab), h('select', { id, onchange: e => v[f.key] = e.target.value }, Object.entries(f.options).map(([k, o]) => h('option', { value: k, selected: v[f.key] === k }, o[L]))));
+  if (f.type === 'image' || f.type === 'images') { const many = f.type === 'images', box = h('div', { class: 'pics' + (f.logo ? ' logo' : '') }); const paint = again[f.key] = () => { box.classList.toggle('dark', !!f.logo && !!v.dark); const l = many ? v[f.key] ?? [] : v[f.key] ? [v[f.key]] : []; box.replaceChildren(...l.filter(x => IMG.test(x)).map((x, i) => h('div', {}, h('img', { src: `/img/${x}-480.webp`, alt: '' }), h('button', { type: 'button', class: 'mini', 'aria-label': t('remove'), onclick: () => { many ? v[f.key].splice(i, 1) : v[f.key] = ''; paint(); } }, '×')))); }; paint();
+    return wrap(h('span', {}, lab), box, h('button', { type: 'button', class: 'b', id: id + '-pick', onclick: () => picker((x, white) => { many ? (v[f.key] ??= []).push(x) : v[f.key] = x; if (f.logo && 'dark' in v && white !== undefined) { v.dark = white; const sw = document.getElementById('f-dark'); if (sw) sw.checked = white; } paint(); }, { many, logo: f.logo }) }, many ? t('addPic') : t('choose'))); }
+  return wrap(h('label', { for: id }, lab), h('input', { id, type: f.type === 'date' ? 'date' : f.type === 'url' ? 'url' : 'text', dir: 'ltr', inputmode: f.type === 'phone' ? 'numeric' : null, value: v[f.key] ?? '', oninput: e => v[f.key] = e.target.value.trim(), onchange: e => { e.target.value = v[f.key] = tidy(f.type, v[f.key]); } }));
+};
+/** Marks the field that needs a hand, brings it into view and says what is missing. */
+function point(k, msg, f) {
+  const el = document.querySelector(`[data-k="${k}"]`), boxes = [...el?.querySelectorAll('input,textarea,select') ?? []], empty = msg === 'required' && f?.type.endsWith('2') ? boxes.filter(x => !x.value.trim()) : boxes;
+  el?.classList.add('bad'); boxes.forEach(x => x.classList.toggle('ok', !empty.includes(x))); el?.closest('details')?.setAttribute('open', ''); el?.scrollIntoView({ block: 'center' }); empty[0]?.focus({ preventScroll: true });
+  throw Error(`${f?.label[L] ?? t('id')}: ${empty.length && empty.length < boxes.length ? t(empty[0].lang === 'ar' ? 'alsoAr' : 'alsoEn') : tr(msg)}`);
+}
 function edit(main, name, row) {
-  const s = SCHEMA[name], isNew = !row, before = row ? clone(row) : Object.fromEntries([['id', ''], ...s.fields.map(f => [f.key, f.type.endsWith('2') ? { ar: '', en: '' } : f.type === 'bool' ? f.key === 'published' : f.type === 'images' ? [] : f.type === 'select' ? Object.keys(f.options)[0] : ''])]);
-  const v = clone(before), again = {}; leave = () => JSON.stringify(v) !== JSON.stringify(before); let saveBtn, goBtn, idBox, typed = false;
-  const field = f => {
-    const id = 'f-' + f.key, help = f.help && h('small', {}, f.help[L]), lab = f.label[L] + (f.required ? ' *' : '');
-    if (f.type === 'bool') return h('label', { class: 'sw' }, h('input', { id, type: 'checkbox', checked: !!v[f.key], onchange: e => { v[f.key] = e.target.checked; for (const paint of Object.values(again)) paint(); } }), f.label[L]);
-    const wrap = (...k) => h('div', { class: 'field', 'data-k': f.key }, ...k, help);
-    if (f.type.endsWith('2')) { v[f.key] ??= { ar: '', en: '' }; const one = l => h('label', {}, h('em', {}, l === 'ar' ? 'العربية' : 'English'), h(f.type === 'text2' ? 'input' : 'textarea', { id: `${id}-${l}`, dir: l === 'ar' ? 'rtl' : 'ltr', lang: l, class: f.type === 'rich2' ? 'rich' : null, value: v[f.key][l], oninput: e => v[f.key][l] = e.target.value }));
-      return wrap(h('span', {}, lab), h('div', { class: 'two' }, one('ar'), one('en')), f.type === 'rich2' && h('small', {}, t('richHelp'))); }
-    if (f.type === 'select') return wrap(h('label', { for: id }, lab), h('select', { id, onchange: e => v[f.key] = e.target.value }, Object.entries(f.options).map(([k, o]) => h('option', { value: k, selected: v[f.key] === k }, o[L]))));
-    if (f.type === 'image' || f.type === 'images') { const many = f.type === 'images', box = h('div', { class: 'pics' + (f.logo ? ' logo' : '') }); const paint = again[f.key] = () => { box.classList.toggle('dark', !!f.logo && !!v.dark); const l = many ? v[f.key] ?? [] : v[f.key] ? [v[f.key]] : []; box.replaceChildren(...l.filter(x => IMG.test(x)).map((x, i) => h('div', {}, h('img', { src: `/img/${x}-480.webp`, alt: '' }), h('button', { type: 'button', class: 'mini', 'aria-label': t('remove'), onclick: () => { many ? v[f.key].splice(i, 1) : v[f.key] = ''; paint(); } }, '×')))); }; paint();
-      return wrap(h('span', {}, lab), box, h('button', { type: 'button', class: 'b', id: id + '-pick', onclick: () => picker((x, white) => { many ? (v[f.key] ??= []).push(x) : v[f.key] = x; if (f.logo && 'dark' in v && white !== undefined) { v.dark = white; const sw = document.getElementById('f-dark'); if (sw) sw.checked = white; } paint(); }, { many, logo: f.logo }) }, many ? t('addPic') : t('choose'))); }
-    return wrap(h('label', { for: id }, lab), h('input', { id, type: f.type === 'date' ? 'date' : f.type === 'url' ? 'url' : 'text', dir: 'ltr', inputmode: f.type === 'phone' ? 'numeric' : null, value: v[f.key] ?? '', oninput: e => v[f.key] = e.target.value.trim(), onchange: e => { e.target.value = v[f.key] = tidy(f.type, v[f.key]); } }));
-  };
+  // what belongs to a section of a page is changed there; a row that was saved before a field existed gets it empty
+  const s = SCHEMA[name], isNew = !row, own = s.fields.filter(f => !f.part), before = { ...(s.single ? {} : { id: '' }), ...Object.fromEntries(own.map(f => [f.key, f.type.endsWith('2') ? { ar: '', en: '' } : f.type === 'bool' ? f.key === 'published' : f.type === 'images' ? [] : f.type === 'select' ? Object.keys(f.options)[0] : ''])), ...clone(row ?? {}) };
+  const v = clone(before), field = controls(v); leave = () => JSON.stringify(v) !== JSON.stringify(before); let saveBtn, goBtn, idBox, typed = false;
   const used = C[name].data.map?.(r => r.id) ?? [], newId = () => typed ? idBox.value.trim() : address(name, v, used);
-  /** Marks the field that needs a hand, brings it into view and says what is missing. */
-  const point = (k, msg) => {
-    const el = document.querySelector(`[data-k="${k}"]`), boxes = [...el?.querySelectorAll('input,textarea,select') ?? []], f = s.fields.find(f => f.key === k), empty = msg === 'required' && f?.type.endsWith('2') ? boxes.filter(x => !x.value.trim()) : boxes;
-    el?.classList.add('bad'); boxes.forEach(x => x.classList.toggle('ok', !empty.includes(x))); el?.closest('details')?.setAttribute('open', ''); el?.scrollIntoView({ block: 'center' }); empty[0]?.focus({ preventScroll: true });
-    throw Error(`${f?.label[L] ?? t('id')}: ${empty.length && empty.length < boxes.length ? t(empty[0].lang === 'ar' ? 'alsoAr' : 'alsoEn') : tr(msg)}`);
-  };
+  const need = (k, msg) => point(k, msg, s.fields.find(f => f.key === k));
   const save = async go => {
     document.querySelectorAll('.bad[data-k]').forEach(x => x.classList.remove('bad'));
-    const x = clone(v); if (isNew) { x.id = newId(); if (used.includes(x.id)) point('id', 'used twice'); }
+    const x = clone(v); if (isNew) { x.id = newId(); if (used.includes(x.id)) need('id', 'used twice'); }
     const data = s.single ? x : isNew ? s.last ? [...C[name].data, x] : [x, ...C[name].data] : C[name].data.map(r => r.id === row.id ? x : r);
-    const bad = validate(name, s.single ? data : [x]); if (bad.length) point(bad[0].split(': ')[0].split('/')[2], bad[0].split(': ')[1]);
+    const bad = validate(name, s.single ? data : [x]); if (bad.length) need(bad[0].split(': ')[0].split('/')[2], bad[0].split(': ')[1]);
     await store(name, data); leave = null; if (!go) { toast(t('saved')); shell(); return reveal(x.id); }
     const hidden = x.published === false, to = placeOf(name, x);
     try { await publish(hidden ? t('hid') : t('done'), hidden || !to ? '' : (L === 'en' ? '/en' : '') + to); reveal(x.id); } catch (e) { shell(); throw Error(`${t('stuck')}. ${tr(e.message)}`); }
   };
-  const canShow = placeOf(name, { id: 'x' }), form = s.fields.filter(f => !f.more), rest = s.fields.filter(f => f.more), filled = f => { const x = before[f.key]; return Array.isArray(x) ? x.length : typeof x === 'object' ? x?.ar || x?.en : x; };
+  const canShow = placeOf(name, { id: 'x' }), form = own.filter(f => !f.more), rest = own.filter(f => f.more), filled = f => { const x = before[f.key]; return Array.isArray(x) ? x.length : typeof x === 'object' ? x?.ar || x?.en : x; };
   const row2 = (f, i, a) => f.key === 'end' ? null : f.key === 'start' ? h('div', { class: 'half' }, field(f), field(a[i + 1])) : field(f);
   main.append(h('div', { class: 'bar' }, h('h1', {}, s.single ? s.label[L] : isNew ? s.add[L] : nameOf(s, before)),
     !s.single && h('button', { type: 'button', class: 'b', onclick: () => { if (okLeave()) { leave = null; shell(); } } }, t('back')), canShow && h('button', { type: 'button', class: 'b', id: 'preview', onclick: () => {
@@ -134,8 +138,87 @@ function edit(main, name, row) {
     isNew && s.page && h('div', { class: 'field', 'data-k': 'id' }, h('label', { for: 'f-id' }, t('id')), idBox = h('input', { id: 'f-id', dir: 'ltr', autocomplete: 'off', oninput: e => { e.stopPropagation(); typed = !!e.target.value.trim(); } }), h('small', {}, t('idHelp'))),
     !s.single && !s.fixed && !isNew && h('button', { type: 'button', class: 'b x', id: 'del', onclick: run(null, async () => { if (!confirm(t('delSure'))) return; await store(name, C[name].data.filter(r => r.id !== row.id)); leave = null; toast(t('gone')); shell(); }) }, t('del'))));
 }
+/* ---------- sections: every page part by part, with the page itself beside it, which follows every key */
+const at = { page: 'home', part: '', lang: '', phone: false };
+/** Opens a text where it stands on the site. */
+function toText(id) { const p = PAGES.find(p => p.parts.some(x => x.texts?.includes(id))); if (!p) return; Object.assign(at, { page: p.id, part: p.parts.find(x => x.texts?.includes(id)).id }); view = 'sections'; shell(); const box = document.getElementById(`s-${id}-${L}`); box?.scrollIntoView({ block: 'center' }); box?.focus({ preventScroll: true }); }
+
+function sections(main) {
+  const owner = me.role === 'owner', S = clone(C.settings.data), T = Object.fromEntries(C.texts.data.map(r => [r.id, clone(r.value)])), old = [JSON.stringify(S), JSON.stringify(T)], fresh = i => JSON.stringify(i ? T : S) !== old[i]; leave = () => fresh(0) || fresh(1); at.lang ||= L;
+  const page = () => PAGES.find(p => p.id === at.page), part = () => page().parts.find(x => x.id === at.part), texts = () => C.texts.data.map(r => ({ ...r, value: T[r.id] })), ofText = controls(T, {}, 's-'), ofSite = controls(S, {}, 's-'), setting = k => SCHEMA.settings.fields.find(f => f.key === k);
+  let saveBtn, goBtn, wide, narrow, stay = '';
+
+  /* the list */
+  const tabs = h('div', { class: 'chips' }), list = h('ul', { class: 'secs' });
+  /** The sections of a page as they stand on the site: those that can be moved in the order that was chosen, the others in their places. */
+  const inOrder = p => { const free = p.parts.filter(x => !x.fixed && !x.at), now = arrange(free.map(x => x.id), S[p.order]); let i = 0; return p.parts.map(x => { if (!free.includes(x)) return x; const id = now[i++]; return free.find(y => y.id === id); }); };
+  const onOff = (key, name) => h('label', { class: 'on' }, key && h('input', { type: 'checkbox', role: 'switch', 'aria-label': `${name}: ${t('shows')}`, checked: S[key] !== false, disabled: !owner, title: owner ? null : t('ownerOnly'), onchange: e => { S[key] = e.target.checked; e.target.closest('li').classList.toggle('off', !S[key]); look(); } }));
+  const move = (p, x, by) => { const ids = inOrder(p).filter(y => !y.fixed && !y.at).map(y => y.id), i = ids.indexOf(x.id); [ids[i], ids[i + by]] = [ids[i + by], ids[i]]; S[p.order] = ids; paint(); list.querySelector(`[data-part="${x.id}"] [data-by="${by}"]:not(:disabled), [data-part="${x.id}"] .open`)?.focus(); look(); };
+  const inside = x => [
+    ...(owner ? x.fields ?? [] : []).map(k => ofSite(setting(k))),
+    ...(x.texts ?? []).map(id => { const n = textName(id), f = SCHEMA.texts.fields[0]; return ofText({ ...f, key: id, label: id.startsWith('word.') ? { ar: `${W.ar.word}: ${T[id].ar}`, en: `${W.en.word}: ${T[id].en}` } : n, required: !f.free.has(id) }); }),
+    x.rows && h('div', { class: 'links' }, x.rows.map(n => h('button', { type: 'button', class: 'b', onclick: () => { if (!okLeave()) return; leave = null; view = n; q = filter = ''; shell(); } }, `${SCHEMA[n].label[L]} (${C[n].data.length})`)))
+  ];
+  const line = (p, x, i, all) => {
+    const open = at.part === x.id, free = all.filter(y => !y.fixed && !y.at), k = p.order && owner ? free.indexOf(x) : -1, more = open && inside(x).filter(Boolean), step = (by, sign, name) => k >= 0 && h('button', { type: 'button', class: 'mini', 'data-by': by, title: name, 'aria-label': `${x.label[L]}: ${name}`, disabled: !free[k + by], onclick: () => move(p, x, by) }, sign);
+    return h('li', { 'data-part': x.id, class: x.show && S[x.show] === false ? 'off' : null }, h('div', { class: 'top' }, onOff(x.show, x.label[L]), h('button', { type: 'button', class: 'open', 'aria-expanded': String(open), onclick: () => choose(at.page, open ? '' : x.id) }, x.label[L]), step(-1, '↑', t('up')), step(1, '↓', t('down'))), more?.length > 0 && h('div', { class: 'form' }, more));
+  };
+  const paint = () => {
+    const p = page(); tabs.replaceChildren(...PAGES.map(x => h('button', { type: 'button', 'aria-pressed': String(x === p), onclick: () => choose(x.id, '') }, x.label[L])));
+    list.replaceChildren(...[p.note && h('li', { class: 'say' }, p.note[L]), !owner && h('li', { class: 'say' }, t('ownerOnly')), p.show && h('li', { class: S[p.show] === false ? 'off' : null }, h('div', { class: 'top' }, onOff(p.show, t('whole')), h('b', {}, t('whole')))), ...inOrder(p).map((x, i, all) => line(p, x, i, all))].filter(Boolean));
+  };
+  /** keep: it was pressed in the picture, so the picture stays on the page it shows. */
+  const choose = (p, x, keep) => { stay = keep ? shown : ''; at.page = p; at.part = x; paint(); look(true); const li = x && list.querySelector(`[data-part="${x}"]`); if (li && (keep || li.getBoundingClientRect().top < 90)) li.scrollIntoView({ block: 'start' }); };
+
+  /* the picture: the page as the site will draw it, without what only moves. While somebody types, only the section that changed is exchanged. */
+  const frame = h('iframe', { title: t('preview'), tabindex: '-1' }), hidden = h('p', { hidden: true }), box = h('div', { class: 'view' }, frame, hidden); let shown = '', last, ready = false, timer; const WORDS = 'h1,h2,h3,blockquote';  // app.js brings these in with motion; here they are to be read at once
+  const draw = calm => renderSite({ ...Object.fromEntries(Object.keys(SCHEMA).map(n => [n, C[n].data])), texts: texts(), settings: { ...S, showKnit: false, ...(calm ? { showLoom: false, showCursor: false } : {}) } }, { mark: true, version: VERSION });
+  const rowOf = n => (n === 'events' ? sortEvents(C[n].data, new Date().toISOString().slice(0, 10)) : C[n].data).find(r => r.published !== false), parse = html => new DOMParser().parseFromString(html, 'text/html');
+  const where = () => { if (stay) return stay; const x = part(), row = x?.at && rowOf(x.at), to = row ? placeOf(x.at, row) : x?.path ?? page().path; return ((at.lang === 'en' ? 'en' : '') + to + (to.endsWith('/') ? 'index.html' : '')).replace(/^\//, ''); };
+  const doc = () => frame.contentDocument, tops = d => [...d.querySelectorAll('[data-sec],#faq')].filter(e => !e.parentElement.closest('[data-sec]')), names = d => tops(d).map(e => e.dataset.sec ?? e.id).join();
+  /** Puts what is new into the picture. The same sections as before: only those that differ. Otherwise everything between the head and the foot of the page. */
+  const exchange = now => {
+    for (const h of now.querySelectorAll(WORDS)) h.dataset.done = '1';  // app.js weaves headings in once, when the page opens
+    const live = doc(), was = last; last = now; live.documentElement.toggleAttribute('data-size', now.documentElement.hasAttribute('data-size')); if (now.documentElement.dataset.size) live.documentElement.dataset.size = now.documentElement.dataset.size;
+    if (names(now) === names(was) && names(now) === names(live)) { const a = tops(was), b = tops(now), c = tops(live); b.forEach((e, i) => { if (e.outerHTML !== a[i].outerHTML) c[i].replaceWith(live.importNode(e, true)); }); }
+    else for (const s of ['header', 'main', 'footer', '.dock', '#faq']) { const e = now.querySelector(s), l = live.querySelector(s); if (!e) l?.remove(); else if (l) l.replaceWith(live.importNode(e, true)); else live.body.append(live.importNode(e, true)); }
+  };
+  /** Draws a line around the section that is open. go: the picture moves there. */
+  const outline = go => {
+    const live = doc(), now = at.part && live.querySelector(`[data-sec="${at.page}.${at.part}"]`); for (const e of live.querySelectorAll('[data-sec]')) { e.style.outline = e === now ? '4px solid #15a3a1' : ''; e.style.outlineOffset = '-4px'; }
+    const faq = live.getElementById('faq'), asks = at.page === 'every' && at.part === 'questions'; if (faq && asks !== faq.open) asks ? faq.showModal() : faq.close();
+    if (go && now && !now.closest('header,.dock')) live.defaultView.scrollTo({ top: now.getBoundingClientRect().top + live.defaultView.scrollY - 110, behavior: 'smooth' }); else if (go && !at.part) live.defaultView.scrollTo({ top: 0 });
+  };
+  const look = go => { clearTimeout(timer); timer = setTimeout(() => {
+    if (!frame.isConnected) return; const to = where(), html = draw(true)[to]; frame.hidden = !html; hidden.hidden = !!html; if (!html) { hidden.textContent = page().note?.[L] ?? t('offPage'); shown = ''; return; }
+    if (to !== shown) { shown = to; ready = false; last = parse(html); for (const h of last.querySelectorAll(WORDS)) h.dataset.done = '1'; frame.srcdoc = `<!doctype html>${last.documentElement.outerHTML}`; return; } if (!ready) return; exchange(parse(html)); outline(go);
+  }, go ? 0 : 130); };
+  frame.addEventListener('load', () => {
+    const live = doc(); if (!live?.querySelector('main')) return; ready = true; const sec = e => e.target.closest?.('[data-sec]');
+    live.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const x = sec(e); if (x) choose(...x.dataset.sec.split('.').concat('').slice(0, 2), true); }, true); live.addEventListener('submit', e => e.preventDefault(), true);
+    live.addEventListener('pointerover', e => { const x = sec(e); for (const o of live.querySelectorAll('[data-sec]')) if (!o.style.outline.includes('solid')) o.style.outline = o === x ? '3px dashed #15a3a1' : ''; if (x) x.style.outlineOffset = '-4px'; });
+    setTimeout(() => look(true), 60);
+  });
+  /** The picture has the shape of a screen, as large as there is room for. */
+  const fit = () => { const [w, h] = at.phone ? [390, 844] : [1280, 860], wide = box.clientWidth, k = Math.min(1, wide / w, Math.max(380, innerHeight - 240) / h); box.style.height = `${h * k + 2}px`; Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${k})`, left: `${Math.max(0, (wide - w * k) / 2)}px` }); }; new ResizeObserver(fit).observe(box);
+  const either = (now, all, use) => h('div', { class: 'chips' }, all.map(([k, name]) => h('button', { type: 'button', 'aria-pressed': String(now() === k), onclick: e => { use(k); [...e.target.parentNode.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); fit(); look(true); } }, name)));
+
+  /* saving */
+  const save = async go => {
+    document.querySelectorAll('.bad[data-k]').forEach(x => x.classList.remove('bad')); const bad = [...validate('texts', texts()), ...validate('settings', S)];
+    if (bad.length) { const [path, msg] = bad[0].split(': '), [n, id, k] = path.split('/'), key = n === 'texts' ? id : k, p = PAGES.find(p => p.parts.some(x => (n === 'texts' ? x.texts : x.fields)?.includes(key))); if (p) { Object.assign(at, { page: p.id, part: p.parts.find(x => (n === 'texts' ? x.texts : x.fields)?.includes(key)).id }); paint(); look(true); } point(key, msg, n === 'texts' ? { type: 'long2', label: textName(id) } : setting(k)); }
+    if (fresh(1)) await store('texts', texts()); if (owner && fresh(0)) await store('settings', S); leave = null; const y = scrollY;
+    if (!go) toast(t('savedHere')); else try { await publish(t('done'), shown ? `/${shown.replace(/index\.html$/, '')}` : ''); } catch (e) { shell(); throw Error(`${t('stuck')}. ${tr(e.message)}`); } if (!go) shell(); scrollTo(0, y);
+  };
+  main.append(h('div', { class: 'bar' }, h('h1', {}, t('sections')), h('span', { class: 'pub' + (unpublished ? ' dirty' : '') }, unpublished ? t('dirty') : t('clean')), narrow = h('button', { type: 'button', class: 'b narrow', id: 'preview', onclick: () => showPage(draw(false)[where()] ?? '', `${at.page}.${at.part}`) }, t('preview')),
+    h('div', { class: 'do' }, saveBtn = h('button', { type: 'button', class: 'b', id: 'save', onclick: run(() => saveBtn, () => save()) }, t('save')), goBtn = h('button', { type: 'button', class: 'b p', id: 'go', onclick: run(() => goBtn, () => save(true)) }, t('saveGo')))),
+  h('div', { class: 'tools' }, tabs), h('div', { class: 'split', oninput: () => look(), onchange: () => look() }, list, h('div', { class: 'look' }, h('div', { class: 'tools' }, either(() => at.phone, [[false, t('computer')], [true, t('phone')]], k => { at.phone = k; }), either(() => at.lang, [['ar', 'العربية'], ['en', 'English']], k => { at.lang = k; stay = ''; }), wide = h('button', { type: 'button', class: 'b', onclick: () => showPage(draw(false)[where()] ?? '', `${at.page}.${at.part}`) }, t('full'))), box, h('small', {}, t('press')))));
+  // a picture that is chosen or taken away tells nobody, so the list is watched as well
+  new MutationObserver(m => { if (m.some(x => x.target.classList?.contains('pics'))) look(); }).observe(list, { childList: true, subtree: true }); paint(); look();
+}
 function dialog(title, ...kids) { const d = h('dialog', {}, h('header', {}, h('h2', {}, title), h('button', { type: 'button', class: 'b', onclick: () => d.close() }, t('close'))), ...kids); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d; }
-function showPage(html, spot) { const f = h('iframe', { title: t('preview'), srcdoc: html }); if (spot) f.addEventListener('load', () => setTimeout(() => f.contentDocument?.getElementById(spot)?.scrollIntoView(), 300)); dialog(t('preview'), f); }
+/** spot: the id of an element, or the name of a section */
+function showPage(html, spot) { const f = h('iframe', { title: t('preview'), srcdoc: html }); if (spot) f.addEventListener('load', () => setTimeout(() => (f.contentDocument?.getElementById(spot) ?? f.contentDocument?.querySelector(`[data-sec="${spot}"]`))?.scrollIntoView(), 300)); dialog(t('preview'), f); }
 /** What people type is put right where it is clear what they mean: www.example.com, +963 944 000 000. */
 const tidy = (type, x) => type === 'phone' ? x.replace(/\D/g, '') : type === 'url' && x ? 'https://' + x.replace(/^\w+:\/+/, '') : x;
 const board = (w, height) => h('canvas', { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(height)) }), blob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));

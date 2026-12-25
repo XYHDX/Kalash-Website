@@ -39,7 +39,7 @@ test('publishing writes only site pages and removes dropped ones', async () => {
 });
 test('only real pictures upload, re-encoded as WebP', async () => {
   assert.equal((await owner('media&name=x', '<?php echo 1;', { raw: true })).status, 400);
-  const r = await owner('media&name=../../Evil%20Name.php', fs.readFileSync(root + 'public/img/logo.webp'), { raw: true }); assert.equal(r.status, 200); assert.match(r.d.name, /^uploads\/evil-name-php-[0-9a-f]{8}$/);
+  const r = await owner('media&name=../../Evil%20Name.php', fs.readFileSync(root + 'public/img/logo.webp'), { raw: true }); assert.equal(r.status, 200); assert.match(r.d.name, /^uploads\/evil-name-php-[0-9a-f]{8}(-av)?$/, 'ending in -av where the hosting can write AVIF');
   assert.equal(fs.readFileSync(`${tmp}/site/img/${r.d.name}-480.webp`).subarray(8, 12).toString(), 'WEBP'); assert.equal((await owner('media')).d[0], r.d.name);
 });
 test('editors cannot touch settings or accounts, and removal signs them out', async () => {

@@ -22,12 +22,13 @@ const missing = { name: 'missing', code: 0, strokes: [], advance: 500 }, space =
 /**
  * The open font holds every letter again three times, in the same order: its outer threads with the middle one, its second and its fourth. A page that lays the three over one another gives each a colour of its own (features ss01, ss02, ss03).
  * Colour tables would do the same in one go, but Safari lets the last colour run into the next letters. The letter itself is put together from the three, so nothing is stored twice.
+ * The sign for a missing letter (0) is not exchanged: a browser would take the copy for a letter this font has, show nothing, and never look into the font of the other script.
  */
 const SETS = [[0, 2, 4], [1], [3]], TAGS = ['ss01', 'ss02', 'ss03'];
 function open(glyphs) {
   const n = glyphs.length, copies = SETS.map((set, k) => glyphs.map(g => { const keep = a => a.filter((_, i) => g.mark ? !k : set.includes(g.threads[i])); return { ...g, code: 0, set: k + 1, contours: keep(g.contours), moves: keep(g.moves) }; }));
   glyphs.forEach((g, i) => { if (g.contours.length) g.parts = copies.flatMap((c, k) => c[i].contours.length ? [(k + 1) * n + i] : []); });
-  return { all: [...glyphs, ...copies.flat()], lookups: SETS.map((_, k) => shift(glyphs.flatMap((g, i) => g.mark && !k ? [] : [i]), (k + 1) * n)) };
+  return { all: [...glyphs, ...copies.flat()], lookups: SETS.map((_, k) => shift(glyphs.flatMap((g, i) => !i || g.mark && !k ? [] : [i]), (k + 1) * n)) };
 }
 
 // letters and signs that never stand in the large headings stay out of the thread font, so it loads fast
@@ -60,7 +61,7 @@ sets.both = () => {
 };
 export function make(name, threads, more = {}) { const { glyphs, font } = sets[name](threads); return sfnt(glyphs, { ...font, family: threads ? 'Kalash Nawl Threads' : 'Kalash Nawl', ...(threads ? { axis } : {}), ...more }); }
 
-/* For the site there are three fonts for each script: 500 and 700 are plain, "threads" is the open one. The width of the pen is fixed when pen.mjs loads, so each weight has a run of its own. */
+/* For the site there are three fonts for each script: 500 and 700 are plain, "open" is the one in threads. Browsers keep these files for a year, so a font that changes needs a new name. The width of the pen is fixed when pen.mjs loads, so each weight has a run of its own. */
 const [, self, kind, folder, weight] = process.argv;
 if (self === import.meta.filename) {
   const install = kind === 'ttf', out = install ? folder : `${root}/public/fonts`; fs.mkdirSync(out, { recursive: true });
@@ -68,7 +69,7 @@ if (self === import.meta.filename) {
   if (!weight) { for (const [w, stroke] of [['500', 78], ['700', 110]]) execFileSync(process.execPath, [self, kind ?? 'woff2', folder ?? '-', w], { env: { ...process.env, STROKE: stroke }, stdio: 'inherit' }); }
   else {
     FONT.weight = Number(weight); const bold = weight === '700';
-    if (!install) for (const name of ['arabic', 'latin']) { save(`nawl-${name}-${weight}.woff2`, woff2(make(name, false))); if (bold) save(`nawl-${name}-threads.woff2`, woff2(make(name, true))); }
+    if (!install) for (const name of ['arabic', 'latin']) { save(`nawl-${name}-${weight}.woff2`, woff2(make(name, false))); if (bold) save(`nawl-${name}-open.woff2`, woff2(make(name, true))); }
     else { save(`KalashNawl-${bold ? 'Bold' : 'Regular'}.ttf`, ttf(make('both', false))); if (bold) for (const [name, own] of [['arabic', ''], ['latin', ' Latin']]) save(`KalashNawlThreads${own.trim()}-Regular.ttf`, ttf(make(name, true, { weight: 400, family: `Kalash Nawl Threads${own}` }))); }
   }
 }
