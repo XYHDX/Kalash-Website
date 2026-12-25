@@ -8,7 +8,7 @@ const content = Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(f
 const bad = Object.keys(SCHEMA).flatMap(n => validate(n, content[n])); if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 const siteUrl = process.env.SITE_URL || '', index = process.env.INDEX === '1';
 if (siteUrl && !/^https?:\/\/[a-z0-9.:-]+$/i.test(siteUrl)) { console.error('SITE_URL must look like https://example.com'); process.exit(1); }
-fs.rmSync(out, { recursive: true, force: true });
+fs.rmSync(out, { recursive: true, force: true, maxRetries: 9, retryDelay: 100 });  // Finder and iCloud may write into dist/ while it is being deleted
 fs.cpSync(`${root}/public`, out, { recursive: true });
 fs.cpSync(`${root}/admin`, `${out}/admin`, { recursive: true });
 fs.cpSync(`${root}/src`, `${out}/admin/src`, { recursive: true });

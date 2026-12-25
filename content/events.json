@@ -26,7 +26,7 @@
   },
   "summary": {
    "ar": "الحدث النسيجي الدولي الأبرز في سوريا، يجمع أكثر من 350 مصنّعاً من 25 دولة لاستعراض أقمشة التنجيد وخيوط الحياكة والابتكارات الصناعية.",
-   "en": "Syria’s landmark international textile and fabrics exhibition, uniting 350+ manufacturers from 25 countries."
+   "en": "Syria’s landmark international textile and fabrics exhibition, uniting 350+ manufacturers from 25 countries to showcase premium upholstery, yarns and weaving innovations."
   },
   "body": {
    "ar": "",
@@ -34,7 +34,11 @@
   },
   "image": "",
   "gallery": [],
-  "published": true
+  "published": true,
+  "fair": {
+   "ar": "المعرض الدولي التخصصي للأقمشة والمفروشات",
+   "en": "International textile fair"
+  }
  },
  {
   "id": "sample-contract",
@@ -182,7 +186,11 @@
   },
   "image": "events/index-saudi",
   "gallery": [],
-  "published": true
+  "published": true,
+  "fair": {
+   "ar": "المعرض التجاري السنوي الرائد للتصميم الداخلي والأثاث",
+   "en": "Annual leading interior design trade show"
+  }
  },
  {
   "id": "hometex-istanbul",
@@ -219,7 +227,11 @@
   },
   "image": "events/hometex",
   "gallery": [],
-  "published": true
+  "published": true,
+  "fair": {
+   "ar": "المعرض التجاري الرائد لأقمشة ومفروشات المنازل في أوراسيا",
+   "en": "Leading home textile exhibition in Eurasia"
+  }
  },
  {
   "id": "sample-meeting",
@@ -293,7 +305,11 @@
   },
   "image": "",
   "gallery": [],
-  "published": true
+  "published": true,
+  "fair": {
+   "ar": "أكبر معرض عالمي للأقمشة والمنسوجات المنزلية",
+   "en": "World’s largest apparel and home textiles fair"
+  }
  },
  {
   "id": "showroom-opening",

@@ -8,7 +8,10 @@ It runs in two places from the same code: on Vercel while the site is being prep
 | `content/` | Starting content: events, products, lines, journal, contacts, page texts, settings |
 | `src/schema.js` | Describes all editable content; the dashboard builds its forms from it |
 | `src/render.js` | Turns content into pages. Used by the build and by the dashboard's Preview and Publish |
-| `public/` | Styles, script, fonts (Alyamama, open licence), pictures, the opening video and `speculation.json` (Chrome readies a page when the mouse rests on its link) |
+| `src/map.js` | The countries on the contact page, as threads |
+| `public/` | Styles, scripts, fonts, pictures, the opening film and `speculation.json` (Chrome readies a page when the mouse rests on its link) |
+| `font/` | Kalash Nawl, the site's own font, to install on a computer (`.ttf`), with a specimen |
+| `tools/font/` | The drawings of that font and the program that turns them into font files |
 | `admin/` | The dashboard, at `/admin/` |
 | `api/`, `vercel/` | The Vercel version of the same API, which also draws the public pages |
 | `server/` | The PHP API (`/api/`), and `.htaccess` for Apache or LiteSpeed |
@@ -27,7 +30,7 @@ Import the repository; `vercel.json` holds the build settings. Vercel publishes 
 2. In Settings, Environment Variables, add `KALASH_SETUP_CODE`: a random code of 12+ characters.
 3. Redeploy, open `/admin/`, type the code and create the first account. Turn on two-step sign-in under Account.
 
-Edits, accounts and uploaded photos live in the database, not in this repository, and survive every deploy. Publish shows them on the site straight away. Once something has been published, changes to `content/` in the repository no longer show there, except new texts, settings and sections. Preview deployments share the same database if it is connected to them.
+Edits, accounts and uploaded photos live in the database, not in this repository, and survive every deploy. Publish shows them on the site straight away. Once something has been published, changes to `content/` in the repository no longer show there, except new texts, settings and sections. A new field of an item that is already there (the credit of a product picture, the reading time and tags of an article, the line about a fair) has to be filled in from the dashboard. Preview deployments share the same database if it is connected to them.
 
 Accounts do not move to the final hosting: create them again there. Content and photos do, and must be copied from the database first.
 
@@ -44,9 +47,42 @@ On Nginx-only hosting `.htaccess` is ignored: copy its headers and redirects to 
 
 This repository is public: never commit passwords, FTP details or `api/data/`.
 
+## Look and motion
+
+The design comes from Aleppo's own craft. In ikat (*tarbit*) the threads are tied and dyed before they are woven, so a picture only appears when the threads line up. The patterns, the photographs and the opening film of this site appear the same way.
+
+| File | What it does |
+|---|---|
+| `public/loom.js` | Draws patterns, photographs, film and letters on live threads (WebGL 2, no library). The colours of the threads are the `DYES` list |
+| `public/hall.js` | Draws the Trade House hall (WebGL 2, no library) and leads the visitor from picture to picture. How far one scrolls between two pictures is the height of `.live` in `style.css` |
+| `public/app.js` | Decides where threads run, moves the menu's shuttle, opens the curtain of the Trade House, weaves the headings in, searches the products, moves the needle and its thread, plays the music and the sound of a touched thread |
+| `public/first.js` | Runs before a page is drawn: the first visit, a change of language, the way from an event to its page |
+| `public/knit.js` | The loading screen: knits the Kalash mark while the first page loads, then pulls the thread out |
+| `public/style.css` | All the rest: colours (`:root`), cut edges, motion that follows the scroll, the change from page to page |
+
+- Every event and page has its own pattern, drawn from its address name. A new address name gives a new pattern.
+- In the opening words and the menu the letters lead; patterns and film show only inside letters. Keep it so: a picture behind the words takes the eye away from them.
+- The cloth behind the opening words and at the top of every page hangs still under the mouse, so nothing disturbs the reading. Only the name at the foot of the page answers a touch.
+- The Trade House is a hall the visitor walks through by scrolling: the curtain with its name parts, a carpet rolls out, arches of thread rise from the floor, and every photograph comes down as loose threads that fall into line. On the home page its pictures are the first twelve Trade House products in the order of the dashboard (seven on a phone), on the Trade House page its rooms, and at the end stands the showroom. Names and links stay ordinary text of the page. Without motion or scripts the whole thing is an ordinary section.
+- Settings in the dashboard switch off the live threads, the loading screen, the needle, the film, the music and the questions window, each on its own.
+- The loading screen appears on the first visit to the home page and when the page is loaded again by hand. It waits for the letters of the first screen only, and never longer than four seconds.
+- Ordinary pictures show by themselves when a visitor asks for less motion or saves data, when the browser has no WebGL 2, and when the machine is too slow for the threads.
+- Browsers keep the files in `/img`, `/fonts`, `/video` and `/audio` for a year: give a changed file a new name.
+- Look at changes in Safari as well as Chrome. In Safari a CSS animation is stronger than `!important`.
+
+## The font
+
+Kalash Nawl (*nawl*: loom) was drawn for this site. Every letter, Arabic and Latin, is made of five threads that run side by side, and one setting (`WEAV`, 0 to 100) thins them out until the letter opens. Headings, buttons and figures use it; running text stays in Alyamama, which is easier to read when small.
+
+- To use it in Word, Illustrator or elsewhere, install the files in `font/`: `KalashNawl-Regular` and `-Bold` for ordinary use, `KalashNawlThreads*` for the open letters. In the open letters the stylistic sets `ss01`, `ss02` and `ss03` pick out the outer, the second and the fourth thread, so that each can have its own colour.
+- The site uses small copies in `public/fonts/nawl-*.woff2`, one for each script and weight.
+- To change a letter, edit its points in `tools/font/arabic.mjs`, `latin.mjs` or `figures.mjs`, then run `node tools/font/build.mjs` for the site and `node tools/font/build.mjs ttf font` for the files to install.
+- `public/fonts/LICENSE.txt` belongs to Alyamama only.
+
 ## Pictures, video and music
 
 - Opening video (`public/video/threads-*.mp4`): cut from Pexels videos 26569044, 26569047 and 26569060 (Pexels licence: free for commercial use, no credit needed).
 - Line photographs (`public/img/lines/yarn-*`, `fabric-*`, `clothes-*`): Pexels photos 8246743, 36299789, 33703933, 8246482, 4863009, 4177668, 9203741, 8135275, 18359545, 17329670 and 4614231.
-- Music (`public/audio/calm.m4a`): made for this site, no third-party recording in it.
-- Product, exhibition and Trade House pictures come from the previous Kalash site.
+- Music (`public/audio/calm.m4a`), the sound of the threads and the needle (`public/img/needle-*.png`): made for this site, nothing from third parties in them.
+- Product, exhibition and Trade House pictures come from the previous Kalash site. Where the licence of a product picture asks for it, the product page names its author; the dashboard has fields for it.
+- The outlines behind the map (`src/map.js`) are simplified and are no statement about borders. A country lights up when its name is in the page text "map.places".

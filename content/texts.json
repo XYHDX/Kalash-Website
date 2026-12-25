@@ -163,7 +163,7 @@
   "id": "stat1.label",
   "group": "story",
   "value": {
-   "ar": "عاماً من الإرث",
+   "ar": "عاماً من الإرث العريق",
    "en": "years of heritage"
   }
  },
@@ -179,7 +179,7 @@
   "id": "stat2.label",
   "group": "story",
   "value": {
-   "ar": "قطاعات متكاملة",
+   "ar": "قطاعات مع توريد متكامل ومتنوع",
    "en": "lines of business"
   }
  },
@@ -195,8 +195,8 @@
   "id": "stat3.label",
   "group": "story",
   "value": {
-   "ar": "تشكيلة رئيسية",
-   "en": "flagship collections"
+   "ar": "تشكيلة منتجات رئيسية معتمدة",
+   "en": "signature flagship collections"
   }
  },
  {
@@ -635,8 +635,8 @@
   "id": "contact.text",
   "group": "contact",
   "value": {
-   "ar": "تواصل معنا واطلب عروض أسعار مباشرة بالجملة والمفرق.",
-   "en": "Contact us and ask for direct wholesale and retail quotes."
+   "ar": "تواصل مع مكاتبنا الإقليمية في السعودية وسوريا وتركيا، واطلب عروض أسعار مباشرة بالجملة والمفرق أو كتالوجات الأقمشة.",
+   "en": "Connect with our regional offices across Saudi Arabia, Syria and Turkey, and ask for direct wholesale container quotes, retail prices or fabric catalogues."
   }
  },
  {
@@ -693,6 +693,230 @@
   "value": {
    "ar": "أهم النقاط",
    "en": "Key points"
+  }
+ },
+ {
+  "id": "legacy.title",
+  "group": "story",
+  "value": {
+   "ar": "إرث شركة كلش: أكثر من 30 عاماً من الشغف بالمنسوجات",
+   "en": "The Kalash legacy: over 30 years of passion"
+  }
+ },
+ {
+  "id": "legacy.from",
+  "group": "story",
+  "value": {
+   "ar": "أنوال حلب التاريخية",
+   "en": "The historic looms of Aleppo"
+  }
+ },
+ {
+  "id": "legacy.years",
+  "group": "story",
+  "value": {
+   "ar": "عاماً من التميز والإتقان",
+   "en": "years of craftsmanship"
+  }
+ },
+ {
+  "id": "legacy.year",
+  "group": "story",
+  "value": {
+   "ar": "2026",
+   "en": "2026"
+  }
+ },
+ {
+  "id": "legacy.now",
+  "group": "story",
+  "value": {
+   "ar": "استيراد وتصدير متطور",
+   "en": "Advanced international importing and exporting"
+  }
+ },
+ {
+  "id": "story.craft",
+  "group": "story",
+  "value": {
+   "ar": "صناعة التميز في الأقمشة منذ عام 1995",
+   "en": "Crafting textile excellence since 1995"
+  }
+ },
+ {
+  "id": "channels.title",
+  "group": "contact",
+  "value": {
+   "ar": "قنوات الاتصال المباشرة ونقاط البيع",
+   "en": "Direct communication channels"
+  }
+ },
+ {
+  "id": "channels.text",
+  "group": "contact",
+  "value": {
+   "ar": "تواصل مباشرة مع فريق مبيعات التصدير وخدمة العملاء.",
+   "en": "Connect directly with our export and customer relations desks."
+  }
+ },
+ {
+  "id": "map.title",
+  "group": "contact",
+  "value": {
+   "ar": "منطقة الشرق الأوسط",
+   "en": "The Middle East"
+  }
+ },
+ {
+  "id": "map.text",
+  "group": "contact",
+  "value": {
+   "ar": "مكاتبنا الإقليمية في سوريا والسعودية وتركيا.",
+   "en": "Our regional offices are in Syria, Saudi Arabia and Turkey."
+  }
+ },
+ {
+  "id": "map.places",
+  "group": "contact",
+  "value": {
+   "ar": "سوريا\nالسعودية\nتركيا",
+   "en": "Syria\nSaudi Arabia\nTurkey"
+  }
+ },
+ {
+  "id": "map.hub",
+  "group": "contact",
+  "value": {
+   "ar": "مركز التراث في حلب",
+   "en": "Aleppo Heritage Hub"
+  }
+ },
+ {
+  "id": "contact.hello",
+  "group": "contact",
+  "value": {
+   "ar": "مرحباً، أود الاستفسار عن منسوجات وخيوط كلش.",
+   "en": "Hello, I would like to inquire about Kalash textiles and fibers."
+  }
+ },
+ {
+  "id": "samples.title",
+  "group": "contact",
+  "value": {
+   "ar": "طلب عينات تجارية",
+   "en": "Wholesale fabric samples"
+  }
+ },
+ {
+  "id": "samples.text",
+  "group": "contact",
+  "value": {
+   "ar": "هل ترغب بالاطلاع على عينات حقيقية من أقمشتنا لمشروعك القادم؟ تواصل مع قسم التصدير مباشرة.",
+   "en": "Furnishing an upcoming hospitality project, or need bulk roll swatch books? Speak directly with our export desk."
+  }
+ },
+ {
+  "id": "samples.button",
+  "group": "contact",
+  "value": {
+   "ar": "تواصل معنا الآن",
+   "en": "Contact the export desk"
+  }
+ },
+ {
+  "id": "find.label",
+  "group": "products",
+  "value": {
+   "ar": "ابحث في المنتجات",
+   "en": "Search products"
+  }
+ },
+ {
+  "id": "find.popular",
+  "group": "products",
+  "value": {
+   "ar": "عمليات البحث الشائعة",
+   "en": "Popular searches"
+  }
+ },
+ {
+  "id": "find.words",
+  "group": "products",
+  "value": {
+   "ar": "مخمل\nشانيل\nجلد صناعي\nجاكار\nمنسوج",
+   "en": "Velvet\nChenille\nArtificial leather\nJacquard\nWoven"
+  }
+ },
+ {
+  "id": "find.none",
+  "group": "products",
+  "value": {
+   "ar": "لا نتائج. جرّب اسم القماش أو الرمز (مثل M9071) أو نوع الخامة (مثل مخمل، كتان، شانيل).",
+   "en": "Nothing found. Try a fabric name, a code (such as M9071) or a material (such as velvet, linen or chenille)."
+  }
+ },
+ {
+  "id": "fabrics.title",
+  "group": "products",
+  "value": {
+   "ar": "استكشف تشكيلات أقمشة المفروشات الفاخرة بالجملة",
+   "en": "Explore wholesale upholstery textiles"
+  }
+ },
+ {
+  "id": "fabrics.text",
+  "group": "products",
+  "value": {
+   "ar": "مصممة خصيصاً لكبرى مصانع الأثاث ومشاريع الضيافة والديكور الداخلي حول العالم.",
+   "en": "Engineered for international furniture manufacturers and contract interiors."
+  }
+ },
+ {
+  "id": "fabrics.match",
+  "group": "products",
+  "value": {
+   "ar": "أخبرنا بنوع الحياكة، ونتيجة اختبار مارتنديل لمقاومة الاحتكاك، والتركيب، ومعيار مقاومة الحريق، لنجد القماش الأنسب لمشروعك.",
+   "en": "Tell us the weave pattern, Martindale rub resistance, composition and fire rating you need, and we find the exact fabric match."
+  }
+ },
+ {
+  "id": "fabrics.kinds",
+  "group": "products",
+  "value": {
+   "ar": "تصنيفات الأقمشة المعتمدة",
+   "en": "Curated fabric categories"
+  }
+ },
+ {
+  "id": "fabrics.words",
+  "group": "products",
+  "value": {
+   "ar": "مخمل\nشانيل\nجاكار\nكتان\nجلد صناعي",
+   "en": "Velvet\nChenille\nJacquard\nLinen\nArtificial leather"
+  }
+ },
+ {
+  "id": "product.credit",
+  "group": "products",
+  "value": {
+   "ar": "الصورة",
+   "en": "Picture"
+  }
+ },
+ {
+  "id": "blog.text",
+  "group": "other",
+  "value": {
+   "ar": "رؤى نسيجية وتوقعات صناعة المفروشات، من كتالوج كلش للأقمشة والخيوط.",
+   "en": "Textile insights and industry forecasts, from the Kalash catalogue of fabrics and fibers."
+  }
+ },
+ {
+  "id": "blog.other",
+  "group": "other",
+  "value": {
+   "ar": "مقالات ذات صلة",
+   "en": "Related articles"
   }
  }
 ]

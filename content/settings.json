@@ -3,6 +3,10 @@
   "ar": "كلش",
   "en": "Kalash"
  },
+ "company": {
+  "ar": "شركة كلش",
+  "en": "Kalash CO"
+ },
  "email": "info@Kalash-luxuryfabrics.com",
  "phone": "963965088828",
  "instagram": "https://instagram.com/Kalash_luxuryfabrics",
@@ -14,6 +18,8 @@
   "en": "New Aleppo, Cordoba Highway, Aleppo, Syria"
  },
  "showVideo": true,
+ "showKnit": true,
+ "showLoom": true,
  "showCursor": true,
  "showMusic": true,
  "showFaq": true,

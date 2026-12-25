@@ -16,8 +16,8 @@
    "ar": "ثلاجة كبيرة ببابين متقابلين وتبريد بدون ثلج للمطابخ العائلية."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/uzbak-side-by-side-refrigerator",
   "gallery": [
@@ -43,8 +43,8 @@
    "ar": "قماش حرير كريب انسيابي بملمس ناعم يناسب فساتين السهرة والمناسبات."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/silk-crepe-dress-fabric",
   "gallery": [
@@ -76,7 +76,9 @@
   "image": "products/cotton-yarn-cones",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Scott Bauer, USDA-ARS, Public domain",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Konische_Garnspulen_ungef%C3%A4rbt.jpeg"
  },
  {
   "id": "printed-velvet-fabric-m9071-b",
@@ -95,8 +97,8 @@
    "ar": "قماش مخمل مطبوع فاخر يتميز بعمق ألوان استثنائي، ولمعان راقٍ، وملمس فائق النعومة. مثالي لمفروشات الأثاث الكلاسيكي والفندقي الفاخر."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival · Best Seller",
+   "ar": "وصل حديثاً · الأكثر طلباً"
   },
   "image": "products/m9071-b",
   "gallery": [
@@ -124,8 +126,8 @@
    "ar": "غسالة تحميل أمامي بحوض واسع ودورة هادئة للغسيل اليومي."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/uzbak-front-load-washer",
   "gallery": [
@@ -151,8 +153,8 @@
    "ar": "قطن بوبلين مشدود لتصنيع القمصان الرسمية والكاجوال بسطح نظيف."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/cotton-poplin-shirting",
   "gallery": [
@@ -184,7 +186,9 @@
   "image": "products/cotton-mill-yarn",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Clem Rutter, CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Horrockses_Miller_cotton_sample_spun_yarn_8546.JPG"
  },
  {
   "id": "chenille-fabric-m9027-a",
@@ -203,8 +207,8 @@
    "ar": "قماش شانيل متين مصبوغ الخيوط مع مرونة فائقة للوبر وملمس دافئ ومريح. مقاوم للاحتكاك والاستخدام اليومي المتكرر."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival · Best Seller",
+   "ar": "وصل حديثاً · الأكثر طلباً"
   },
   "image": "products/m9027-a",
   "gallery": [
@@ -232,8 +236,8 @@
    "ar": "صوف تويل فاخر للجاكيتات والبناطيل والبدل الرسمية."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/wool-suiting-twill",
   "gallery": [
@@ -259,8 +263,8 @@
    "ar": "ميكروويف مدمج للتسخين والطهي السريع على سطح المطبخ."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival",
+   "ar": "وصل حديثاً"
   },
   "image": "products/uzbak-countertop-microwave",
   "gallery": [
@@ -292,7 +296,9 @@
   "image": "products/cotton-thread-spools",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Janko Ferlič, CC0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:White_Cotton_Threads_Spools_(Unsplash).jpg"
  },
  {
   "id": "linen-style-knitted-fabric-m9080",
@@ -311,8 +317,8 @@
    "ar": "يجمع بين المظهر الطبيعي الساحر للكتان الأصيل ومقاومة التجاعيد والمتانة الفائقة للبوليستر المحبوك بدعامة متينة."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival · Best Seller",
+   "ar": "وصل حديثاً · الأكثر طلباً"
   },
   "image": "products/m9080",
   "gallery": [
@@ -400,7 +406,9 @@
   "image": "products/wool-yarn-cones",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Emilymaayy, CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Worsted_rug_yarn_on_cones.jpg"
  },
  {
   "id": "jute-style-fabric-m9075",
@@ -419,8 +427,8 @@
    "ar": "حياكة ريفية بارزة تحاكي خيوط الخيش العضوي بدون تساقط الخيوط مع الحفاظ على ملمس ناعم للغاية مناسب للأثاث عالي الاستخدام."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "New Arrival · Best Seller",
+   "ar": "وصل حديثاً · الأكثر طلباً"
   },
   "image": "products/m9075",
   "gallery": [
@@ -508,7 +516,9 @@
   "image": "products/silk-thread-spools",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Adam Jones, CC BY-SA 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Silk_Thread_on_Spools_-_Mekong_Blue_Silk_Cooperative_-_Outside_Stung_Treng_-_Cambodia_(48429002452).jpg"
  },
  {
   "id": "linen-fabric-m9085",
@@ -527,8 +537,8 @@
    "ar": "مظهر كتان أنيق وراقٍ بخطوط واضحة ودعامة خلفية معالجة توفر ثباتاً فائقاً أثناء التفصيل والتنجيد."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/m9085",
   "gallery": [
@@ -616,7 +626,9 @@
   "image": "products/linen-thread-spool",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "R. Henrik Nilsson, CC BY 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:20th_century_linen_thread_no_16_by_Tampereen_Pellavatehdas_Tampere_Finland_view_1.jpg"
  },
  {
   "id": "fancy-weave-chenille-fabric-m9082",
@@ -635,8 +647,8 @@
    "ar": "حياكة جاكار متعددة الأبعاد تجمع بين الشانيل المخملي والزخارف البارزة الدقيقة. مصممة للأثاث السكني الفاخر والمشاريع الفندقية 5 نجوم."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/m9082",
   "gallery": [
@@ -724,7 +736,9 @@
   "image": "products/jute-yarn-spool",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Juteindustry, CC BY 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Jute_spool.jpg"
  },
  {
   "id": "fancy-weave-chenille-fabric-m9070",
@@ -743,8 +757,8 @@
    "ar": "قماش شانيل بنقش عظم السمكة المتطور يبرز بريقاً جذاباً تحت الإضاءة الداخلية، ويوفر متانة احتكاك عالية ومظهراً جمالياً لافتاً."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/m9070",
   "gallery": [
@@ -832,7 +846,9 @@
   "image": "products/mill-bobbins",
   "gallery": [],
   "featured": true,
-  "published": true
+  "published": true,
+  "credit": "Haeferl, CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Haslach_an_der_M%C3%BChl_-_Textiles_Zentrum_Haslach_-_26_-_Garnrollen.jpg"
  },
  {
   "id": "jute-fabric-n9098",
@@ -851,8 +867,8 @@
    "ar": "حياكة نسيج سلة متينة مصنوعة من خيوط متعددة الدرجات تخفي البقع ومقاومة لخدوش الحيوانات الأليفة، ومثالية للمساحات المزدحمة."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/n9098",
   "gallery": [
@@ -940,7 +956,9 @@
   "image": "products/polyester-yarn-cones",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Surya Prakash.S.A., CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Polyester_cones_and_Zaari.jpg"
  },
  {
   "id": "piece-dyed-plain-chenille-fabric-m9073",
@@ -959,8 +977,8 @@
    "ar": "شانيل سادة مصبوغ بالقطعة يوفر وجهاً مخملياً غير لامع مع ثبات كامل للوبر وملمس دافئ وناعم للغاية."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/m9073",
   "gallery": [
@@ -1048,7 +1066,9 @@
   "image": "products/rayon-fibre",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "CSIRO, CC BY 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_7342_Rayon_fibre.jpg"
  },
  {
   "id": "velvet-fabric-m9072",
@@ -1067,8 +1087,8 @@
    "ar": "قماش مايكرو مخمل فخم معالج ضد الكهرباء الساكنة ومقاوم للماء لسهولة التنظيف دون المساومة على النعومة والفخامة."
   },
   "badge": {
-   "en": "",
-   "ar": ""
+   "en": "Best Seller",
+   "ar": "الأكثر طلباً"
   },
   "image": "products/m9072",
   "gallery": [
@@ -1102,7 +1122,9 @@
   "image": "products/red-yarn",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "多多123, CC BY 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Red_thread_(yarn).jpg"
  },
  {
   "id": "artificial-leather-fabric-m9077",
@@ -1156,7 +1178,9 @@
   "image": "products/acrylic-yarn",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Breibeest, CC BY 2.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Cotton-acrylic_yarn.jpg"
  },
  {
   "id": "velvet-fabric-m9079",
@@ -1210,7 +1234,9 @@
   "image": "products/rayon-sample",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Arkirkland, CC0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Rayon_sample.jpg"
  },
  {
   "id": "chenille-fabric-yarn-dyed-9092-d",
@@ -1264,7 +1290,9 @@
   "image": "products/knitting-yarn",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Lisa-Marie, CC BY-SA 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Knitting_Yarn.jpg"
  },
  {
   "id": "velvet-fabric-m9068",
@@ -1318,7 +1346,9 @@
   "image": "products/colored-bobbins",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Dvortygirl, CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Bobbins_colored_thread.jpg"
  },
  {
   "id": "germany-velvet-fabric-m9058",
@@ -1372,7 +1402,9 @@
   "image": "products/polyester-yarn-cones",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Surya Prakash.S.A., CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Polyester_cones_and_Zaari.jpg"
  },
  {
   "id": "velvet-embossed-fabric-m9056",
@@ -1426,7 +1458,9 @@
   "image": "products/red-yarn",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "多多123, CC BY 4.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Red_thread_(yarn).jpg"
  },
  {
   "id": "velvet-bronze-fabric-m9010-c",
@@ -1480,7 +1514,9 @@
   "image": "products/colored-bobbins",
   "gallery": [],
   "featured": false,
-  "published": true
+  "published": true,
+  "credit": "Dvortygirl, CC BY-SA 3.0",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Bobbins_colored_thread.jpg"
  },
  {
   "id": "artificial-leather-pvc-fabric-m9043",
