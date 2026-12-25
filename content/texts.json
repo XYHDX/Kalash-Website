@@ -128,6 +128,22 @@
   }
  },
  {
+  "id": "house.enter",
+  "group": "house",
+  "value": {
+   "ar": "تفضلوا بالدخول",
+   "en": "Please come in"
+  }
+ },
+ {
+  "id": "house.skip",
+  "group": "house",
+  "value": {
+   "ar": "تخطي المعرض",
+   "en": "Skip the exhibition"
+  }
+ },
+ {
   "id": "story.title",
   "group": "story",
   "value": {

@@ -93,18 +93,33 @@ test('the exhibition is ordinary content: every piece is a link with its name an
   }
 });
 
-test('the walk through the Trade House stops before every picture, and on every screen the whole picture is in view', async () => {
-  const { Tour } = await import('../public/hall.js');
-  for (const [W, H, low, n, named] of [[1440, 820, 820, 10, true], [2560, 1100, 1100, 12, true], [844, 390, 390, 7, true], [390, 664, 754, 7, true], [320, 480, 568, 7, true], [1440, 820, 820, 6, false], [390, 664, 754, 6, false]]) {
-    const stops = Array.from({ length: n }, (_, i) => ({ i, side: i % 2 ? 1 : -1, wide: [1.5, .66, 1, 1.78][i % 4], tail: .26, tag: named })), tour = Object.assign(Object.create(Tour.prototype), { W, H, low, tall: W / H < 1.05, stops, end: { tail: 0 }, all: 3.5 + .48 * n - low / H }); tour.place();
-    stops.forEach((x, i) => {
-      const a = tour.first + i * tour.step, at = tour.stand(i + 1), c = Math.cos(at.turn), s = Math.sin(at.turn), say = `${W}x${H}, picture ${i + 1}`;
-      assert.ok(Math.abs(tour.where(a) - i - 1) < 1e-9, say); assert.ok(a > 1.07 && a < tour.all - 1.3, `${say}: after the curtain and before the showroom`);
-      for (const u of [-.5, .5]) for (const v of [-.5, .5]) {
-        const dx = x.at[0] + u * x.size[0] * x.face[0] - at.x, dz = x.at[2] - u * x.size[0] * x.face[1] - at.z, z = dx * s + dz * c, px = W / 2 + (dx * c - dz * s) * tour.F / z * H / 2, py = (1 - (x.home + v * x.size[1] - tour.up) * tour.F / z) * H / 2;
-        assert.ok(z > 1 && px > 0 && px < W && py > 0 && py < H, `${say}: ${Math.round(px)}, ${Math.round(py)}`);
-      }
-    });
+const hall = import('../public/hall.js'), FLICK = [1, 2, 4, 9, 18, 31, 44, 52, 49, 45, 43, 40, 38, 35, 31, 28, 25, 22, 19, 17, 15, 13, 11, 9, 8, 7, 6, 5, 4, 4, 3, 3, 2, 2, 2, 1, 1, 1, 1, 1];  // what a trackpad sends for one push, every 16 ms
+
+test('one push of the wheel is one step through the Trade House, however hard it is and whatever sends it', async () => {
+  const { Push } = await hall, feel = list => { const p = new Push(); return list.map(([d, t]) => p.feel(d, t)); }, news = list => feel(list).filter(x => x === 2).length, at = (list, from, gap = 16) => list.map((d, i) => [d, from + i * gap]);
+  assert.equal(news(at(FLICK, 0)), 1); assert.equal(news(at(FLICK.map(x => x * 4), 0)), 1, 'a hard push goes no further'); assert.ok(feel(at(FLICK, 0)).slice(22).every(x => !x), 'what runs out is no push');
+  assert.equal(news([...at(FLICK, 0), ...at(FLICK, 700)]), 2); assert.equal(news([...at(FLICK.slice(0, 30), 0), ...at(FLICK, 480)]), 2, 'a second push while the first runs out'); assert.equal(news([...at(FLICK.slice(0, 20), 0), ...at(FLICK.map(x => -x), 320)]), 2, 'back at once');
+  assert.equal(news(at(Array(10).fill(100), 0, 60)), 1, 'a wheel that is spun'); assert.equal(news(at([100, 100, 100], 0, 400)), 3, 'notch after notch'); assert.equal(news(at([4.0002, 4.0002, 4.0002], 0, 400)), 3, 'slow notches on a Mac');
+  assert.equal(news(at([1, 1, 2, 1, 1, 1], 0, 40)), 0, 'fingers that rest on the pad'); assert.equal(news(at(Array(12).fill(1), 0, 300)), 0); const drag = feel(at(Array(200).fill(8), 0)); assert.equal(drag[0], 2); assert.ok(drag.slice(1).every(x => x === 1), 'a steady push keeps its force');
+});
+
+test('a finger that moves the page leads to the next station in its direction, and a page left between two goes to the nearer one', async () => {
+  const { aim, way } = await hall; for (const [a, go, to] of [[2, 0, 2], [2.04, 1, 2], [2.3, 1, 3], [2.3, -1, 2], [2.7, -1, 2], [2.97, 1, 3], [2.4, 0, 2], [2.6, 0, 3], [0, -1, 0]]) assert.equal(aim(a, go), to, `${a}, ${go}`);
+  assert.deepEqual([way(0, 1), way(1, 2), way(2, 3), way(2, 7), way(3, 4), way(1, 5), way(4, 9), way(0, 2), way(0, 6)], [3, 1, 2, 2, 0, 0, 0, 1, 3], 'hanging threads, the name, the House, its gate, an exhibit');
+});
+
+test('threads make up a whole picture and whole letters, and never more of them than there are', async () => {
+  const { layPicture, layLetters } = await hall;
+  for (const [room, box] of [[2400, [40, 60, 720, 480]], [1200, [30, 100, 330, 220]], [1200, [100, 80, 780, 440]], [432, [90, 70, 176, 265]], [600, [0, 0, 330, 330]], [1200, [10, 10, 1200, 700]]]) {
+    const rows = new Float32Array(room * 4), n = layPicture(rows, room, box), [x, y, w, h] = box, area = Array.from({ length: n }, (_, i) => rows.subarray(i * 4, i * 4 + 4)); assert.ok(n > room / 3 && n <= room && n % 12 === 0, `${n} of ${room}`);
+    const one = area[1][0] - area[0][0]; assert.ok(area.every(r => r[0] - one / 2 >= x - .01 && r[0] + one / 2 <= x + w + .01 && r[1] >= y - .01 && r[2] <= y + h + .01 && r[3] * 2 >= one)); assert.ok(Math.abs(area.reduce((a, r) => a + one * (r[2] - r[1]), 0) - w * h) < w * h * .001, 'no gap, nothing twice');
+  }
+  // a stencil: a ring, a bar and three dots
+  const k = 2, w = 640, h = 300, ink = new Uint8Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const r = Math.hypot(i - 150, j - 150); if ((r > 70 && r < 120) || (i > 330 && i < 390 && j > 20 && j < 280) || [450, 520, 590].some(x => Math.hypot(i - x, j - 200) < 22)) ink[j * w + i] = 255; }
+  for (const [room, first] of [[1200, 0], [1200, 1200], [300, 60], [90, 0]]) {
+    const rows = new Float32Array((first + room + 5) * 4), n = layLetters(rows, first, room, { ink, w, h, k, x: 100, y: 50 }); assert.ok(n > room * .8 && n <= room, `${n} of ${room}`); assert.ok(rows.subarray((first + n) * 4).every(v => !v) && rows.subarray(0, first * 4).every(v => !v), 'only its own rows');
+    const got = new Uint8Array(w * h); for (let q = first; q < first + n; q++) { const [cx, a, b, half] = rows.subarray(q * 4, q * 4 + 4); assert.ok(half < 0 && b > a); for (let i = Math.max(0, Math.floor((cx + half - 100) * k)); i < Math.min(w, Math.ceil((cx - half - 100) * k)); i++) for (let j = Math.max(0, Math.floor((a - 50) * k)); j < Math.min(h, Math.ceil((b - 50) * k)); j++) got[j * w + i] = 1; }
+    let bare = 0, all = 0; ink.forEach((v, i) => { if (v) { all++; if (!got[i]) bare++; } }); assert.equal(bare, 0, `${bare} of ${all} points of the letters without a thread`);
   }
 });
 

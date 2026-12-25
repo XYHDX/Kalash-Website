@@ -5,6 +5,25 @@
 const VERTEX = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
 
+/** The pattern of the dyers. hall.js uses it as well: it needs hash() and dye[]. */
+export const IKAT = `// An ikat drawn from its number: mirrored medallions in rings, half dropped in every other column, with a striped band between.
+// Each number uses three to five of the dyes.
+vec3 ikat(vec2 p, float s){
+  float wide = 1., band = .2 + .16 * hash(s + 3.), tall = 1.25 + .7 * hash(s + 5.), base = floor(hash(s + 1.) * 6.), many = 3. + floor(hash(s + 29.) * 2.6), jump = 1. + floor(hash(s + 31.) * 2.) * 4.;
+  float X = p.x / (wide + band) + .5 * wide / (wide + band), c = floor(X), x = fract(X) * (wide + band);
+  #define DYE(n) dye[1 + int(mod(base + mod(n, many) * jump, 6.))]
+  if (x > wide) {
+    float b = (x - wide) / band; if (b < .2 || b > .8) return DYE(1.);
+    return fract(p.y * 2.6 + abs(b - .5) * 1.1) < .5 ? dye[0] : DYE(2.);
+  }
+  float v = p.y / tall + .5 * mod(c, 2.); vec2 m = vec2(abs(x / wide - .5), abs(fract(v) - .5)) * 2.;
+  float diamond = m.x + m.y, disc = length(m) * 1.12, box = max(m.x * 1.05, m.y);
+  float a = hash(s + 7.), b = hash(s + 9.), horns = (.1 + .16 * hash(s + 13.)) * cos(m.y * 9.42 + hash(s + 17.) * 3.) * (1. - m.y);
+  float g = (mix(mix(diamond, disc, a * .8), box, b * .45) + horns) * (3.2 + floor(hash(s + 19.) * 3.)), k = floor(g);
+  return fract(g) < .15 ? dye[0] : DYE(k);
+}
+`;
+
 const FRAGMENT = `#version 300 es
 precision highp float; precision highp int;
 uniform vec2 R;                 // canvas, in pixels
@@ -28,23 +47,7 @@ out vec4 o;
 
 float hash(float n){ return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
 
-// An ikat drawn from its number: mirrored medallions in rings, half dropped in every other column, with a striped band between.
-// Each number uses three to five of the dyes.
-vec3 ikat(vec2 p, float s){
-  float wide = 1., band = .2 + .16 * hash(s + 3.), tall = 1.25 + .7 * hash(s + 5.), base = floor(hash(s + 1.) * 6.), many = 3. + floor(hash(s + 29.) * 2.6), jump = 1. + floor(hash(s + 31.) * 2.) * 4.;
-  float X = p.x / (wide + band) + .5 * wide / (wide + band), c = floor(X), x = fract(X) * (wide + band);
-  #define DYE(n) dye[1 + int(mod(base + mod(n, many) * jump, 6.))]
-  if (x > wide) {
-    float b = (x - wide) / band; if (b < .2 || b > .8) return DYE(1.);
-    return fract(p.y * 2.6 + abs(b - .5) * 1.1) < .5 ? dye[0] : DYE(2.);
-  }
-  float v = p.y / tall + .5 * mod(c, 2.); vec2 m = vec2(abs(x / wide - .5), abs(fract(v) - .5)) * 2.;
-  float diamond = m.x + m.y, disc = length(m) * 1.12, box = max(m.x * 1.05, m.y);
-  float a = hash(s + 7.), b = hash(s + 9.), horns = (.1 + .16 * hash(s + 13.)) * cos(m.y * 9.42 + hash(s + 17.) * 3.) * (1. - m.y);
-  float g = (mix(mix(diamond, disc, a * .8), box, b * .45) + horns) * (3.2 + floor(hash(s + 19.) * 3.)), k = floor(g);
-  return fract(g) < .15 ? dye[0] : DYE(k);
-}
-// A film takes four dyes by its light and dark, with short soft steps between them, as in resist dyeing.
+${IKAT}// A film takes four dyes by its light and dark, with short soft steps between them, as in resist dyeing.
 // Its smallest copy is one dot, the average of the picture, so dark scenes and light ones both use all four.
 vec3 dip(vec3 c, vec3 all){
   const vec3 eye = vec3(.3, .59, .11); float e = dot(all, eye), l = smoothstep(e * .35, e * 1.25 + .1, dot(c, eye)) * 3., k = min(2., floor(l)), t = smoothstep(.22, .78, l - k);

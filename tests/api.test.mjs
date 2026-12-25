@@ -35,6 +35,8 @@ test('publishing writes only site pages and removes dropped ones', async () => {
   const ok = { 'index.html': 'A', 'en/index.html': 'B', 'events/x/index.html': 'C' };
   for (const p of ['api/index.php', 'api/index.html', 'admin/index.html', '../x/index.html', '.htaccess', 'events/a.php', 'app.js', 'en/../api/index.html']) assert.equal((await owner('publish', { files: { ...ok, [p]: 'x' }, site: {} })).status, 400, p);
   assert.equal((await owner('publish', { files: ok, site: { url: 'https://example.com', index: true } })).status, 200); assert.equal(await (await fetch(base + '/events/x/')).text(), 'C');
+  const old = new Date(2020, 1, 1), at = p => fs.statSync(`${tmp}/site/${p}`).mtime.getFullYear(); for (const p of ['index.html', 'en/index.html']) fs.utimesSync(`${tmp}/site/${p}`, old, old);
+  assert.equal((await owner('publish', { files: { ...ok, 'en/index.html': 'B2' }, site: {} })).status, 200); assert.equal(at('index.html'), 2020, 'what has not changed is not written again: browsers keep their copy'); assert.notEqual(at('en/index.html'), 2020); assert.equal(await (await fetch(base + '/en/')).text(), 'B2');
   delete ok['events/x/index.html']; await owner('publish', { files: ok, site: {} }); assert.equal((await fetch(base + '/events/x/')).status, 404);
 });
 test('only real pictures upload, re-encoded as WebP', async () => {

@@ -64,9 +64,9 @@ test('what a newer version of the site brings along joins what was saved earlier
 });
 
 test('every fair shows its logo wherever it is named, and without one its name is woven into a label', () => {
-  const c = content(), fairs = c.events.filter(e => e.published), with_ = fairs.filter(e => e.logo), worded = fairs.filter(e => !e.logo && e.type === 'exhibition'), s = site(); assert.ok(with_.length >= 3);
+  const c = content(), fairs = c.events.filter(e => e.published), with_ = fairs.filter(e => e.logo), s = site(); assert.equal(with_.length, fairs.filter(e => e.type === 'exhibition').length, 'all fairs have one');
   for (const e of with_) { for (const w of [240, 480, 1000]) assert.ok(fs.existsSync(`${root}public/img/${e.logo}-${w}.avif`), e.logo); for (const f of ['index.html', 'events/index.html', 'search/index.html', `events/${e.id}/index.html`, `en/events/${e.id}/index.html`]) assert.match(s[f], new RegExp(`<span class="fair[^"]*" aria-hidden="true"><span><picture class="bare">[^>]*/img/${e.logo}-`), `${f}: ${e.id}`); }
-  for (const e of worded) assert.match(s[`events/${e.id}/index.html`], /<span class="fair worded" aria-hidden="true"><span><b lang="en" dir="ltr">[^<]+<\/b>/, e.id);
+  const bare = site(c => { for (const e of c.events) e.logo = ''; }); for (const e of with_) assert.match(bare[`events/${e.id}/index.html`], /<span class="fair worded" aria-hidden="true"><span><b lang="en" dir="ltr">[^<]+<\/b>/, e.id);
   assert.match(site(c => { c.events.find(e => e.id === fairs[0].id).type = 'meeting'; c.events.find(e => e.id === fairs[0].id).logo = ''; })[`events/${fairs[0].id}/index.html`], /<span class="fair own" aria-hidden="true"><span><svg class="mark"/);
 });
 

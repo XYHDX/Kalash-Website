@@ -38,7 +38,7 @@
    "ar": "المعرض الدولي التخصصي للأقمشة والمفروشات",
    "en": "International textile fair"
   },
-  "logo": "",
+  "logo": "events/nastex-mark",
   "dark": false,
   "published": true
  },
@@ -116,7 +116,7 @@
   },
   "image": "",
   "gallery": [],
-  "logo": "",
+  "logo": "events/egypt-home-tex-mark",
   "dark": false,
   "published": true
  },

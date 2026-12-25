@@ -36,6 +36,7 @@ const here = img => img.complete && img.naturalWidth > 0, arrives = img => new P
 const bring = (all, many, each = () => {}) => { const row = [...all], one = async () => { for (let img; (img = row.shift());) { img.loading = 'eager'; await arrives(img); each(); } }; return Promise.all(Array.from({ length: many }, one)); };
 /** How fast the line is, in KB a second: everything that came in, over the time in which something was coming in. 0: not known. */
 const line = () => { let bytes = 0, time = 0, end = 0; for (const r of performance.getEntriesByType('resource').filter(r => r.transferSize > 1000).sort((a, b) => a.requestStart - b.requestStart)) { bytes += r.transferSize; time += Math.max(0, r.responseEnd - Math.max(end, r.requestStart)); end = Math.max(end, r.responseEnd); } if (bytes > 6e4) note('line', Math.round(bytes / time)); return Number(note('line')) || 0; };
+const stands = $('.stands')?.innerHTML;  // the exhibits as the page brought them, for a machine that cannot keep up (plain)
 for (const p of $$('picture:not(.bare)')) {
   const img = p.querySelector('img'), d = p.dataset.dye; if (here(img)) continue; if (d) p.style.setProperty('--dyes', [0, 3, 6, 9, 12].map(i => '#' + d.slice(i, i + 3)).join()); p.classList.add('due');
   img.addEventListener('load', () => { const r = p.getBoundingClientRect(); p.classList.remove('due'); if (still || r.bottom < 0 || r.top > innerHeight || !r.width) return; p.classList.add('come'); p.addEventListener('animationend', () => p.classList.remove('come'), { once: true }); }, { once: true });
@@ -62,10 +63,12 @@ if (hero) {
 }
 
 /* ---------- live threads: loom.js draws them. Without it, or when the machine cannot keep up, the ordinary pictures stay. */
+const weak = () => root.classList.contains('plain');
+let quit = () => {};  // ends the walk through the Trade House: it lets go of the wheel, the keys and the focus
 const plain = () => {
   root.classList.add('plain'); for (const x of $$('.cloth :is(source,img)')) x.sizes = '100vw';  // no threads: the photograph itself is looked at
-  if (!house?.classList.contains('live')) return; const inside = walked() > 0;  // the Trade House becomes an ordinary section again
-  house.classList.remove('live', 'in'); $('.hall').classList.remove('woven', 'open'); $$('.house canvas').forEach(x => x.remove()); $('.stands').innerHTML = stands; if (inside) house.scrollIntoView({ behavior: 'instant' });  // the hall was many screens long
+  if (!house?.classList.contains('live')) return; const inside = walked() > 0; quit();  // the Trade House becomes an ordinary section again
+  house.classList.remove('live'); root.classList.remove('steps'); $('.hall').classList.remove('woven'); $$('.house :is(canvas,.knots,.stop)').forEach(x => x.remove()); $('.stands').innerHTML = stands; if (inside) house.scrollIntoView({ behavior: 'instant' });  // the hall was many screens long
 }, weaving = 'loom' in root.dataset && !root.classList.contains('plain') ? import(`/loom.js${v}`).catch(() => null) : Promise.resolve(null);
 
 /** Fetches the font a text is set in. Only the first one of the list: asked for the whole list, a browser fetches every fallback too. */
@@ -73,17 +76,24 @@ const face = (el, from) => { const c = getComputedStyle(el), list = from ? c.get
 /** Puts a live cloth into a box and draws it while it is on screen. Returns the loom, or null. Its threads give way to the pointer only with play: true (the foot of the page);
     the cloth at the top of every page hangs still under the mouse, so nothing disturbs the reading. */
 function dress(L, box, { play, ...options }, frame) {
+  if (weak()) return null;
   const canvas = make('canvas', 'loom', { ariaHidden: 'true' }); box.prepend(canvas); let loom; try { loom = new L.Loom(canvas, { max: phone ? 1.5 : 1.6, pitch: phone ? 6.5 : 9, span: mouse ? 4 : 2, ...options }); } catch { canvas.remove(); plain(); return null; }
-  let slow = 0, crawl = 0, was = 0, frames = 0, worn = false; const drop = () => { rest(step); plain(); box.classList.remove('woven'); canvas.remove(); };
+  let slow = 0, crawl = 0, was = 0, frames = 0, next = 0, pause = 3000, worn = false; const drop = tired => { rest(step); plain(); box.classList.remove('woven'); canvas.remove(); if (tired) note('plain', 1); };  // first.js: such a machine gets the next pages without threads at once
+  /** How long one picture takes, in milliseconds, until the graphics chip is done with it: the best of three. */
+  const cost = now => { const { gl } = loom; let ms = 1e9; for (let i = 0; i < 3 && ms > 20 && (i < 2 || ms < 90); i++) { const t = performance.now(); frame(loom, 0, now); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); ms = Math.min(ms, performance.now() - t); } return ms; };
   const step = (dt, now) => {
     if (!canvas.isConnected) return rest(step);
-    // Under 24 pictures a second? First fewer pixels, then no threads at all; under 9, none at once. (A phone saving its battery shows 30, which is fine.)
-    crawl = crawl * .9 + (now - was > 110 ? .1 : 0); was = now; if (crawl > .7) return drop();
-    if (document.visibilityState === 'visible' && ++frames > 20) { slow = slow * .96 + (dt > .042 ? .04 : 0); if (slow > .6) { slow = 0; frames = 0; if (loom.quality > .5) { loom.quality *= .75; loom.resize(); } else return drop(); } }
+    // Under 9 pictures a second for a moment, or under 36 for a while? Either the threads are too much for this machine, or the browser holds the page back: a window covers it, or a phone saves its battery.
+    // What one picture costs tells which. If it is the threads: first fewer pixels, then none at all. If not, there is nothing to gain, and the next look comes later and later.
+    const gap = now - was; was = now; frames++; crawl = crawl * .9 + (gap > 110 ? Math.min(.2, gap / 1100) : 0); slow = slow * .96 + (gap > 28 ? .04 : 0);
+    if (loom.drawn && now > next && (crawl > .5 || (slow > .6 && frames > 20))) {
+      const ms = cost(now), heavy = ms > 20 && ms * 5 > gap, least = loom.quality <= .5; crawl = slow = frames = 0; if (heavy && ms > (least ? 34 : 90)) return drop(true);
+      if (heavy && !least) { loom.quality *= ms > 45 ? .6 : .75; loom.resize(); } else next = now + (pause *= 2);
+    }
     frame(loom, dt, now); if (!worn && loom.drawn) { worn = true; box.classList.add('woven'); loom.onworn?.(); }  // only now may the ordinary picture go
   };
   loom.redraw = () => { if (loom.drawn && beats.has(step)) frame(loom, 0, performance.now()); };  // a canvas is empty after its size has changed: without this it flickers while the window is pulled
-  loom.onlost = drop; new ResizeObserver(() => { loom.resize(); loom.redraw(); }).observe(canvas);
+  loom.onlost = () => drop(); new ResizeObserver(() => { loom.resize(); loom.redraw(); }).observe(canvas);
   watch(canvas, yes => { frames = 0; yes ? go(step) : rest(step); }, '60px');
   if (!play) return loom;
   // the pointer goes between the threads
@@ -146,34 +156,32 @@ if (!still) {
   addEventListener('scroll', wake, { passive: true }); if (mouse) { addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; wake(); }, { passive: true }); root.addEventListener('pointerleave', () => { px = py = -1e4; wake(); }); }
 }
 
-/* ---------- the Trade House: an exhibition one walks through by scrolling. Its name is woven into a curtain that parts in the middle; behind it hall.js draws the hall and leads the visitor from picture to picture.
-   Without live threads it is an ordinary large section with all its pictures. */
+/* ---------- the Trade House: an exhibition one walks through by scrolling. hall.js weaves its name, the House itself and every exhibit out of the same threads, one after another; the page is long here, one screen
+   for each of them, and the hall stands still in it. Without live threads it is an ordinary large section with all its pictures. */
 const house = root.classList.contains('plain') || !('loom' in root.dataset) ? null : $('.hall')?.closest('.house'), walked = () => -house.getBoundingClientRect().top / $('.world').clientHeight;  // in screens
-const stands = house && $('.stands').innerHTML;  // as the page brought it
-if (house) { const all = $$('.stand'); if (innerWidth / innerHeight < 1.05) all.slice(7).forEach(x => { x.hidden = true; }); house.style.setProperty('--n', all.filter(x => !x.hidden).length);  // seven stops are a long walk for a thumb
+if (house) {
+  const all = $$('.stand'); all.slice(6).forEach(x => { x.hidden = true; }); const n = Math.min(6, all.length) + 1 + ($('.end') ? 1 : 0); house.style.setProperty('--n', n);  // six exhibits are a good walk; the page of the Trade House has all of them
+  if (matchMedia('(pointer:coarse)').matches) { root.classList.add('steps'); for (let i = 0; i <= n; i++) { const x = make('i', 'stop'); x.style.setProperty('--i', i); house.append(x); } }
   // A returning visitor stands where they left, counted in the long page, but the page is still short: growing must not push them on. Anyone else keeps what they are looking at.
-  const back = /back|reload/.test(performance.getEntriesByType('navigation')[0]?.type); if (back) root.style.overflowAnchor = 'none'; house.classList.add('live'); if (back) { house.offsetHeight; root.style.overflowAnchor = ''; } }
-const parted = a => clamp((a - .12) / .95);  // how far the curtain is open at this point of the walk
-async function openHall() {
-  const { Hall, Tour } = await import(`/hall.js${v}`), tour = new Tour(house, root.dir === 'rtl'); let at = walked();
-  const hall = dress({ Loom: Hall }, $('.world'), { max: phone ? 1.4 : 1.6 }, (hall, dt) => { if (tour.fits()) at = walked(); tour.frame(hall, dt, at, parted(at)); }); if (!hall) return;
-  // a phone is turned, a window changes: the hall is measured again, and the visitor still stands before the same picture
-  new ResizeObserver(() => {
-    if (tour.fits()) return; tour.measure(); if (at > 0 && at < tour.all) { const away = body.classList.contains('away'); scrollTo({ top: scrollY + (at - walked()) * tour.H, behavior: 'instant' }); requestAnimationFrame(() => body.classList.toggle('away', away)); }  // the bar at the top stays as it is
-    hall.redraw();
-  }).observe($('.hall'));
-  const word = $('.tag .thr'); if (word) face(word).then(() => tour.measure(), () => {});
-  // whoever comes with the keyboard is taken to the picture that has the focus
-  const lead = () => { const a = house.querySelector(':focus-visible'); if (!a) return; const i = tour.stops.findIndex(x => x.li.contains(a)); scrollTo({ top: tour.scroll(i < 0 ? tour.stops.length : i), behavior: 'instant' }); }; house.addEventListener('focusin', lead); lead();
+  const back = /back|reload/.test(performance.getEntriesByType('navigation')[0]?.type); if (back) root.style.overflowAnchor = 'none'; house.classList.add('live'); if (back) { house.offsetHeight; root.style.overflowAnchor = ''; }
 }
-function hangCurtain(L) {
-  const { seed, ease } = L, hall = $('.hall'), shape = stencil($$('.sign .thr'), hall); let near = 0, bare = false;
-  const loom = dress(L, hall, { pitch: phone ? 4.6 : 6, motif: phone ? 150 : 300, behind: seed('silk road'), dyes: ['#f3f1ea', '#5b60e6', '#d23a22', '#f2ab27', '#15a3a1', '#3fa639', '#15a3a1'] }, (loom, dt) => {
-    const a = walked(), part = parted(a), gone = part >= 1; if (gone !== bare) { bare = gone; loom.canvas.style.visibility = gone ? 'hidden' : ''; hall.classList.toggle('open', gone); } if (gone) return; near += (clamp(1 + a) - near) * Math.min(1, dt * 6); hall.style.setProperty('--near', (1 + part * .3).toFixed(3));
-    Object.assign(loom.now, { thick: .92, fold: .5, detail: .6, edge: 1, gain: 1.16, ground: [.033, .036, .112], part }); loom.draw(dt, { slip: .004 + (1 - ease(near * 1.12 - .1)) * .8 });
-  });
-  if (!loom) return; shape.draw(); loom.cut(shape.canvas); loom.from = loom.to = loom.add(seed('atlas'));  // atlas: the ikat silk of Uzbekistan
-  const again = () => { shape.draw(); loom.load(loom.sources[loom.shape]); }; new ResizeObserver(again).observe(hall); face($('.sign .thr'), '--type').then(again, () => {});
+async function openHall({ IKAT, seed }) {
+  if (weak()) return; const { Hall, Tour, steps, knots } = await import(`/hall.js${v}`); if (weak()) return;  // the threads were too much for this machine meanwhile
+  const off = new AbortController(), { signal } = off; quit = () => off.abort();
+  const tall = matchMedia('(max-aspect-ratio:21/20)').matches, tour = new Tour(house, { rtl: root.dir === 'rtl', seed, thrifty }), pause = ms => new Promise(ok => { ms ? setTimeout(ok, ms) : requestAnimationFrame(() => ok()); });
+  // The page is scrolling while all this happens, so every frame gets one thing only: first the letters, then the size of everything, then the threads. Letters that come late are measured again.
+  const letters = face($('.sign .thr'), '--type').then(() => true, () => true); if (!await Promise.race([letters, pause(400)])) letters.then(() => signal.aborted || tour.measure());
+  if (signal.aborted) return; tour.measure(); await pause(); if (signal.aborted) return;
+  const walk = steps(tour, signal), show = knots(tour, walk); let at = walked(), knot;
+  const hall = dress({ Loom: Hall }, $('.hall'), { max: phone ? 1.5 : 1.6, count: tall && innerWidth < 640 ? 1200 : 2400, seg: tall ? 14 : 12, ikat: IKAT }, (hall, dt) => { if (opening && !root.classList.contains('ready')) dt = 0; if (tour.fits()) at = walked(); tour.goal = walk.goal(); if (tour.goal !== knot) show((knot = tour.goal) - 1); tour.frame(dt); }); if (!hall) return;
+  tour.start(hall);
+  // a phone is turned, a window changes: the hall is measured again, and the visitor still stands before the same exhibit
+  const size = new ResizeObserver(() => {
+    if (tour.fits()) return; tour.measure(); if (at > 0 && at < tour.last) { const away = body.classList.contains('away'); scrollTo({ top: scrollY + (at - walked()) * tour.H, behavior: 'instant' }); requestAnimationFrame(() => body.classList.toggle('away', away)); }  // the bar at the top stays as it is
+    hall.redraw();
+  }); size.observe($('.hall')); signal.addEventListener('abort', () => size.disconnect());
+  // whoever comes with the keyboard is taken to the exhibit that has the focus
+  const lead = () => { const a = house.querySelector(':focus-visible'); if (!a || a.matches('.past')) return; const i = tour.stops.findIndex(x => x.li?.contains(a)); walk.go(i < 0 ? tour.last : i - 1); }; house.addEventListener('focusin', lead, { signal }); lead();
 }
 
 /* every inner page hangs its cloth from the top edge */
@@ -220,7 +228,7 @@ function peek(L) {
     const id = li.dataset.cloth, img = li.querySelector('.fair img'); if (!known.has(id)) known.set(id, loom.add(img && !here(img) ? L.seed(id) : banner(li, known.size)));
     if (a === undefined) a = b = known.get(id); else if (known.get(id) !== b) { a = b; b = known.get(id); p = 0; } if (!box.classList.contains('on')) { X = x; Y = y; t = 0; } box.classList.add('on'); go(step);
   };
-  const over = e => { const li = e.target.closest('.ev'); if (li && e.pointerType === 'mouse') { x = e.clientX; y = e.clientY; show(li); } };
+  const over = e => { const li = e.target.closest('.ev'); if (li && e.pointerType === 'mouse' && !weak()) { x = e.clientX; y = e.clientY; show(li); } };
   list.addEventListener('pointerover', over); list.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; }, { passive: true }); const hide = () => { box?.classList.remove('on'); t = 0; }; list.addEventListener('pointerleave', hide); addEventListener('scroll', hide, { passive: true });
 }
 
@@ -238,7 +246,7 @@ if (opening) { let got = 0; const tell = (n = 1) => { root.dataset.load = ((got 
 if (!thrifty) hears('ready').then(() => new Promise(ok => document.readyState === 'complete' ? ok() : addEventListener('load', ok, { once: true }))).then(() => later(async () => { await bring(album, 5); late = line() >= 150; sync(); (await strip)?.pockets(); sharpen(); }));
 weaving.then(async L => {
   await shown; if (opening) await hears('knitted');  // heavy work waits until the knitted piece is finished and rests
-  if (!L) plain(); else if (hero) setHero(L); if (opening) requestAnimationFrame(() => root.classList.add('loaded')); if (!L) return; if (house) whenNear(house, () => { hangCurtain(L); openHall().catch(plain); }, '1100px'); $$('.cloth').forEach(x => hangCloth(L, x)); later(() => { peek(L); sample(L); const name = $('.big'); if (name) whenNear(name, () => weaveName(L, name), '500px'); });
+  if (!L) plain(); else if (hero) setHero(L); if (opening) requestAnimationFrame(() => root.classList.add('loaded')); if (!L) return; if (house) whenNear(house, () => openHall(L).catch(e => { console.error(e); plain(); }), '1100px'); $$('.cloth').forEach(x => hangCloth(L, x)); later(() => { peek(L); sample(L); const name = $('.big'); if (name) whenNear(name, () => weaveName(L, name), '500px'); });
 });
 /* ---------- motion on scroll. Only what is still below the screen is marked, so nothing is hidden without this file. */
 if (!still) {
@@ -358,10 +366,9 @@ if (list) {
 
 /* the photograph, name or label you press carries over to the next page */
 document.addEventListener('click', e => {
-  const a = e.target.closest('.cards a,.ev a,.bits a,.stand a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; $$('.morph,.fair').forEach(x => { x.style.viewTransitionName = 'none'; }); const x = a.querySelector(a.closest('.live') ? 'img' : '.city,picture:not(.bare)'), label = a.querySelector('.fair'); if (label) label.style.viewTransitionName = 'fair'; if (!x) return; x.style.viewTransitionName = 'morph';
-  // in the exhibition the photograph lies unseen over the woven one (hall.js): now it steps out, in its true shape
-  if (!a.closest('.live')) return; const r = x.getBoundingClientRect(), was = x.style.cssText, back = () => { x.style.cssText = was; };
-  x.style.cssText += `;width:${r.width}px;height:${r.height}px;transform:translate(${r.left}px,${r.top}px);opacity:1`; setTimeout(back, 2500); addEventListener('pageshow', back, { once: true });  // if the visitor stays, or comes back
+  const a = e.target.closest('.cards a,.ev a,.bits a,.stand a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; $$('.morph,.fair').forEach(x => { x.style.viewTransitionName = 'none'; }); const x = a.querySelector('.city,picture:not(.bare)'), label = a.querySelector('.fair'); if (label) label.style.viewTransitionName = 'fair'; if (!x) return; x.style.viewTransitionName = 'morph';
+  // in the exhibition the photograph lies unseen where the threads have woven it: now it steps out
+  if (a.closest('.live')) { x.style.opacity = 1; const back = () => { x.style.opacity = ''; }; setTimeout(back, 2500); addEventListener('pageshow', back, { once: true }); }  // if the visitor stays, or comes back
 });
 for (const [q, name] of [['.morph', 'morph'], ['.fairs>.fair', 'fair']]) { const x = $(q); if (x) x.style.viewTransitionName = name; }
 

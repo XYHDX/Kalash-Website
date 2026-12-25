@@ -124,7 +124,7 @@ switch ($r) {
   case 'media':
     if (!$post) { $l = []; foreach (glob("$ROOT/img/*/*-480.webp") ?: [] as $f) $l[] = [substr($f, strlen("$ROOT/img/"), -9), filemtime($f)]; usort($l, fn($a, $b) => $b[1] <=> $a[1]); out(array_column($l, 0)); }
     $raw = file_get_contents('php://input', false, null, 0, 12_000_001); if (strlen($raw) > 12_000_000) fail(413, 'too large');
-    $i = @getimagesizefromstring($raw); if (!$i || !in_array($i[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $i[0] * $i[1] > 40_000_000) fail(400, 'picture');
+    $i = @getimagesizefromstring($raw); if (!$i || !in_array($i[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $i[0] * $i[1] > 9_000_000) fail(400, 'picture');  // the dashboard shrinks every photo to 2000 pixels first; opening a very large one would fill the memory of a small server
     if (!function_exists('imagewebp')) fail(500, 'this hosting has no WebP support in PHP');
     $im = @imagecreatefromstring($raw); if (!$im) fail(400, 'picture');
     $name = trim(substr(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)($_GET['name'] ?? ''))), 0, 40), '-') ?: 'photo'; $name = 'uploads/' . $name . '-' . bin2hex(random_bytes(4));
@@ -145,7 +145,7 @@ switch ($r) {
     $url = (string)($site['url'] ?? ''); if ($url !== '' && !preg_match('~^https?://[a-z0-9.:-]+$~i', $url)) fail(400, 'address');
     foreach ($files as $p => $x) if (!is_string($x) || !preg_match('~^(?:(?!api/|admin/|img/|fonts/)(?:[a-z0-9-]+/)*(?:index|404)\.html|robots\.txt|llms\.txt|sitemap\.xml)$~', (string)$p)) fail(400, 'path ' . $p);
     $before = load('published', ['files' => []])['files'];
-    foreach ($files as $p => $x) put("$ROOT/$p", $x);
+    foreach ($files as $p => $x) if (@file_get_contents("$ROOT/$p") !== $x) put("$ROOT/$p", $x);  // a page that has not changed keeps its date, so nobody has to fetch it again
     foreach (array_diff($before, array_keys($files)) as $p) { @unlink("$ROOT/$p"); @rmdir(dirname("$ROOT/$p")); }
     save('site', ['url' => $url, 'index' => ($site['index'] ?? false) === true]);
     $revs = []; foreach (NAMES as $n) $revs[$n] = (int)($d['revs'][$n] ?? 0);

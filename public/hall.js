@@ -1,240 +1,388 @@
-// The Trade House is an exhibition. This file draws its hall and leads the visitor through it, from piece to piece.
-// Everything in the hall is made of threads. Arches grow out of the floor and meet overhead; every photograph comes down from the rigging as a bundle of loose
-// threads, the threads fall into line, as in ikat, and the picture stands there woven, with the light on it and its name beside it in very large type.
-// The names and links are ordinary text of the page (render.js), so search engines, screen readers and the keyboard find them; app.js decides when all this runs.
-// Plain WebGL 2, no library. Measures are metres: x to the right, y up from the floor, z into the depth of the hall.
+// The Trade House is woven from one set of threads. They lie as its name first; then they fly apart and build the House itself, with its gate, towers and domes. The visitor goes in
+// through the gate, and there the same threads weave one exhibit after another, picture and name, with a figure from Aleppo or Samarkand in the air between two of them, and at the end the
+// showroom. The eye stays where it is: only the threads move. Plain WebGL 2, no library.
+// Where everything lies is read from the page (style.css sets it, for every screen and both directions of writing), so what is woven hangs exactly where the ordinary picture and
+// the ordinary words would. The graphics chip does the work; the processor only says how far it has gone.
 
-const HEAD = `#version 300 es
-precision highp float; precision highp int;
+const SHARED = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+uniform vec4 V;            // the stage: width, height, how far away the eye is, the height of the floor. Everything is counted in pixels of the page, z towards the visitor
+uniform float T;           // seconds
 float hash(float n){ return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
 `;
-const EYE = HEAD + `
-uniform vec3 eye;    // where the visitor stands
-uniform vec4 gaze;   // cosine and sine of the turn of the head, then of its tilt
-uniform vec4 lens;   // focal length across and up, and how far the middle of the view lies from the middle of the screen
-uniform float T;     // seconds
-vec4 see(vec3 p){
-  vec3 q = p - eye; float x = q.x * gaze.x - q.z * gaze.y, z = q.x * gaze.y + q.z * gaze.x;
-  return vec4(vec2(x * gaze.z - q.y * gaze.w, x * gaze.w + q.y * gaze.z) * lens.xy + lens.zw * z, z - .1, z);
+
+const VERTEX = SHARED + `
+uniform sampler2D P;       // where every thread lies, one block of rows for each station: x, upper end, lower end, half its width (below zero: part of a letter)
+uniform ivec2 from;        // the blocks of the two stations
+uniform int way, shape;    // 0: from one station to the next over a figure, 1: into the House, 2: out of the House through its gate, 3: straight
+uniform float N, seg, t, flip, rtl, slim;
+uniform vec3 dye[8], fig[2];   // fig: the middle and the size of a figure, and of the House, which stands on its foot
+out vec3 tone, along, pat; out vec2 restA, restB, across; out vec4 how; flat out vec3 kind;
+
+float B, K, k, r1, r2, r3, M;   // number of the bundle, place in it (0 to 11, and -.5 to .5), three steady numbers, how many bundles there are
+int ink; float seed, glow, bold, warm;   // what a figure says about its threads: a dye or a pattern, how bright, how thick, how much lamplight falls on it
+const float PI = 3.14159265;
+vec3 yaw(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
+vec3 nod(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x, c * p.y - s * p.z, s * p.y + c * p.z); }
+float ramp(float a, float b, float x){ x = clamp((x - a) / (b - a), 0., 1.); return x * x * x * (x * (6. * x - 15.) + 10.); }
+
+/* a pointed arch: half as wide as w, straight up to s, its point at a. u: 0 at the left foot, .5 at the point, 1 at the right foot */
+vec2 arch(float u, float w, float s, float a){
+  float side = u < .5 ? -1. : 1., x = abs(u - .5) * 2.; if (x > .52) return vec2(side * w, s * (1. - (x - .52) / .48));
+  float h = a - s, R = (w * w + h * h) / (2. * w), g = (1. - x / .52) * asin(min(1., h / R)); return vec2(side * (w - R + R * cos(g)), s + R * sin(g));
 }
-`;
-const PAINT = HEAD + `
-out vec4 o; const vec3 CHALK = vec3(.953, .945, .918);
-uniform vec4 glow; uniform vec2 px;   // glow: where the hall ends on the screen, the shape of the screen, and how far the hall has woken up
-vec3 haze(){ vec2 q = (gl_FragCoord.xy * px - 1. - glow.xy) * vec2(glow.z * .62, 1.); return mix(vec3(.036, .039, .128), mix(vec3(.04, .043, .15), vec3(.098, .104, .4), glow.w), exp(-dot(q, q) * 1.9)); }
-uniform vec4 calm; uniform float hush;   // calm: where the name stands on the screen; hush: how far all that is behind it steps back, so that the words can be read
-float behind(){ vec2 q = (gl_FragCoord.xy * px - 1. - calm.xy) / calm.zw; return 1. - hush * (1. - smoothstep(.5, 1.6, length(q * q))); }
-vec3 distant(vec3 c, float z, float thick, float clear){ return mix(haze(), c, exp(-max(0., z - 3.5) * thick) * clear); }   // everything far away melts into the same light
-`;
+float under(float x, float w, float s, float a){ float h = a - s, R = (w * w + h * h) / (2. * w), d = abs(x) - w + R; return abs(x) >= w ? 0. : s + sqrt(max(0., R * R - d * d)); }
+/* the outline of a dome, from its foot (0) to its tip (1) */
+float onion(float u){ return (1. + .17 * sin(PI * min(1., u * 2.1))) * pow(max(0., 1. - pow(max(u, 0.), 2.1)), .82); }
 
-const SKY = [HEAD + `void main(){ gl_Position = vec4(vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2. - 1., 0, 1); }`, PAINT + `void main(){ o = vec4(haze(), 1); }`];
+vec3 theHouse(float v){
+  float b = B, n = floor(M * .16); seed = warm = 0.; glow = bold = 1.;
+  if (b < n) {  // the frame of the great gate, a braid of twelve threads, laid three times
+    float d = (k + .5) * .125, X = .37 - d, Y = 1. - d, all = 2. * Y + 2. * X, many = floor(n / 3.), s = (mod(b, many) + v * 1.02) / many * all, layer = floor(b / many); int c = int(K); ink = c < 1 || c == 6 ? 0 : c < 4 ? 3 : c < 6 ? 2 : c < 9 ? 7 : c < 11 ? 4 : 0; bold = 1.75; s = min(s, all); d += layer * .0036;
+    return vec3(s < Y ? vec2(-X, s) : s < Y + 2. * X ? vec2(s - Y - X, Y) : vec2(X, all - s), .1 - d * .5 - layer * .004);
+  } b -= n; n = floor(M * .19);
+  if (b < n) {  // tiles between the frame and the arch
+    float rows = max(1., floor(n / 9.)), x = ((mod(b, 9.) + k + .5) / 9. - .5) * .49, y = mix(under(x, .172, .4, .72), .87, (mod(floor(b / 9.), rows) + v) / rows); ink = -1; seed = -1.; pat = vec3(x * 8.17, y * 8.17 + .1, 0.); return vec3(x, y, .03 + x * .01);  // neighbours touch: each lies a little behind the next, or they flicker
+  } b -= n; n = floor(M * .18);
+  if (b < n) {  // the arches of the gate, one behind the other
+    float many = 9., j = mod(b, many), parts = max(1., floor(n / many)), d = (k + .5) * .026; int c = int(mod(j, 5.)); ink = c == 0 ? 3 : c == 1 ? 0 : c == 2 ? 2 : c == 3 ? 4 : 7; glow = 1.12 - j * .07;
+    return vec3(arch((mod(floor(b / many), parts) + v) / parts, .172 - d, .4, .72 - d * 1.4), .025 - j * .075 - d);
+  } b -= n; n = floor(M * .19);
+  if (b < n) {  // the walls at both sides, in light and dark courses of stone, as in Aleppo, with a window
+    float side = mod(b, 2.) * 2. - 1., many = floor(n / 2.), c = min(floor(b / 2.), many - 1.), y = (c + k + .5) / many * .63, u = v * 2. - 1., in_ = y < .12 ? 0. : under(0., .07, .17, .29) + .12 > y ? 1. : 0.; ink = mod(c, 2.) < 1. ? 0 : 7; glow = .92; if (c > many - 2.) { ink = 3; glow = 1.; }
+    // where there is a window, a thread goes round behind it
+    float h = y - .12 - .17, w = in_ < .5 ? 0. : h < 0. ? .062 : .062 * sqrt(max(0., 1. - h * h / .0125)), x = abs(u) < .34 && w > 0. ? sign(u + .0001) * w * smoothstep(0., .34, abs(u)) : sign(u) * mix(w, .165, w > 0. ? (abs(u) - .34) / .66 : abs(u)), deep = w > 0. ? smoothstep(.36, .2, abs(u)) : 0.; warm = deep * (.75 + .25 * smoothstep(.45, .14, y)); bold = 1.25;
+    return vec3(side * (.37 + (.165 + x) * slim), y, -.03 - deep * .07 + y * .03);
+  } b -= n; n = floor(M * .13);
+  if (b < n) {  // two towers, wound like spools
+    float side = mod(b, 2.) * 2. - 1., many = floor(n / 2.), c = min(floor(b / 2.), many - 1.), y = (c + k + .5) / many * 1.08, g = (v - .5) * 3.9, r = .047 * (1.12 - .24 * y) * (1. + .55 * smoothstep(.87, .9, y) * step(y, .95)) * (y > .95 ? sqrt(max(0., 1. - pow((y - .95) / .13, 2.))) * .95 : 1.);
+    int s = int(mod(c, 4.)); ink = y > .95 ? 4 : s == 0 ? 4 : s == 1 ? 0 : s == 2 ? 7 : 3; bold = slim < 1. ? 2.5 : 1.7; return vec3(side * (.37 + .41 * slim) + r * sin(g), y + (y < .87 ? .012 * sin(g * 2.) : 0.), r * cos(g) - .02 + y * .01);
+  } b -= n; n = floor(M * .1);
+  if (b < n) {  // two ribbed domes, as in Samarkand
+    float side = mod(b, 2.) * 2. - 1., many = floor(n / 2.), g = ((min(floor(b / 2.), many - 1.) + k + .5) / many - .5) * PI, u = v * 1.16 - .16, r = .125 * onion(u) * (1. + .05 * cos(g * 22.)); ink = cos(g * 22.) < -.45 ? 7 : 4; if (u < 0.) ink = 3; glow = .75 + .4 * cos(g);
+    return vec3(side * (.37 + .165 * slim) + r * sin(g) * mix(.75, 1., slim), .63 + u * .34 + .05, r * cos(g) - .18);
+  } b -= n;
+  float j = mod(b, 5.), x = k + (mod(floor(b / 5.), 2.) - .5) / 24.; ink = abs(x) > .46 ? 0 : abs(x) > .36 ? 3 : abs(x) > .31 ? 7 : 2; bold = 3.4; return vec3(x * .23, .004, .1 + 1.5 * (j + v) / 5.);  // the carpet on the way in
+}
 
-/* the floor, and with another height the ceiling: warp threads run along both into the depth, and now and then a colour travels along one of them */
-const FLOOR = [EYE + `
-uniform float level; out vec3 p; out float far;
-void main(){ p = vec3(gl_VertexID % 2 == 0 ? -26. : 26., level, eye.z + (gl_VertexID < 2 ? -1. : 46.)); gl_Position = see(p); far = gl_Position.w; }`, PAINT + `
-in vec3 p; in float far; uniform float T, level, rolled, wide, wake, house; uniform vec3 spot[4], tint[4], dye[4]; uniform sampler2D rug;
-float line(float at, float half_){ float w = fwidth(at), l = abs(fract(at) - .5); return mix(1. - smoothstep(half_ - w * .6, half_ + w * .6, l), 2. * half_, clamp(w * 1.8 - .5, 0., 1.)); }
+/* the figures between two exhibits. Each is about one unit high, its middle at 0 */
+vec3 figure(float v){
+  float b = B, n, foot = (.5 - (V.w - fig[0].y) / fig[0].z) * (slim < 1. ? .35 : 1.), wide = slim < 1. ? .74 : 1.; seed = warm = 0.; glow = 1.; bold = 1.15; int c = int(K);
+  if (shape == 0) {  // the star of eight points, two squares woven through each other, a smaller one in it, and a ring
+    n = floor(M * .22); if (b < n) { float a = (b + v) / n * 2. * PI * 2.; ink = c < 2 || c > 9 ? 0 : 4; return nod(yaw(vec3(cos(a), sin(a), .05 * sin(a * 8.)) * (.6 + k * .045), .6 * sin(T * .55)), -.18); } b -= n;
+    n = floor(M * .2); bool small = b < n; float many = small ? floor(n / 2.) : floor((M - 2. * n) / 3.), layer = small ? mod(b, 2.) : mod(b - n, 3.), s = (floor((small ? b : b - n) / (small ? 2. : 3.)) + v * 1.03) / many * 8., side = floor(s), f = fract(s), sq = side < 4. ? 0. : 1.;
+    float a0 = side * PI / 2. + sq * PI / 4. + (small ? -T * .3 : T * .13), R = (small ? .24 : .54) * (1. - (k + .5) * (small ? .4 : .26)); vec2 p = mix(vec2(cos(a0), sin(a0)), vec2(cos(a0 + PI / 2.), sin(a0 + PI / 2.)), f) * R;
+    float z = cos(PI * (f - .293) / .414) * smoothstep(0., .16, f) * smoothstep(1., .84, f) * (small ? .03 : .06) + layer * .012; ink = small ? (c < 2 ? 0 : c < 8 ? 4 : 0) : c < 1 ? 0 : c < 4 ? 3 : c < 7 ? 2 : c < 8 ? 0 : 1; return nod(yaw(vec3(p, small ? z - .03 : z), .6 * sin(T * .55)), -.18);
+  }
+  if (shape == 1) {  // a ball of yarn, and its loose end
+    n = 4.; if (b < n) { float s = (b + v) / n; ink = 2; bold = 1.6; return vec3(.16 + s * 1.1, -.37 + .05 * sin(s * 15.) * s + k * .02, .2 + .14 * sin(s * 6.)); }
+    float g = floor((b - n) / 7.), off = k * .62 + (mod(b, 7.) - 3.) * .012, a = mod(b, 7.) * .93 + v * 1.25 + hash(g) * 6.; vec3 e0 = normalize(vec3(hash(g + 1.), hash(g + 31.), hash(g + 67.)) * 2. - 1.), e = normalize(cross(e0, vec3(.31, .9, .2))), o = cross(e0, e);
+    int s = int(mod(g, 5.)); ink = s == 0 ? 2 : s == 1 ? 3 : s == 2 ? 2 : s == 3 ? 0 : 3; bold = 2.1; glow = .85 + .2 * hash(g + 4.); return nod(yaw((cos(off) * (cos(a) * e + sin(a) * o) + sin(off) * e0) * (.36 + .06 * g * 7. / M - .03 * abs(k)), T * .4), .25);
+  }
+  if (shape == 2) {  // the ribbed dome of Samarkand on its drum
+    float a; vec3 p; n = floor(M * .6); if (b < n) { float many = floor(n / 3.); a = (floor(b / 3.) + .5 + k * .94) / many * 2. * PI; float u = (mod(b, 3.) + v) / 3. * .995, r = .33 * onion(u) * (1. + .06 * cos(k * 2.9)); ink = c == 0 || c == 11 ? 0 : 4; bold = 1.7; glow = .72 + .42 * cos(k * 2.6); p = vec3(sin(a) * r, -.13 + u * .62, cos(a) * r); }
+    else { b -= n; n = floor(M * .28); if (b < n) { float many = floor(n / 6.); a = (mod(b, many) + v) / many * 2. * PI; float y = -.5 + (floor(b / many) + k + .5) / 6. * .34; ink = -1; seed = -1.; bold = 1.5; pat = vec3(a * 2.547, y * 8.6, 0.); p = vec3(sin(a) * .325, y, cos(a) * .325); }
+    else { b -= n; n = floor(M * .1); if (b < n) { a = (b + v) / n * 4. * PI; ink = c < 3 || c > 8 ? 0 : 3; bold = 1.7; p = vec3(sin(a) * .352, (b < n * .5 ? -.15 : -.5) + k * .035, cos(a) * .352); }
+    else { b -= n; ink = 3; float g = k * 3.; bold = b < 1. ? 1.4 : 2.2; a = v * 6.4 + b; p = b < 1. ? vec3(k * .02 * (1. - v), .47 + v * .2, 0.) : vec3(sin(a) * .036 * cos(g), .565 + .036 * sin(g), cos(a) * .036 * cos(g)); } } }
+    p = nod(yaw(p * .92, T * .22), .16); p.y += foot + .04; return p;
+  }
+  if (shape == 3) {  // yarn, as three strands are twisted into it
+    float ply = mod(b, 3.), many = floor(M / 24.), h = floor(b / 3.), g = mod(h, 8.), s = (floor(h / 8.) + v * 1.05) / many * 2.9 - 1.45, a = s * 4.6 + ply * 2.0944 - T * .7, y = (g + .5 + k * .95) / 8. * 2. * PI - s * 9.; vec3 e = vec3(cos(a) * -.42, cos(a) * .9, sin(a)), o = vec3(sin(a) * .42, -sin(a) * .9, cos(a));
+    ink = ply < 1. ? 2 : ply < 2. ? 3 : 0; if (g == 3.) ink = ply < 1. ? 3 : ply < 2. ? 0 : 1; bold = 2.1; vec3 p = vec3(.9, .42, 0.) * s + e * .125 + (e * cos(y) + o * sin(y)) * .118; return vec3(p.x * mix(1., -1., rtl), p.yz);
+  }
+  if (shape == 4) {  // a carpet in the wind
+    float rows = max(1., floor(M / 12.)), a = (mod(b, 12.) + v) / 12. * 2. - 1., d = (mod(floor(b / 12.), rows) + k + .5) / rows * 2. - 1.; pat = vec3(a * 2.1, d * 1.3, 0.); if (abs(a) > .985) ink = 0; else if (abs(a) > .93 || abs(d) > .9) ink = 2; else { ink = -1; seed = 88.; } a *= 1. + .05 * smoothstep(.9, 1., abs(a)) * hash(B * 12. + K); bold = 1.6;
+    vec3 p = vec3(a * .84 * wide, d * .47 * wide, .07 * sin(a * 3.6 - T * 2.3) + .05 * sin(d * 2.6 + a * 1.4 + T * 1.6)); return yaw(nod(p, -.92 + .08 * sin(T * .9)), .42 * sin(T * .5) + .25);
+  }
+  if (shape == 5) {  // yarn on its cones
+    float who = mod(b, 3.) - 1., many = max(1., floor(M / 6.) - 1.), h = floor(b / 3.), row = floor(h / 2.), a = (mod(h, 2.) + v * 1.04) * PI + T * .5, y = clamp((row - .3 + k + .5 * (a - T * .5) / PI) / (many - 1.2), 0., 1.01); int w = int(who + 1.); ink = w == 0 ? 3 : w == 1 ? 2 : 4; glow = .8 + .28 * hash(row + who * 9.) + .12 * cos(k * 6.); bold = 1.7;
+    if (row >= many) { y = mod(h, 2.) < 1. ? 1.01 + (k + .5) * .13 : (k - .5) * .045; ink = 0; a = v * 6.5; glow = 1.; } float r = mix(.225, .1, y) * wide * (row >= many ? y < 0. ? .95 : .84 : 1.) * (1. + .012 * cos(k * 6.)); vec3 p = nod(vec3(who * .53 * wide + r * sin(a), (y - .5) * .86, r * cos(a) + (who == 0. ? .12 : -.1)), .17); p.y += foot - .04; return p;
+  }
+  float j = mod(b, 7.), many = max(1., floor(M / 7.)), s = mod(floor(b / 7.), many); ink = mod(s, 2.) < 1. ? 0 : mod(j, 3.) < 1. ? 7 : mod(j, 3.) < 2. ? 2 : 1; glow = 1.1 - j * .1; bold = 2.7; vec2 p = arch((s + v) / many, .44 - (k + .5) * .1, .42, 1.02 - (k + .5) * .15);  // the arcade of a khan, light and dark stones
+  return yaw(vec3(p.x, p.y - .5 + foot, .34 - j * .34), .2 * sin(T * .5));
+}
+
+vec3 stage(vec3 p, vec3 f, vec2 size){ return vec3(f.x + p.x * size.x, f.y - p.y * size.y, p.z * size.x); }
+vec3 built(float v, float still){ return stage(yaw(theHouse(v), .26 * sin(T * .42) * still), fig[1], vec2(1., slim < 1. ? 1.42 : 1.) * fig[1].z); }
+/* a cloth never hangs quite still */
+float wave(vec2 p){ return 7. * sin(p.x * .0075 + T * .85 + sin(p.y * .006 + T * .4)) + 3. * sin(p.x * .017 - T * .6 + p.y * .008); }
+vec3 lie(vec4 r, float v){ vec3 p = vec3(r.x, mix(r.y, r.z, v), 0.); if (r.w > 0.) p.z = wave(p.xy); return p; }
+/* on its way every thread goes once round the middle of the stage, all in the same direction, as yarn is wound. e: how far it has come */
+vec3 whirl(vec3 p, float e, float r){
+  float w = sin(PI * e); vec3 m = vec3(fig[0].xy, 0.), q = p - m; q = yaw(vec3(q.x * (1. - .3 * w), q.y * (1. - .22 * w) + w * (r - .5) * V.y * .34, q.z + w * V.y * .16), (rtl > .5 ? 1. : -1.) * 2. * PI * e); return m + q;
+}
+float reading(vec4 r){ float x = r.x / V.x; return rtl > .5 ? 1. - x : x; }   // from where a line begins
+
+vec4 a, b; float showA, showB, wide;   // the thread at both stations; how far it shows the colours it has there; half its width
+/* the place of one point of a thread. Its head leaves first and its tail follows, so a flying thread draws its way through the air */
+vec3 place(float v){
+  float thin = (slim < 1. ? 1.1 : 1.3) * max(1., fig[1].z / (N * .233)); showA = showB = 0.;  // on a large screen the same threads are thicker
+  if (way == 3) {  // hanging threads close up to letters
+    float e = ramp(0., .5, t - .3 * r1 - .18 * reading(b) + .02 * v); showB = smoothstep(.55, 1., e); wide = mix(abs(a.w), abs(b.w), e); ink = 1; seed = 0.; glow = .7; return mix(lie(a, v), lie(b, v), e) + vec3(0., 0., V.y * .12 * sin(PI * e) * (r2 - .2));
+  }
+  if (way == 2) {  // forward, through the middle of the gate; what comes next rushes up from the depth of the hall. A thread that has passed the visitor is there again already, far in front, in the wall of a turning tunnel
+    float gone = B > .34 * M && B < .55 * M ? .48 : .41; if (t < gone) { float walk = ramp(0., .66, t); vec3 p = built(v, 1. - walk); p.y -= walk * (fig[1].y - .42 * fig[1].z * (slim < 1. ? 1.42 : 1.) - V.y * .46); p.z += walk * V.z * 1.5; wide = thin * bold; return p; }
+    float e = ramp(.34 + .16 * r1 + .03 * (1. - v), .86 + .11 * r1 + .03 * (1. - v), t), c = cos((1. - e) * 3.4), s = sin((1. - e) * 3.4); showB = smoothstep(.45, .95, e); wide = mix(thin * 1.9 * smoothstep(gone, gone + .1, t), abs(b.w), showB); ink = int(mod(B, 5.)); if (ink == 1) ink = 4;
+    vec3 m = vec3(V.x * .5, V.y * .46, 0.), p = mix(vec3(cos(r2 * 6.2832 + k * .5), sin(r2 * 6.2832 + k * .5), 0.) * V.y * (.62 + .5 * fract(r1 * 7.3)) - vec3(0., 0., V.z * (.35 + 2.5 * r3 + 1.2 * v + 1.5 * (1. - smoothstep(.36, .8, t)))), lie(b, v) - m, e); return m + vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z);
+  }
+  float late = mix(r1, reading(a), .45);
+  if (way == 1) {  // the letters fly apart and build the House
+    float e = ramp(0., .5, t - .38 * late - .12 * v); showA = 1. - smoothstep(0., .5, e); wide = mix(mix(thin, thin * bold, smoothstep(.6, 1., e)), abs(a.w), smoothstep(.55, 1., showA)); return whirl(mix(lie(a, v), built(v, 1.), e), e, r2);
+  }
+  float e = ramp(0., .27, t - .17 * late - .06 * v), f = ramp(0., .27, t - .5 - .17 * mix(r3, reading(b), .5) - .06 * (1. - v)); showA = 1. - smoothstep(0., .5, e); showB = smoothstep(.5, 1., f); vec3 S = stage(figure(v), fig[0], fig[0].zz); wide = mix(mix(thin, thin * bold, smoothstep(.6, 1., e) * (1. - f)), f > 0. ? abs(b.w) : abs(a.w), smoothstep(.55, 1., max(showA, showB)));
+  return f <= 0. ? whirl(mix(lie(a, v), S, e), e, r2) : whirl(mix(S, lie(b, v), f), f, r1);
+}
 void main(){
-  bool top = level > 1.; float g = p.x / .2, id = floor(g), h = hash(id + .5), l = line(g, .055); vec3 light = vec3(0);
-  if (!top) for (int i = 0; i < 4; i++) { vec2 q = p.xz - spot[i].xy; light += tint[i] * spot[i].z * exp(-dot(q * q, vec2(.42, .6))); }
-  vec3 c = top ? vec3(.034, .037, .12) : vec3(.05, .054, .175); c += l * vec3(.2, .215, .52) * (top ? .4 : 1.) * wake * house;
-  if (!top && h > .84) { float f = fract(p.z / 15. - T * (.05 + .08 * hash(id + 5.)) + h * 9.); c += l * dye[int(h * 97.) % 4] * smoothstep(0., .015, f) * (1. - smoothstep(.1, .34, f)) * 1.1 * wake; }
-  c += light * .32; float e = abs(p.x) / wide, on = top ? 0. : (1. - smoothstep(1. - fwidth(e), 1., e)) * (1. - smoothstep(rolled - .02, rolled, p.z));
-  if (on > 0.) { float y = p.z / (wide * 5.2); vec3 r = texture(rug, vec2(p.x / wide * .5 + .5, y)).rgb * (.8 + .2 * mix(1., sin(p.z * 190.) * .5 + .5, clamp(1.4 - fwidth(p.z) * 60., 0., 1.))); c = mix(c, r * (.5 * house + light * 1.1), on * .97); }
-  float a = top ? 1. : mix(.8, 1., on); o = vec4(distant(c, far, .085, mix(1., behind(), .8)) * a, a);
+  float I = float(gl_InstanceID), v = float(gl_VertexID >> 1) / seg, side = float(gl_VertexID & 1) * 2. - 1.; ivec2 at = ivec2(gl_InstanceID & 1023, gl_InstanceID >> 10); a = texelFetch(P, at + ivec2(0, from.x), 0); b = texelFetch(P, at + ivec2(0, from.y), 0);
+  B = floor(I / 12.); K = I - B * 12.; k = (K + .5) / 12. - .5; r1 = hash(B * 1.37 + 1.); r2 = hash(B * 2.11 + 5.); r3 = hash(B * 3.7 + 9.); M = floor(N / 12.); ink = 0; seed = warm = 0.; glow = bold = 1.; pat = vec3(0);
+  // a second point close by on the same thread says where it runs; the ribbon is spread at right angles to that
+  float near = v > .5 ? -.04 : .04; vec3 q = place(v + near), p = place(v); if (flip < 0.) { p.y = 2. * V.w - p.y; q.y = 2. * V.w - q.y; }
+  vec2 mid = V.xy * vec2(.5, .46), d = ((q.xy - mid) / max(.06, 1. - q.z / V.z) - (p.xy - mid) / max(.06, 1. - p.z / V.z)) * sign(near); float l = length(d), w = 1. - p.z / V.z; d = l > .001 ? d / l : vec2(0, 1);
+  across = vec2(-d.y, d.x) * side * (wide < .04 ? 0. : max(wide, .55 * max(w, .001))); vec2 s = p.xy - mid + across;
+  gl_Position = vec4(s.x / (V.x * .5), .08 * w - s.y / (V.y * .5), w * 1.01005 - .1005, w);
+  tone = ink < 0 ? vec3(0) : mix(dye[ink] * glow, vec3(1.25, .78, .3), warm); pat.z = ink < 0 ? seed : 0.; along = normalize((q - p) * vec3(1, -1, 1) * sign(near) + 1e-5); kind = vec3(a.w, b.w, I); how = vec4(side, showA, showB, p.z);
+  restA = vec2(a.x + across.x, mix(a.y, a.z, v)); restB = vec2(b.x + across.x, mix(b.y, b.z, v)); across = vec2(-d.y, d.x);
+}`;
+
+const FRAGMENT = ikat => SHARED + `
+uniform sampler2D A, B, LA, LB;    // the pictures and the letters of the two stations
+uniform vec4 boxA, boxB, wordA, wordB; uniform vec4 fitA, fitB; uniform vec2 lod, sort, motif; uniform float flip, px; uniform vec3 dye[8], night;
+in vec3 tone, along, pat; in vec2 restA, restB, across; in vec4 how; flat in vec3 kind; out vec4 o;
+${ikat}
+/* tiles: stars of eight points, as they are laid in Damascus and in Samarkand */
+vec3 tiles(vec2 p){
+  vec2 q = abs(fract(p) - .5), e = .5 - q; float s = min(max(q.x, q.y), (q.x + q.y) * .7071), t = min(max(e.x, e.y), (e.x + e.y) * .7071); return s < .1 ? dye[3] : s < .13 ? dye[0] : s < .25 ? dye[4] : s < .285 ? dye[0] : t < .09 ? dye[2] : t < .12 ? dye[0] : dye[7];
+}
+/* what a station shows at this place: its picture, or the pattern in its letters */
+vec4 own(sampler2D pic, sampler2D word, vec4 box, vec4 fit, vec4 letters, vec2 at, float who, float l, float seed, float size, float shown){
+  if (who > 0.) return vec4(textureLod(pic, (at - box.xy) / box.zw * fit.xy + fit.zw, l).rgb, 1.);
+  float slip = (hash(kind.z) - .5) * .05; return vec4(ikat(vec2((at.x - letters.x - letters.z * .5) / size, (at.y - letters.y) / size + slip + T * .012), seed), mix(1., textureLod(word, (at - letters.xy) / letters.zw, 0.).r, smoothstep(.8, 1., shown)));
+}
+void main(){
+  float side = how.x, up = sqrt(max(0., 1. - side * side)), shown = max(how.y, how.z), a = 1.; vec3 col = pat.z > 0. ? ikat(pat.xy, pat.z) : pat.z < 0. ? tiles(pat.xy) : tone;
+  if (how.y > .002) { vec4 c = own(A, LA, boxA, fitA, wordA, restA, kind.x, lod.x, sort.x, motif.x, how.y); col = mix(col, c.rgb, how.y); a = mix(1., c.a, how.y); }
+  if (how.z > .002) { vec4 c = own(B, LB, boxB, fitB, wordB, restB, kind.y, lod.y, sort.y, motif.y, how.z); col = mix(col, c.rgb, how.z); a = mix(1., c.a, how.z); }
+  // a round, shining thread; the closer it lies in its cloth, the less of that is seen, so a photograph stays clear
+  vec3 n = normalize(vec3(across * vec2(1, -1) * side, up + .001)), L = vec3(.36, .56, .75); float light = .34 + .72 * max(0., dot(n, L)), th = dot(along, normalize(L + vec3(0, 0, 1))), shine = pow(max(0., 1. - th * th), 26.) * up;
+  float calm = smoothstep(.7, 1., shown) * ((how.y > how.z ? kind.x : kind.y) > 0. ? .74 : .45); col = col * mix(light, 1.02, calm) + (col * .5 + .22) * shine * .55 * (1. - calm);
+  float deep = clamp(-how.w / (V.z * 7.), 0., 1.); a *= (1. - deep) * (1. - deep);
+  if (flip < 0.) { float y = V.y - gl_FragCoord.y / px - V.w; a *= y < 0. ? 0. : .42 * exp(-y / (V.y * .085)); }  // in the floor
+  if (a < .01) discard; o = vec4(col * a, a);
+}`;
+
+/* the room: night, a light behind what is shown, and a polished floor */
+const ROOM = [SHARED + `void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., .999, 1); }`, SHARED + `
+uniform vec4 lamp, gate; uniform vec3 tint, night; uniform float px; out vec4 o;
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, 0.) / px; p.y = V.y - gl_FragCoord.y / px; float below = smoothstep(V.w - 1., V.w + 1., p.y), y = p.y > V.w ? 2. * V.w - p.y : p.y; vec2 d = (vec2(p.x, y) - lamp.xy) / lamp.z, g = (vec2(p.x, y) - gate.xy) / (gate.z * vec2(.62, 1.));
+  float l = exp(-dot(d, d) * 1.7) * lamp.w, line = .5 + .5 * cos(p.x * 1.0472); vec3 c = night + (tint * l * (1. - .7 * gate.w) + vec3(1., .66, .2) * gate.w * exp(-dot(g, g) * 2.2)) * mix(1., .42, below) + vec3(.012, .013, .03) * pow(line, 6.) * (1. - below);
+  c += vec3(.03, .034, .085) * below * exp(-(p.y - V.w) / (V.y * .11)); c += (hash(gl_FragCoord.x * .013 + gl_FragCoord.y * 1.71 + fract(T)) - .5) * .011; o = vec4(c, 1.);
 }`];
 
-/* an arch in the shape Aleppo and Samarkand share, drawn like the letters of this site: five threads side by side, here one behind the other as well */
-const ARCH = [EYE + `
-uniform vec4 arch; uniform float flip;   // arch: depth, half its width, its height, how far it has grown
-out vec2 at; out float n, far, run; flat out int j;
-void main(){
-  j = gl_InstanceID % 5; float mirror = gl_InstanceID < 5 ? 1. : -1., pitch = arch.y * .04, off = float(j) * pitch, k = float(gl_VertexID >> 1) / 56., c = arch.y * -.35, base = arch.y * 1.35, R = base + off, foot = arch.z - sqrt(base * base - c * c), wide = acos(-c / R) + .04, s = k * (foot + R * wide) * arch.w;
-  vec2 m = vec2(1, 0), p = vec2(arch.y + off, s); if (s > foot) { float a = (s - foot) / R; m = vec2(cos(a), sin(a)); p = vec2(c, foot) + R * m; }
-  n = float(gl_VertexID & 1) * 2. - 1.; run = k; p += m * n * pitch * .47 * (arch.w < 1. ? min(1., (1. - k) * 14.) : 1.); at = p; gl_Position = see(vec3(p.x * mirror, p.y * flip, arch.x + float(j) * .06)); far = gl_Position.w;
-}`, PAINT + `
-in vec2 at; in float n, far, run; flat in int j; uniform vec3 dyeA, dyeB; uniform float show, grown, house;
-void main(){ if (at.x < 0.) discard; vec3 c = j == 1 ? dyeA : j == 3 ? dyeB : CHALK; c *= (.4 + .6 * sqrt(max(0., 1. - n * n))) * house; c += c * smoothstep(.86, 1., run) * (1. - grown) * 1.6; c = distant(c, far, .055, behind()); o = vec4(c * show, show); }`];
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
+const DYES = ['#f3f1ea', '#5b60e6', '#d23a22', '#f2ab27', '#15a3a1', '#3fa639', '#d23a22', '#2b2d8c'].map(hex), NIGHT = [.043, .047, .141], ACROSS = 1024;
 
-/* a photograph on threads. loose 1: they hang apart, each at its own height; 0: they lie side by side and the picture is whole. They find their places first and their heights last. */
-const CLOTH = [EYE + `
-uniform vec3 at; uniform vec2 face, size; uniform float N, rig, tail, loose, swing;
-out vec2 uv; out vec3 w; out float n, far, own;
-void main(){
-  own = float(gl_InstanceID); int k = gl_VertexID >> 1; float s = float(k), h = size.y * .5, y, wide; n = float(gl_VertexID & 1) * 2. - 1.;
-  if (k < 4) { y = mix(h + rig, h + .05, s / 3.); wide = .34; }                          // bare threads, coming down from the rigging
-  else if (k < 17) { y = mix(h, -h, (s - 4.) / 12.); wide = mix(1.12, .52, loose); }      // the picture
-  else { y = -h - .02 - tail * (.5 + .5 * hash(own + 3.)) * (s - 17.) / 3.; wide = .46; } // the fringe
-  float hang = (h + rig - y) / (2. * h + rig), u = (own + .5) / N - .5;
-  float stray = loose * loose, x = u * size.x * (1. + .22 * stray) + (hash(own) - .5) * .2 * stray + sin(T * .6 + own * .37 + y * 1.3) * .04 * loose * hang + n * wide * size.x / N * .5;
-  float z = (hash(own + 40.) - .5) * stray * .8 * hang + sin(T * .9 + u * 5. + y * 1.6) * (.008 + .05 * loose) * hang + swing * hang * hang;
-  uv = vec2((own + .5 + n * .5) / N, (h - y) / size.y); w = vec3(at.x + x * face.x - z * face.y, at.y + y, at.z - x * face.y - z * face.x); gl_Position = see(w); far = gl_Position.w;
-}`, PAINT + `
-in vec2 uv; in vec3 w; in float n, far, own; uniform sampler2D photo; uniform vec4 fit; uniform vec3 eye, dyeA, dyeB, door; uniform float loose, lit, show, thick, ready, beyond;   // beyond: only what hangs further away than this steps back behind a name; door: depth, half width and height of the arch this picture is seen through
-void main(){
-  float r = sqrt(max(0., 1. - n * n)), a = show; vec3 c;
-  if (door.y > 0. && eye.z < door.x) {
-    vec3 q = mix(eye, w, (door.x - eye.z) / (w.z - eye.z)); float b = door.y * 1.35, d = door.y * -.35, foot = door.z - sqrt(b * b - d * d), x = abs(q.x), out_ = q.y < foot ? x - door.y : length(vec2(x - d, q.y - foot)) - b; a *= 1. - smoothstep(-fwidth(out_), 0., max(out_, -q.y)); if (a <= 0.) discard;
-  }
-  if (uv.y < 0. || uv.y > 1.) { int k = int(own) % 4; c = (k == 1 ? dyeA : k == 3 ? dyeB : CHALK) * (.3 + .7 * r) * (.34 + .46 * lit); if (uv.y < 0.) a *= smoothstep(-1.7, -.15, uv.y) * .8; }
-  else {
-    float slip = (hash(own + 9.) - .5) * .85 * loose * loose / (loose + .06); vec2 m = uv - vec2(.5, .3); int k = int(own) % 5; vec3 yarn = k == 1 ? dyeA : k == 3 ? dyeB : k == 4 ? vec3(.42, .45, .95) : CHALK; c = ready > 0. ? texture(photo, vec2(uv.x, uv.y + slip) * fit.xy + fit.zw).rgb : yarn;
-    c = mix(c, yarn, loose * .62) * mix(1., .3 + .78 * r, .13 + .77 * loose) * mix(vec3(.44, .45, .62), vec3(1.08, 1.06, 1.03) * (1.03 - .26 * dot(m, m)), lit);
-  }
-  c = distant(c, far, thick, far > beyond ? behind() : 1.); o = vec4(c * a, a);
-}`];
-
-/* lint in the air: without it nobody sees how deep the hall is */
-const LINT = [EYE + `
-uniform float tall; out float a;
-void main(){ float i = float(gl_VertexID), d = 13.; vec3 p = vec3((hash(i) - .5) * 9., .1 + hash(i + 50.) * 4.6, 0); p.z = eye.z + mod(hash(i + 90.) * d - eye.z + T * .05, d); p.xy += .22 * vec2(sin(T * .23 + i), cos(T * .19 + i * 1.7)); gl_Position = see(p); float z = gl_Position.w; gl_PointSize = clamp(.011 * lens.y * tall / z, 1., 7.); a = smoothstep(.3, 1.4, z) * smoothstep(d, d * .5, z) * (.25 + .75 * hash(i + 7.)); }`, PAINT + `
-in float a; uniform float wake; void main(){ vec2 q = gl_PointCoord * 2. - 1.; o = vec4(vec3(.62, .66, 1.) * a * wake * .5 * smoothstep(1., .1, dot(q, q)), 0.); }`];
-
-const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), DYES = ['#15a3a1', '#f2ab27', '#d23a22', '#3fa639', '#6a6ff0'].map(hex);
-/* the colours of the arches, and of the names beside the pictures: one pair for each stop */
-export const PAIRS = [['#15a3a1', '#f2ab27'], ['#d23a22', '#f2ab27'], ['#3fa639', '#15a3a1'], ['#7f83f0', '#d23a22']];
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, soft = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-
-/** The scene. It has the same handles as the loom (loom.js), so app.js can run both in the same way. */
+/** Draws the threads. count: how many there are; ikat: the pattern of the dyers, from loom.js. */
 export class Hall {
-  constructor(canvas, { max = 1.6 } = {}) {
-    const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: false, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no webgl2');
-    Object.assign(this, { canvas, max, quality: 1, lost: false, drawn: false }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onlost?.(); });
+  constructor(canvas, { max = 1.6, count = 2400, seg = 10, ikat } = {}) {
+    const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance' }); if (!gl) throw Error('no webgl2');
+    Object.assign(this, { canvas, max, count, seg, quality: 1, lost: false, drawn: false, high: Math.ceil(count / ACROSS) }); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; this.onlost?.(); });
     const make = (type, text) => { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); return s; };
-    this.parts = Object.entries({ sky: SKY, floor: FLOOR, arch: ARCH, cloth: CLOTH, lint: LINT }).map(([name, texts]) => { const p = gl.createProgram(), s = texts.map((t, i) => make(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER, t)); s.forEach(x => gl.attachShader(p, x)); gl.linkProgram(p); return [name, p, s]; });
-    this.side = gl.getExtension('KHR_parallel_shader_compile'); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.activeTexture(gl.TEXTURE1); this.rug = this.texture(carpet(), gl.REPEAT); this.resize();
+    this.parts = Object.entries({ room: ROOM, yarn: [VERTEX, FRAGMENT(ikat)] }).map(([name, texts]) => { const p = gl.createProgram(), s = texts.map((t, i) => make(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER, t)); s.forEach(x => gl.attachShader(p, x)); gl.linkProgram(p); return [name, p, s]; });
+    this.aside = gl.getExtension('KHR_parallel_shader_compile'); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.blank = this.texture(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 20, 44, 255])); this.resize();
   }
+  texture(small) { const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small], [gl.TEXTURE_MAG_FILTER, small === gl.NEAREST ? small : gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
   /** The browser compiles the programs beside its other work; asked too early, it would stop the page until they are done. */
   ready() {
-    if (this.sky) return true; const { gl, side, parts } = this; if (side && !parts.every(([, p]) => gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR))) return false;
-    for (const [name, p, s] of parts) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(name + ' ' + s.map(x => gl.getShaderInfoLog(x)).join('\n')); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } this[name] = { p, u }; }
-    gl.useProgram(this.floor.p); gl.uniform3fv(this.floor.u.dye, DYES.slice(0, 4).flat()); gl.uniform1i(this.floor.u.rug, 1); return true;
+    if (this.room) return true; const { gl, aside, parts } = this; if (aside && !parts.every(([, p]) => gl.getProgramParameter(p, aside.COMPLETION_STATUS_KHR))) return false;
+    for (const [name, p, s] of parts) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(name + ' ' + s.map(x => gl.getShaderInfoLog(x)).join('\n') + gl.getProgramInfoLog(p)); const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i--;) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } this[name] = { p, u }; }
+    const { p, u } = this.yarn; gl.useProgram(p); gl.uniform3fv(u.dye, DYES.flat()); gl.uniform3fv(u.night, NIGHT); ['P', 'A', 'B', 'LA', 'LB'].forEach((n, i) => gl.uniform1i(u[n], i)); gl.uniform1f(u.N, this.count); gl.uniform1f(u.seg, this.seg); gl.useProgram(this.room.p); gl.uniform3fv(this.room.u.night, NIGHT); return true;
   }
-  /** Puts a picture on the graphics chip, with smaller copies of itself for the distance. */
-  texture(what, wrap = this.gl.MIRRORED_REPEAT) {
-    const gl = this.gl, t = gl.createTexture(), fine = gl.getExtension('EXT_texture_filter_anisotropic'); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    if (fine) gl.texParameterf(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, what); gl.generateMipmap(gl.TEXTURE_2D); return t;
-  }
-  resize() {
-    const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return; const d = Math.max(.6, Math.min(devicePixelRatio || 1, this.max, Math.sqrt(2.8e6 / (w * h))) * this.quality); this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d);
-  }
-  use({ p, u }) { const { gl, view: v } = this; gl.useProgram(p); gl.uniform3fv(u.eye, v.eye); gl.uniform4fv(u.gaze, v.gaze); gl.uniform4fv(u.lens, v.lens); gl.uniform1f(u.T, v.T); gl.uniform4fv(u.glow, v.glow); gl.uniform4fv(u.calm, v.calm); gl.uniform1f(u.hush, v.hush); gl.uniform1f(u.beyond, v.beyond); gl.uniform2f(u.px, 2 / this.canvas.width, 2 / this.canvas.height); return u; }
-  /** view: where the visitor stands and looks. scene: what stands in the hall, from far to near, and its light. */
-  draw(view, scene) {
+  resize() { const w = this.canvas.clientWidth, h = this.canvas.clientHeight; if (!w || !h) return; const d = this.px = Math.max(.6, Math.min(devicePixelRatio || 1, this.max, Math.sqrt(2.4e6 / (w * h))) * this.quality); this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d); }
+  /** Room for so many stations, and where the threads lie at one of them: x, upper end, lower end, half the width of each. */
+  stations(n) { const gl = this.gl; if (this.where) gl.deleteTexture(this.where); this.where = this.texture(gl.NEAREST); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, ACROSS, this.high * n); }
+  /* threads that are not needed (from used on) lie on others, unseen */
+  lay(i, rows, used) { const gl = this.gl, all = new Float32Array(ACROSS * this.high * 4); all.set(rows.subarray(0, this.count * 4)); for (let n = used; used && n < this.count; n++) { const m = (n * 97) % used * 4; all.set([all[m], all[m + 1], all[m + 2], Math.sign(all[m + 3]) * 1e-4], n * 4); } gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.where); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, i * this.high, ACROSS, this.high, gl.RGBA, gl.FLOAT, all); }
+  /** A photograph on the graphics chip, with smaller copies of itself. */
+  photo(what) { const gl = this.gl, t = this.texture(gl.LINEAR_MIPMAP_LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, what); gl.generateMipmap(gl.TEXTURE_2D); return t; }
+  /** Letters: how much of every point they cover. */
+  letters(old, bytes, w, h) { const gl = this.gl; if (old) gl.deleteTexture(old); const t = this.texture(gl.LINEAR); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, bytes); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); return t; }
+  /** a and b: two stations (see Tour); s: how far the threads have come from one to the other, over which figure, and the light in the room. */
+  draw(a, b, s) {
     if (this.lost || !this.canvas.width) return; try { if (!this.ready()) return; } catch (e) { console.warn(e); this.lost = true; return this.onlost?.(); }
-    const { gl } = this, [c, s] = view.gaze, [fx, , lx, ly] = view.lens; this.view = view; view.glow = [-s / c * fx + lx, ly, this.canvas.width / this.canvas.height, scene.wake]; gl.viewport(0, 0, this.canvas.width, this.canvas.height); let u = this.use(this.sky); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    const arches = flip => { u = this.use(this.arch); gl.uniform1f(u.flip, flip); gl.uniform1f(u.house, scene.house); for (const a of scene.arches) this.span(a, u, flip); };
-    const plane = level => { u = this.use(this.floor); gl.uniform1f(u.level, level); gl.uniform1f(u.rolled, scene.rolled); gl.uniform1f(u.wide, scene.rug); gl.uniform1f(u.wake, scene.wake); gl.uniform1f(u.house, scene.house); gl.uniform3fv(u.spot, scene.spots.flatMap(x => x.at)); gl.uniform3fv(u.tint, scene.spots.flatMap(x => x.tint)); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.rug); gl.activeTexture(gl.TEXTURE0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-    plane(5.7); arches(-1); plane(0); let which;
-    for (const x of scene.things) { const arch = x.grown !== undefined; if (arch !== which) { which = arch; u = this.use(arch ? this.arch : this.cloth); if (arch) { gl.uniform1f(u.flip, 1); gl.uniform1f(u.house, scene.house); } } arch ? this.span(x, u, 1) : this.hang(x, u); }
-    gl.blendFunc(gl.ONE, gl.ONE); u = this.use(this.lint); gl.uniform1f(u.tall, this.canvas.height / 2); gl.uniform1f(u.wake, scene.wake); gl.drawArrays(gl.POINTS, 0, 120); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.drawn = true;
-  }
-  span(a, u, flip) { if (a.grown <= .001 || a.show <= .01) return; const { gl } = this; gl.uniform4f(u.arch, a.at[2], a.half, a.top, a.grown); gl.uniform3fv(u.dyeA, a.dyes[0]); gl.uniform3fv(u.dyeB, a.dyes[1]); gl.uniform1f(u.show, a.show * (flip < 0 ? .5 : 1)); gl.uniform1f(u.grown, a.grown); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 114, 10); }
-  hang(x, u) {
-    if (x.show <= .01) return; const { gl } = this, k = (x.wide || 1) / (x.size[0] / x.size[1]), f = k > 1 ? [1 / k, 1] : [1, k]; gl.uniform3fv(u.at, x.at); gl.uniform2fv(u.face, x.face); gl.uniform2fv(u.size, x.size); gl.uniform4f(u.fit, f[0], f[1], (1 - f[0]) / 2, (1 - f[1]) / 2);
-    for (const n of ['rig', 'tail', 'loose', 'swing', 'lit', 'show', 'thick']) gl.uniform1f(u[n], x[n]); gl.uniform1f(u.N, x.threads); gl.uniform1f(u.ready, x.tex ? 1 : 0); gl.uniform3fv(u.dyeA, x.dyes[0]); gl.uniform3fv(u.dyeB, x.dyes[1]); gl.uniform3fv(u.door, x.door ?? [0, 0, 0]);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x.tex ?? this.rug); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 42, x.threads);
+    const { gl, canvas, px } = this; gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+    let { p, u } = this.room; gl.useProgram(p); gl.uniform4fv(u.V, s.V); gl.uniform1f(u.T, s.T % 1000); gl.uniform1f(u.px, px); gl.uniform4fv(u.lamp, s.lamp); gl.uniform4fv(u.gate, s.gate); gl.uniform3fv(u.tint, s.tint); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    ({ p, u } = this.yarn); gl.useProgram(p); gl.uniform4fv(u.V, s.V); gl.uniform1f(u.T, s.T % 1000); gl.uniform1f(u.px, px); gl.uniform2i(u.from, a.i * this.high, b.i * this.high); gl.uniform1i(u.way, s.way); gl.uniform1i(u.shape, s.shape); gl.uniform1f(u.t, s.t); gl.uniform1f(u.rtl, s.rtl ? 1 : 0); gl.uniform1f(u.slim, s.slim); gl.uniform3fv(u.fig, s.fig);
+    [this.where, a.tex ?? this.blank, b.tex ?? this.blank, a.word ?? this.blank, b.word ?? this.blank].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    for (const [n, x] of [['A', a], ['B', b]]) { gl.uniform4fv(u['box' + n], x.box ?? [0, 0, 1, 1]); gl.uniform4fv(u['fit' + n], x.fit ?? [1, 1, 0, 0]); gl.uniform4fv(u['word' + n], x.area ?? [0, 0, 1, 1]); }
+    gl.uniform2f(u.lod, a.lod ?? 0, b.lod ?? 0); gl.uniform2f(u.sort, a.seed ?? 1, b.seed ?? 1); gl.uniform2f(u.motif, a.motif ?? 200, b.motif ?? 200); gl.enable(gl.BLEND); gl.enable(gl.DEPTH_TEST);
+    for (const flip of [-1, 1]) { gl.uniform1f(u.flip, flip); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, this.seg * 2 + 2, this.count); if (flip < 0) gl.clear(gl.DEPTH_BUFFER_BIT); } this.drawn = true;
   }
 }
 
-/** The carpet: stepped medallions between two borders, cell by cell as they are knotted. */
-function carpet() {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), n = 34, m = 88, k = 6, INK = ['#1c1e66', '#8f2615', '#c98a1c', '#0f7f7d', '#d9d6cb', '#8f2615', '#1c1e66']; c.width = n * k; c.height = m * k;
-  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
-    const x = Math.abs(i - (n - 1) / 2), y = Math.abs(j % 44 - 21.5), d = Math.floor(x * .8) + Math.floor(y * .62), edge = n / 2 - x; let ink = d < 13 ? INK[Math.floor(d / 2)] : '#23257a'; if (d === 13 || d === 4) ink = '#d9d6cb';
-    if (edge < 5) ink = edge < 1 || (edge > 3 && edge < 5) ? '#d9d6cb' : j % 8 < 4 === (i < n / 2) ? '#8f2615' : '#c98a1c'; g.fillStyle = ink; g.fillRect(i * k, j * k, k, k);
-  }
-  return c;
+/** Threads side by side that make up a picture (box: left, top, width, height), cut into a few rows of pieces; twelve neighbours fly as one bundle. Says how many it took. */
+export function layPicture(rows, room, [x, y, w, h]) {
+  const cols = Math.max(24, Math.round(Math.min(w / 3, room / 3) / 12) * 12), high = clamp(Math.floor(room / cols), 1, Math.max(2, Math.round(h / 56))), one = w / cols; let n = 0;
+  for (let r = 0; r < high; r++) for (let c = 0; c < cols; c++) rows.set([x + (c + .5) * one, y + h * r / high, y + h * (r + 1) / high, one * .54], n++ * 4); return n;
+}
+/** Threads that make up letters. ink: how much of every point is covered, k points to a pixel of the page, from [x, y] on. The threads are as fine as their number allows. */
+export function layLetters(rows, first, room, { ink, w, h, k, x, y }) {
+  const find = one => { const runs = []; for (let c = 0; c * one * k < w; c++) { const l = Math.floor(c * one * k), r = Math.min(w, Math.ceil((c + 1) * one * k)); let on = -1; for (let j = 0; j <= h; j++) { let is = false; if (j < h) for (let i = l; i < r; i++) if (ink[j * w + i] > 40) { is = true; break; } if (is ? on < 0 : on >= 0) { if (!is) runs.push([x + (c + .5) * one, y + on / k - .6, y + j / k + .6]); on = is ? j : -1; } } } return runs; };
+  let one = 2, runs = find(one); if (runs.length > room) runs = find(one *= runs.length / room * 1.03); while (runs.length > room) runs = find(one *= 1.05);
+  // what is left over is won by cutting long threads
+  let low = 4, long = 4000; for (let i = 0; i < 18; i++) { const l = (low + long) / 2; runs.reduce((n, r) => n + Math.ceil((r[2] - r[1]) / l), 0) > room ? low = l : long = l; } let n = first;
+  for (const [cx, a, b] of runs) for (let i = 0, m = Math.ceil((b - a) / long); i < m && n < first + room; i++) rows.set([cx, a + (b - a) * i / m, a + (b - a) * (i + 1) / m, -one * .54], n++ * 4); return n - first;
 }
 
-/** Leads the visitor through the hall. s counts the stops: 0 behind the curtain, 1 at the first picture, and one after the last picture the showroom. */
+/* ---------- the walk ---------- */
+const rest = (a, b) => (a = clamp((a - b[0]) / (b[1] - b[0]))) * a * (3 - 2 * a), LONG = [2.3, 2.7, 2.9, 2.1], SHAPES = [0, 1, 4, 5, 3, 2, 6];  // seconds for each way of the threads, and the figures in their order
+
+/** How the threads come from one station to another; a lies before b. The stations: 0 they hang loose, 1 the name, 2 the House, then the exhibits and the showroom. */
+export const way = (a, b) => b === 2 ? 1 : a === 2 ? 2 : a === 0 ? 3 : 0;
+
+/** The station a visitor means who moves the page without steps, with a finger for instance. a: where the page stands, in stations; go: in which direction it moves, 0 when it rests.
+    Close to a station it is that one. On the way it is the next one in this direction, so the threads answer the finger at once; and if the page is left between two, it is the nearer one. */
+export const aim = (a, go) => { const n = Math.round(a); return Math.abs(a - n) < .1 || !go ? n : go > 0 ? Math.ceil(a) : Math.floor(a); };
+
+/** Tells one push of the wheel from the next. A trackpad goes on sending movement long after the fingers have left it, weaker and weaker; a wheel with notches sends equal pieces. */
+export class Push {
+  constructor() { this.last = this.since = -1e9; this.size = this.peak = this.way = this.sum = 0; this.told = false; }
+  /** d: how far, in pixels; now: when, in milliseconds. 2: a new push. 1: the same one, with unbroken force. 0: it only runs out, or a finger only rests on the pad. */
+  feel(d, now) {
+    const s = Math.abs(d), way = Math.sign(d), gap = now - this.last, fresh = gap > 180 || way !== this.way || (now - this.since > 450 && s > this.size * 1.8 + 10); this.last = now;
+    if (fresh) { this.since = now; this.way = way; this.size = this.peak = s; this.sum = 0; this.told = false; } else { this.size += (s - this.size) * Math.min(1, .25 + gap / 200); this.peak = Math.max(this.peak, this.size); }
+    this.sum += s; if (!this.told) { if (s < 4 && this.sum < 12) return 0; this.told = true; return 2; }  // a slow notch of a mouse on a Mac is 4 pixels
+    return this.size > this.peak * .6 && this.size > 3 ? 1 : 0;
+  }
+}
+
+/** Leads through the hall: reads from the page where everything lies, and moves the threads at a steady pace to the station the visitor means, however fast the page has been scrolled. */
 export class Tour {
-  constructor(house, rtl) {
-    const $$ = q => [...house.querySelectorAll(q)], one = (img, i) => ({ img, i, dyes: PAIRS[i % 4].map(hex), hoist: 1, fall: 0, loose: 1, lit: 0, swing: 0, sway: 0, wide: 1.5, tint: [.5, .5, .6], tail: .26, rig: 4.4, thick: .085, tex: null });
-    Object.assign(this, { house, rtl, hall: house.querySelector('.hall'), world: house.querySelector('.world'), s: 0, T: 0, wake: 0, rolled: 0, turn: 0, tilt: 0, queue: [] });
-    this.stops = $$('.stand:not([hidden])').map((li, i) => {
-      const x = { ...one(li.querySelector('img'), i), li, name: li.querySelector('b'), side: (i % 2 ? -1 : 1) * (rtl ? 1 : -1) }; if (!x.name) return x;
-      // the name in very large type, each word drawn as threads (style.css: .thr), with the code below it
-      const tag = x.tag = document.createElement('span'), small = li.querySelector('small'); tag.className = 'tag'; tag.style.setProperty('--t1', PAIRS[i % 4][0]); tag.style.setProperty('--t2', PAIRS[i % 4][1]);
-      x.name.replaceChildren(...x.name.textContent.trim().split(/\s+/).flatMap((w, k) => { const t = document.createElement('span'); t.className = 'thr'; t.dataset.t = t.textContent = w; t.style.setProperty('--i', k); return k ? [' ', t] : [t]; })); x.words = [...x.name.children]; x.name.after(tag); tag.append(x.name, small); return x;
-    });
-    const end = house.querySelector('.end img'); this.end = end && { ...one(end, 0), hoist: 0, tail: 0, rig: .1, thick: .05 }; this.measure();
+  constructor(house, { rtl, seed, thrifty }) {
+    const $ = s => house.querySelector(s); Object.assign(this, { house, rtl, seed, thrifty, box: $('.hall'), world: $('.world'), a: 0, b: 1, t: 0, goal: 0, clock: 0, held: 0, still: true, busy: 0, up: 1, odd: false, told: -2 });
+    this.stops = [{}, { words: $('.sign') }, {}, ...[...house.querySelectorAll('.stand:not([hidden])')].map(li => ({ li, pic: li.querySelector('picture'), words: li.querySelector('b') })), ...($('.end picture') ? [{ pic: $('.end picture'), room: true }] : [])].map((x, i) => ({ ...x, i, img: x.pic?.querySelector('img') }));
+    this.last = this.stops.length - 2;  // the name lies at 0 on the way through the page, the last station at last
+    this.sheet = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); this.sheet.scale(1, 1);  // all words are drawn on this one; its first use takes a moment, so that is over before the threads come
   }
-  /** Takes the measures of the page: once, and again when the window changes. On a phone the bars of the browser come and go: everything that matters stands in the part
-      of the screen that is always free (H, 100svh), and the hall itself reaches down to the last pixel (low, 100lvh). */
+  /** Where the page stands, counted in stations: 0 is the name; below 0 the hall is still coming up. */
+  at() { return -this.house.getBoundingClientRect().top / this.H; }
+  fits() { return this.H === this.world.clientHeight && this.W === this.box.clientWidth; }
+  start(hall) { this.hall = hall; hall.stations(this.stops.length); if (!this.fits()) this.measure(); }  // frame() lays the threads
+  /** Reads the page again: after a change of its size, and when a font has come. */
   measure() {
-    const W = this.W = this.world.clientWidth, H = this.H = this.world.clientHeight; this.low = this.hall.clientHeight; this.all = (this.house.offsetHeight - this.low) / H; this.tall = W / H < 1.05; this.place();
-    // every name as large as its place allows: its longest word and the room below the picture set the size
-    const names = this.stops.filter(x => x.tag); this.room = W * (this.tall ? .84 : .4); for (const x of names) { x.tag.style.width = this.room + 'px'; x.name.style.fontSize = '100px'; }
-    const wide = names.map(x => Math.max(...x.words.map(w => w.offsetWidth))); names.forEach((x, i) => { x.large = Math.min(this.room / wide[i] * 100, W * (this.tall ? .15 : .082), H * .16); this.fit(x); });
+    const W = this.W = this.box.clientWidth, H = this.H = this.world.clientHeight, tall = this.tall = matchMedia('(max-aspect-ratio:21/20)').matches, floor = Math.round(H * .9); this.floor = floor; this.stage = [W, this.box.clientHeight, H * 1.5, floor];
+    this.fig = [W / 2, H * .47, tall ? W * .78 : Math.min(H * .72, W * .5), W / 2, floor, tall ? Math.min(W / 1.42, H * .46) : Math.min(H * .68, W / 1.75)]; for (const s of this.stops) s.laid = false;
+    // at the last station the text comes first: on an upright screen the picture above it takes the height that is left, and where there is none the thread of knots makes way
+    const end = this.stops.at(-1), of = el => el.getBoundingClientRect(), own = [...this.house.querySelectorAll('.welcome>*')].filter(x => x.offsetHeight); this.house.style.removeProperty('--left');
+    if (end.room && own.length) { const free = H - parseFloat(getComputedStyle(end.pic.parentElement).paddingTop) - (of(own.at(-1)).bottom - of(own[0]).top) - 84; if (tall) this.house.style.setProperty('--left', `${Math.round(clamp(free, 84, H * .38))}px`); this.house.classList.toggle('full', free < (tall ? 84 : 0)); }
+    for (const s of this.stops) this.fit(s); if (this.hall) for (const i of [this.a, this.b]) this.lay(i);
   }
-  /** Do the measures still hold? */
-  fits() { return this.W === this.world.clientWidth && this.H === this.world.clientHeight && this.low === this.hall.clientHeight; }
-  fit(x) { if (!x.large) return; const { H, up, F, tall } = this, free = H * (tall ? .97 - (1 - (x.word[1] - up) * F / x.R) / 2 : .82); let size = x.large; do x.name.style.fontSize = size.toFixed(1) + 'px'; while (x.tag.offsetHeight > free && (size *= .92) > 26);
-    const left = Math.min(...x.words.map(w => w.offsetLeft)), right = Math.max(...x.words.map(w => w.offsetLeft + w.offsetWidth)); x.box = [(left + right - this.room) / 2, (right - left) / 2, x.tag.offsetHeight / 2]; }  // the middle of its words, half their width, half its height
-  /** Where everything stands. A wide screen has the picture on one side and its name on the other, a tall one has the name below. */
-  place() {
-    const { stops, end, W, H, tall } = this, A = W / H, named = stops.some(x => x.tag), F = tall ? 1.7 : 2.05, up = this.up = 1.5, grown = this.arches?.map(q => q.g); this.F = F; this.lens = [F / A, F * H / this.low, 0, 1 - H / this.low];
-    const [across, high, off, lift] = tall ? [.84, named ? .42 : .6, 0, named ? .24 : .06] : named ? [.45, .68, .43, 0] : [.64, .76, .16, 0], turn = (tall ? 9 : 13) * Math.PI / 180, more = (tall ? 7 : 8) * Math.PI / 180; let deep = 0;
-    for (const x of stops) {
-      const ratio = clamp(x.wide, tall ? .8 : .66, tall && !named ? .92 : 1.78), area = mix(3.1, 4.5, clamp((ratio - .66) / .84)), w = tall ? 1.5 : Math.sqrt(area * ratio), h = w / ratio, R = Math.max(w * F / (2 * across * A), h * F / (2 * high)), X = off * A * R / F; x.size = [w, h]; x.threads = Math.round(w * (tall ? 30 : 34)); x.R = R; x.X = X; deep = Math.max(deep, R * Math.cos(turn) - X * Math.sin(turn));
+  /** Sets the name of an exhibit in the largest letters that its place can hold. */
+  fit({ li, words }) {
+    if (!li || !words) return; let low = .3, high = 2; const fits = x => { words.style.setProperty('--s', x.toFixed(3)); return words.scrollWidth <= words.clientWidth && words.offsetHeight <= this.H * (this.tall ? .28 : .58); };
+    if (!fits(high)) { for (let k = 0; k < 6; k++) { const x = (low + high) / 2; fits(x) ? low = x : high = x; } fits(low); }
+  }
+  rect(el) { const r = el.getBoundingClientRect(), o = this.box.getBoundingClientRect(); return [r.left - o.left, r.top - o.top, r.width, r.height]; }
+  /** The words of an element as a stencil: every word where the page sets it. A line can end behind a hyphen, so the parts of such a word are taken one by one. */
+  ink(el) {  // the widest rectangle of a word is the word: where a line breaks before it, Safari also counts the empty end of the line above
+    const words = [], range = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), o = this.box.getBoundingClientRect(), family = getComputedStyle(el).getPropertyValue('--type'), k = Math.min(2, Math.max(1, this.hall.px)); let size = 0;
+    for (let n; (n = walk.nextNode());) for (const m of n.data.matchAll(/[^\s\-\u2010-\u2014]*[\-\u2010-\u2014]+|[^\s\-\u2010-\u2014]+/g)) { range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length); const r = [...range.getClientRects()].sort((a, b) => b.width - a.width)[0]; if (r?.width) { size = parseFloat(getComputedStyle(n.parentElement).fontSize); words.push([m[0], r, size]); } }
+    const pad = size * .2, x = Math.min(...words.map(w => w[1].left)) - o.left - pad, y = Math.min(...words.map(w => w[1].top)) - o.top - pad, w = Math.max(...words.map(w => w[1].right)) - o.left + pad - x, h = Math.max(...words.map(w => w[1].bottom)) - o.top + pad - y;
+    const g = this.sheet, c = g.canvas; c.width = Math.ceil(w * k); c.height = Math.ceil(h * k); g.scale(k, k); g.direction = this.rtl ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.fillStyle = '#fff';
+    for (const [text, r, size] of words) { g.font = `700 ${size}px ${family}`; g.fillText(text, (this.rtl ? r.right : r.left) - o.left - x, r.top - o.top - y + g.measureText(text).fontBoundingBoxAscent); }
+    const d = g.getImageData(0, 0, c.width, c.height).data, ink = new Uint8Array(c.width * c.height); for (let i = 0; i < ink.length; i++) ink[i] = d[i * 4 + 3]; return { ink, w: c.width, h: c.height, k, x, y, size };
+  }
+  /** Lays the threads of one station. */
+  lay(i) {
+    const { hall, W, stops } = this, s = stops[i], count = hall.count, rows = new Float32Array(count * 4), high = this.stage[1]; let n = 0; s.laid = true; s.light = [W / 2, this.H * .48, Math.max(W, high) * .42, .8];
+    if (i === 0) for (const many = Math.floor(count / 12); n < count; n++) rows.set([(Math.floor(n / 12) + .5) / many * W + (n % 12 - 5.5) * .14, -20, high + 20, .6], n * 4);
+    if (s.pic) {
+      const box = s.box = this.rect(s.pic); n = layPicture(rows, s.words ? Math.round(count * .5) : count, box); s.light = [box[0] + box[2] / 2, box[1] + box[3] / 2, Math.max(box[2], box[3]) * .8, 1];
+      const w = s.img.naturalWidth, h = s.img.naturalHeight, r = w && h ? w / h / (box[2] / box[3]) : 1; s.fit = r > 1 ? [1 / r, 1, .5 - .5 / r, 0] : [1, r, 0, .5 - .5 * r]; s.lod = w ? Math.max(0, Math.log2(w * s.fit[0] / (box[2] * hall.px))) : 0;
     }
-    const gap = this.gap = deep + 1.15, c = Math.cos(turn), s = Math.sin(turn), aside = tall ? .1 : .14; let half = 0;
-    this.way = [{ x: 0, z: -1.4, turn: 0 }]; stops.forEach((x, i) => {
-      const z = deep + 1.5 + gap * i, k = x.side, b = turn + more; x.at = [k * (aside + x.R * s + x.X * c), up + lift * x.R / F, z]; x.home = x.at[1]; x.face = [Math.cos(b), k * Math.sin(b)]; const eye = { x: k * aside, z: z - x.R * c + x.X * s, turn: k * turn }; this.way.push(eye); half = Math.max(half, Math.abs(x.at[0]) + x.size[0] / 2 + .3);
-      // the name hangs in the hall as well, as far away as the picture, so it comes and goes with the same step
-      const u = tall ? 0 : -k * .455 * A * x.R / F, v = tall ? x.at[1] - up - x.size[1] / 2 - x.tail - .07 : 0; x.word = [eye.x + Math.sin(k * turn) * x.R + Math.cos(turn) * u, up + v, eye.z + c * x.R - Math.sin(k * turn) * u];
-    });
-    const last = stops.at(-1)?.at[2] ?? 2, top = Math.max(4.4, half * 1.304 + .7), door = last + gap * 1.6, dyes = i => PAIRS[i % 4].map(hex), span = (z, i, a = half, b = top) => ({ at: [0, 0, z], half: a, top: b, dyes: dyes(i), g: 0, grown: 0, show: 1, i });
-    this.arches = [span(deep - 1.7, 3), ...stops.map((x, i) => span(x.at[2] + .45, i)), span(door, 1, tall ? 1.5 : 2.7, tall ? 4 : 4.6)]; this.rug = tall ? .62 : 1; this.door = door; grown?.forEach((g, i) => { this.arches[i].g = g; });
-    if (end) { const h = 5.6, w = h * Math.max(.95, A * 1.06), R = .95 * Math.min(w * F / (2 * A), h * F / 2 / (2 * this.low / H - 1)); this.way.push({ x: 0, z: door + .4, turn: 0 }); end.size = [w, h]; end.at = [0, up, door + .4 + R]; end.home = up; end.face = [1, 0]; end.threads = tall ? 90 : 170; end.door = [door, tall ? 1.5 : 2.7, tall ? 4 : 4.6]; } else this.way.push({ x: 0, z: door, turn: 0 });
-    // the walk along the page, in screens: the first stop comes when the curtain is out of the way, the last one leaves room for the showroom
-    const n = stops.length; this.first = 1.1; this.step = (this.all - this.first - 1.4) / Math.max(1, n - 1); this.last = this.first + this.step * (n - 1);
+    if (s.words?.textContent.trim()) { const t = this.ink(s.words); s.word = hall.letters(s.word, t.ink, t.w, t.h); s.area = [t.x, t.y, t.w / t.k, t.h / t.k]; s.motif = t.size * 1.6; s.seed ??= this.seed(i === 1 ? 'atlas' : s.words.textContent); n += layLetters(rows, n, count - n, t); }
+    hall.lay(i, rows, n);
   }
-  /** Which stop belongs to a place on the page, and the other way round. */
-  where(a) { const n = this.stops.length; return a < this.first ? clamp((a - .3) / (this.first - .3)) : a < this.last ? 1 + (a - this.first) / this.step : n + clamp((a - this.last) / (this.all - .5 - this.last)); }
-  scroll(i) { return this.house.offsetTop + (i < this.stops.length ? this.first + i * this.step : this.all - .2) * this.H; }
-  /** Between two stops the visitor walks; near a stop the walk almost rests, and never quite stands still. */
-  stand(s) { const w = this.way, i = clamp(Math.floor(s), 0, w.length - 2), t = clamp(s - i), a = w[i], b = w[i + 1], ease = t => mix(t, soft(.1, .9, t), .88), e = ease(t), look = ease(clamp(t * 1.06)); return { x: mix(a.x, b.x, e), z: mix(a.z, b.z, e), turn: mix(a.turn, b.turn, look) }; }
-  /** Pictures are fetched some stops ahead, and put on the graphics chip one at a time. */
-  fetch(x) {
-    if (x.asked) return; x.asked = true; x.img.loading = 'eager';
-    const done = async () => { try { await x.img.decode(); const b = await createImageBitmap(x.img).catch(() => x.img), g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0, 1, 1); x.tint = [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => .25 + .75 * v / 255); this.queue.push([x, b]); } catch {} };  // tint: the light it throws on the floor
-    x.img.complete && x.img.naturalWidth ? done() : x.img.addEventListener('load', done, { once: true });
+  /** Fetches the photograph of a station. Its true shape is known only then, and the page makes room for it (style.css: --r, or --room for the last one). */
+  async fetch(s) {
+    if (!s?.img || s.asked) return; s.asked = true; this.busy++; const { img, pic, li } = s; img.loading = 'eager';
+    if (!img.complete) await new Promise(ok => { for (const e of ['load', 'error']) img.addEventListener(e, ok, { once: true }); setTimeout(ok, 12000); }); let map = null; if (img.naturalWidth) map = await createImageBitmap(img).catch(() => img.decode().then(() => img, () => null));
+    this.busy--; s.come = () => { if (map) { (li ?? this.house).style.setProperty(li ? '--r' : '--room', (img.naturalWidth / img.naturalHeight).toFixed(4)); this.fit(s); s.tex = this.hall.photo(map); map.close?.(); } else { const d = pic.dataset.dye ?? 'c9ced8dfe3eac9c', all = new Uint8ClampedArray(20); for (let i = 0; i < 5; i++) all.set([0, 1, 2].map(j => parseInt(d[i * 3 + j], 16) * 17).concat(255), i * 4); s.tex = this.hall.photo(new ImageData(all, 5, 1)); } s.laid = false; };
   }
-  /** One picture of the walk. a: how far the visitor has come, in screens; part: how far the curtain is open. */
-  frame(scene, dt, a, part) {
-    const { stops, end, lens, gap } = this, n = stops.length, was = this.s; this.T += dt;
-    for (const x of stops) if (x.i < 3 || x.i < this.s + 3) this.fetch(x); if (end && this.s > n - 4) this.fetch(end);
-    if (this.queue.length) { const [x, b] = this.queue.shift(); x.tex = scene.texture(b); const wide = (b.naturalWidth || b.width) / (b.naturalHeight || b.height); b.close?.(); if (Math.abs(wide - x.wide) > .02) { x.wide = wide; this.place(); this.fit(x); } }
-    const warm = part <= 0 && !scene.drawn; if (part <= 0 && !warm) return; this.s += (this.where(a) - this.s) * (1 - Math.exp(-dt * 7)); if (Math.abs(this.s - was) > 2.5) this.s = this.where(a); const s = this.s, open = part > .07, speed = dt ? (s - was) / dt : 0; this.wake = clamp(this.wake + (open ? dt * .9 : -dt * 2));
-    const at = this.stand(s), rate = dt ? (at.turn - this.turn) / dt : 0; this.turn = at.turn; this.tilt += (clamp(-rate * .035, -.028, .028) - this.tilt) * (1 - Math.exp(-dt * 4)); const eye = [at.x + Math.sin(this.T * .31) * .018, this.up + Math.sin(this.T * .43) * .012, at.z];
-    const view = { eye, gaze: [Math.cos(at.turn), Math.sin(at.turn), Math.cos(this.tilt), Math.sin(this.tilt)], lens, T: this.T % 1000, calm: [0, 0, 1, 1], hush: 0, beyond: 0 }, spots = [];
-    this.rolled += ((open ? Math.min(this.door - .1, eye[2] + 13) : 0) - this.rolled) * (1 - Math.exp(-dt * 2.4));
-    for (const x of this.arches) { const d = x.at[2] - eye[2], near = open && d < gap * 3.7; x.wait = open ? (x.wait ?? (this.rolled < 1 ? Math.max(0, gap * 3.4 - d) * .07 : 0)) - dt : undefined; if (near && x.wait <= 0) x.g = Math.min(1, x.g + dt / 1.15); x.grown = 1 - (1 - x.g) ** 3; x.show = d > 0 ? soft(.1, 1, d) : 0; }
-    for (const x of stops) {
-      const r = s - x.i - 1, d = x.at[2] - eye[2], come = open ? soft(-.92, -.36, r) : 0, gone = soft(.34, .85, r), rush = clamp(Math.abs(speed) * .08 - .1, 0, .3), k = 1 - Math.exp(-dt * 7);
-      // it comes down on a spring and swings out; its threads close a little later, and then the lamp goes on
-      x.fall += ((1 - come - x.hoist) * 40 - x.fall * 8.6) * dt; x.hoist += x.fall * dt; x.sway += (-x.swing * 26 - x.sway * 2.1 + x.fall * 1.5 - speed * .5) * dt; x.swing = clamp(x.swing + x.sway * dt, -.6, .6);
-      x.loose += (Math.min(1, Math.max(1 - soft(-.66, -.24, r), gone * .9) + rush) - x.loose) * k; x.lit += (soft(-.5, -.16, r) * (1 - gone) - x.lit) * k; x.at[1] = x.home + x.hoist * 2.7; x.show = soft(.3, 1.1, d) * (1 - soft(gap * 2.7, gap * 3.5, d)) * soft(0, .4, this.wake);
-      if (x.lit > .02 && spots.length < 4) spots.push({ at: [x.at[0] * .9, x.at[2] - .7, x.lit], tint: x.tint }); this.label(x, r, view, at.turn);
-    }
-    if (end) { const r = s - n; end.loose += (1 - soft(.16, .66, r) - end.loose) * (1 - Math.exp(-dt * 6)); end.lit = mix(-.3, .98, soft(.05, .6, r)); end.show = soft(0, .6, this.wake); if (r > 0 && spots.length < 4) spots.push({ at: [0, this.door - .6, soft(0, .5, r) * 1.2], tint: end.tint }); }
-    while (spots.length < 4) spots.push({ at: [0, 0, 0], tint: [0, 0, 0] });
-    const all = [...this.arches, ...stops, ...(end ? [end] : [])]; if (warm) for (const x of all) { x.show = 1; if (x.grown === 0) x.grown = 1; }
-    const things = all.filter(x => x.at[2] > eye[2] && x.show > .01).sort((p, q) => q.at[2] - p.at[2]);
-    scene.draw(view, { wake: this.wake, rolled: this.rolled, rug: this.rug, spots, things, arches: things.filter(x => x.grown !== undefined), house: this.dim = mix(this.dim ?? 1, 1 - .48 * Math.max(0, ...stops.map(x => x.lit)), 1 - Math.exp(-dt * 6)) }); this.house.classList.toggle('in', s > n + .94);
+  /** Something that takes a moment is done one piece at a time, in frames in which the threads lie still: first what is needed next. */
+  chores(still) {
+    const near = [this.goal, this.a, this.b, this.goal + 1, this.goal - 1, ...(this.thrifty ? [] : this.stops.keys())];
+    for (const i of near) { const s = this.stops[i]; if (!s) continue; if (this.busy < 2) this.fetch(s); if (s.come && (still || i === this.b || i === this.a)) { s.come(); s.come = null; return; } if (!s.laid && (still || i === this.goal)) return this.lay(i); }
   }
-  /** The name comes with the picture, and the picture itself can be pressed: the photograph of the page lies unseen over the woven one. */
-  label(x, r, view, turn) {
-    const on = Math.abs(r) < .36, near = Math.abs(r) < .62; if (x.near !== near) { x.near = near; x.li.classList.toggle('near', near); if (!near && x.tag) x.tag.style.opacity = 0; } if (x.on !== on) { x.on = on; x.li.classList.toggle('on', on); } if (!near) return;
-    const { W, H, F } = this, { eye } = view, c = Math.cos(turn), q = Math.sin(turn), see = (px, py, pz) => { const dx = px - eye[0], dz = pz - eye[2], z = Math.max(.2, dx * q + dz * c); return [W / 2 + (dx * c - dz * q) * F / z * H / 2, (1 - (py - eye[1]) * F / z) * H / 2, z]; };
-    if (x.tag) {
-      const [px, py, z] = see(...x.word), k = Math.min(3, x.R / z), here = soft(-.56, -.2, r) * (1 - soft(.2, .5, r)); x.tag.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,${this.tall ? 0 : -50}%) scale(${k.toFixed(4)})`; x.tag.style.opacity = here.toFixed(3);
-      if (here > view.hush && x.box) { const [mid, w, h] = x.box, pad = H * .07; Object.assign(view, { hush: here, beyond: z * 1.12, calm: [(px + mid * k) / W * 2 - 1, 1 - (py + (this.tall ? h : 0)) / this.low * 2, (w * k + pad) / W * 2, (h * k + pad) / this.low * 2] }); }
-    }
-    if (x.img.style.opacity) return;  // pressed: it is on its way to its own page (app.js)
-    const [w, h] = x.size, e = [-.5, .5].map(u => [x.at[0] + u * w * x.face[0], x.at[2] - u * w * x.face[1]]), p = e.flatMap(([ex, ez]) => [see(ex, x.at[1] + h / 2, ez), see(ex, x.at[1] - h / 2, ez)]), xs = p.map(v => v[0]), ys = p.map(v => v[1]), l = Math.min(...xs), t = Math.min(...ys); x.img.style.transform = `translate(${l.toFixed(1)}px,${t.toFixed(1)}px) scale(${((Math.max(...xs) - l) / 100).toFixed(4)},${((Math.max(...ys) - t) / 100).toFixed(4)})`;
+  ready(i) { const s = this.stops[i]; return !s.pic || !!s.tex; }
+  /** One step of the threads towards the goal. */
+  go(dt) {
+    const { goal } = this; if (this.t <= 0 || this.t >= 1) { const here = this.t <= 0 ? this.a : this.b; if (goal === here) return true; [this.a, this.b, this.t] = here < goal ? [here, goal, 0] : [goal, here, 1]; this.held = 0; }
+    let { a, b, t } = this; const kind = way(a, b), up = goal >= b ? 1 : goal <= a ? -1 : (this.up ?? 1);
+    // whoever wants to go further, or elsewhere: the end that is not yet to be seen can still be exchanged
+    if (goal > b && up > 0 && t < .4 && way(a, goal) === kind) b = this.b = goal; else if (goal < a && up < 0 && t > .6 && way(goal, b) === kind) a = this.a = goal;
+    this.up = up; const next = up > 0 ? b : a, hurry = goal === next ? 1 : 1.7; let to = t + up * dt / LONG[kind] * hurry;
+    // half way they wait, turning in the air, until the photograph of the next station is there
+    const gate = kind === 0 ? .5 : kind === 2 ? (up > 0 ? .5 : 0) : kind === 3 ? 0 : 1; if (!this.ready(next) && this.held < 14 && (up > 0 ? t <= gate && to >= gate : t >= gate && to <= gate)) { to = gate; this.held += dt; this.fetch(this.stops[next]); }
+    this.t = clamp(to); return false;
   }
+  /** Says to the page where the visitor stands, so that it can show the words that belong there. */
+  tell() {
+    const { a, b, t, stops } = this, i = t < .1 ? a : t > .9 ? b : -1; if (i === this.told) return; this.told = i; const s = stops[i]; this.house.dataset.at = i === 1 ? 'name' : i === 2 ? 'house' : s?.room ? 'room' : s?.li ? 'piece' : ''; for (const x of stops) x.li?.classList.toggle('on', x === s);
+  }
+  frame(dt) {
+    const still = this.still = this.go(dt); this.tell(); this.chores(still); this.clock += dt; if (still && dt && this.hall.drawn && (this.odd = !this.odd)) return;  // at rest every second picture is enough
+    for (const i of [this.a, this.b]) if (!this.stops[i].laid) this.lay(i); const { a, b, W, H, fig, floor } = this, A = this.stops[a], B = this.stops[b], kind = way(a, b), u = this.t, t = kind === 0 ? u + .055 * Math.sin(2 * Math.PI * u) : u, e = rest(u, [.2, .8]), lamp = A.light.map((x, i) => mix(x, B.light[i], e)), S = fig[5], walk = clamp(t / .66), gone = walk ** 3 * (walk * (6 * walk - 15) + 10) * 1.5;
+    const glow = kind === 1 ? rest(t, [.62, 1]) : kind === 2 ? 1 - rest(t, [.2, .52]) : 0; if (kind === 2) lamp[3] += .5 * Math.sin(Math.PI * t);
+    this.hall.draw(A, B, { V: this.stage, T: this.clock, way: kind, shape: SHAPES[(a + b * 3 + 2) % 7], t, rtl: this.rtl, slim: this.tall ? .55 : 1, fig, lamp, tint: [.1, .12, .34], gate: [W / 2, mix(floor - S * (this.tall ? .4 : .3), H * .47, kind === 2 ? Math.min(1, gone) : 0), S * .3 / Math.max(.2, 1 - (kind === 2 ? gone : 0)), glow * .6] });
+  }
+}
+
+/** One push of the wheel, or one key, leads to the next station and never past it; at both ends the page goes on as usual. What a trackpad sends after the fingers have left it is held back.
+    One swipe counts as one push too: inside the hall the page does not follow the finger. A page that moves by itself all the same is held at the stations by style.css (.steps). */
+export function steps(tour, signal) {
+  const { box, last } = tour, push = new Push(), page = document.body, at = () => tour.at(), inside = a => a > -.004 && a < last + .004, sideOf = a => inside(a) ? 0 : Math.sign(a);
+  // goal: the station that is held; side: from where the visitor is coming in, -1 from above, 0 when inside; finger: one is on the glass, and has moved the page (pulled); coast: when the page last ran on by itself after that
+  let goal = null, side = sideOf(at()), was = at(), dir = 0, moved = -1e9, wheeled = -1e9, coast = -1e9, leaving = false, hold = false, finger = false, pulled = false, touch = null;
+  const to = j => { const d = (j - at()) * tour.H; if (Math.abs(d) > .5) scrollTo({ top: scrollY + d, behavior: 'instant' }); }, enter = a => { goal ??= side < 0 ? 0 : side > 0 ? last : Math.round(clamp(a, 0, last)); side = 0; }, go = j => { leaving = false; to(goal = clamp(j, 0, last)); };
+  const elsewhere = e => page.matches('.nav,.seeking') || e.target.closest?.('dialog,[role=dialog]'), out = d => goal + d < 0 || goal + d > last;
+  /** Does a push (Push.feel) lead on? While the threads are on their way, only a new one does: one station further, or back. */
+  const may = (kind, d) => tour.still && tour.goal === goal + 1 ? kind : kind === 2 && (d !== tour.up || ((tour.up > 0 ? tour.b : tour.a) === goal + 1 && (tour.up > 0 ? tour.t : 1 - tour.t) > .3));
+  // hears every movement of the wheel, wherever the pointer is
+  addEventListener('wheel', e => {
+    hold = false; if (e.ctrlKey || e.metaKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY) || elsewhere(e)) return;
+    const kind = push.feel(e.deltaY * [1, 32, innerHeight][e.deltaMode], e.timeStamp), a = at(), d = Math.sign(e.deltaY); wheeled = performance.now(); if (!inside(a)) { goal = null; leaving = false; return; }
+    if (leaving) { if (kind < 2) return; leaving = false; } const came = goal === null && side; enter(a); hold = true; if (came && kind < 2) return to(goal);  // the push that brought the visitor in ends at the first station
+    if (may(kind, d)) { if (out(d)) { leaving = true; hold = false; return; } goal += d; } to(goal);
+  }, { passive: true, capture: true, signal });
+  box.addEventListener('wheel', e => { if (hold && e.cancelable) e.preventDefault(); }, { passive: false, signal });
+  // One push of a finger is one station as well, however hard it is: in here the page does not follow the finger. It does where the walk begins and where it ends.
+  box.addEventListener('touchstart', e => { const p = e.touches[0]; touch = e.touches.length > 1 || elsewhere(e) ? null : { x: p.clientX, y: p.clientY, on: e.target, far: 0, held: false, done: false }; }, { passive: true, signal });
+  box.addEventListener('touchmove', e => {
+    if (!touch) return; const p = e.touches[0], x = p.clientX - touch.x, y = p.clientY - touch.y, d = y < 0 ? 1 : -1; if (!x && !y) return; touch.far = Math.max(touch.far, Math.abs(x), Math.abs(y));
+    if (!touch.held) { const a = at(); if (e.touches.length > 1 || !e.cancelable || Math.abs(x) > Math.abs(y) || !inside(a)) { touch = null; return; } enter(a); if (out(d)) { goal = touch = null; return; } touch.held = true; }  // decided at the first movement: later the browser would not let go of the page
+    if (e.cancelable) e.preventDefault(); if (touch.done || Math.abs(y) < 14) return; touch.done = true; if (may(2, d) && !out(d)) goal += d; to(goal);
+  }, { passive: false, signal });
+  box.addEventListener('touchend', () => { if (touch?.held && touch.far < 10) touch.on.closest('a,.knots i')?.click(); touch = null; }, { passive: true, signal });  // a tap with an unsteady finger: held back, it would press nothing
+  for (const [name, on] of [['touchstart', true], ['touchend', false], ['touchcancel', false]]) addEventListener(name, () => { finger = on; coast = !on && pulled ? performance.now() : -1e9; pulled = leaving = false; if (on) goal = null; }, { passive: true, signal });
+  addEventListener('scroll', () => {
+    const a = at(), now = performance.now(); if (Math.abs(a - was) > .0005) { dir = Math.sign(a - was); moved = now; was = a; } if (finger) pulled = true; else if (now - coast < 250) coast = now; if (!inside(a)) { side = sideOf(a); goal = null; leaving = false; return; }
+    if (now - wheeled < 320 || ((finger || now - coast < 250) && (side || goal !== null))) { if (!leaving) { enter(a); to(goal); } }  // the wheel has moved the page although it was asked not to; or a finger has thrown it in here from outside: it goes no further than the first station
+    else if (goal === null || Math.abs(a - goal) > .004) { goal = null; side = 0; }  // something else moves it: the scroll bar, a link
+  }, { passive: true, signal });
+  addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key], a = at(); if (!d || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !inside(a) || elsewhere(e) || e.target.closest?.('input,textarea,select' + (e.key === ' ' ? ',a,button,summary' : ''))) return;
+    const n = (goal ?? Math.round(a)) + d; if (n < 0 || n > last) { goal = null; return; } e.preventDefault(); if (!e.repeat || tour.still) go(n);
+  }, { signal });
+  return {
+    go, leave() { go(last); goal = null; scrollTo({ top: scrollY + tour.house.getBoundingClientRect().bottom - tour.H * .1 }); },
+    /** The station to which the threads should go now, as Tour counts them. The hall is still below the screen: they hang loose; it has come up more than a third: the name. */
+    goal() { const a = at(); return a < (tour.goal ? -.92 : -.62) ? 0 : 1 + (goal ?? aim(clamp(a, 0, last), finger || performance.now() - moved < 170 ? dir : 0)); }
+  };
+}
+
+/** A thread with a knot for every station. It shows how far one has come, and leads elsewhere at once. */
+export function knots(tour, walk) {
+  const line = document.createElement('div'), past = tour.box.querySelector('.past'), all = tour.stops.slice(1).map((s, j) => { const i = document.createElement('i'); i.ariaHidden = 'true'; i.title = s.words?.textContent.trim().replace(/\s+/g, ' ') ?? ''; i.onclick = () => walk.go(j); return i; });
+  line.className = 'knots'; line.append(...all); if (past) { line.append(past); past.onclick = e => { e.preventDefault(); walk.leave(); }; } tour.box.append(line); return j => all.forEach((x, i) => { x.className = i === j ? 'at' : i < j ? 'been' : ''; });
 }
