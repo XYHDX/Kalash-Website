@@ -5,7 +5,7 @@ It runs in two places from the same code: on Vercel while the site is being prep
 
 | Folder | What it is |
 |---|---|
-| `content/` | Starting content: events, products, lines, journal, contacts, page texts, settings |
+| `content/` | Starting content: events, products, lines, brands, journal, contacts, page texts, settings |
 | `src/schema.js` | Describes all editable content; the dashboard builds its forms from it |
 | `src/render.js` | Turns content into pages. Used by the build and by the dashboard's Preview and Publish |
 | `src/map.js` | The countries on the contact page, as threads |
@@ -15,6 +15,16 @@ It runs in two places from the same code: on Vercel while the site is being prep
 | `admin/` | The dashboard, at `/admin/` |
 | `api/`, `vercel/` | The Vercel version of the same API, which also draws the public pages |
 | `server/` | The PHP API (`/api/`), and `.htaccess` for Apache or LiteSpeed |
+
+## Use the dashboard
+
+Open `/admin/` on the site and sign in.
+
+- **Add an event:** Events, then New event. Fill in the fields with a star in Arabic and in English, choose the pictures, and press "Save and publish". The event is on the home page, in the list of events and on a page of its own at once. Coming events stand first, so the order needs no care.
+- **Add a brand:** Brands, then New brand. Give it a name and a logo. The empty edge around the logo is cut off, a transparent ground is kept, and a white logo gets a dark label by itself. The label leads to the website of the brand, or to the page of its line when it has none. A brand with a website also shows on the page of its line. New brands go to the end; the arrow in the list moves one up.
+- "Save only" keeps the work without showing it on the site. The dashboard then says "Changes not published yet" on every device, until someone presses "Publish to the site".
+- Switch off "Shown on the site" to take something down without deleting it.
+- The address of a new page is written from its English name. It can be changed before the first save, not after.
 
 ## Run it here
 
@@ -62,8 +72,10 @@ The design comes from Aleppo's own craft. In ikat (*tarbit*) the threads are tie
 
 - Every event and page has its own pattern, drawn from its address name. A new address name gives a new pattern.
 - In the opening words and the menu the letters lead; patterns and film show only inside letters. Keep it so: a picture behind the words takes the eye away from them.
+- The first sentence of the opening moves like the names of the lines below it: its letters open into threads near the pointer, and while the page is scrolled. How far they may open depends on their size, so that the threads never get thinner than the screen can show.
 - The cloth behind the opening words and at the top of every page hangs still under the mouse, so nothing disturbs the reading. Only the name at the foot of the page answers a touch.
 - The Trade House is a hall the visitor walks through by scrolling: the curtain with its name parts, a carpet rolls out, arches of thread rise from the floor, and every photograph comes down as loose threads that fall into line. On the home page its pictures are the first twelve Trade House products in the order of the dashboard (seven on a phone), on the Trade House page its rooms, and at the end stands the showroom. Names and links stay ordinary text of the page. Without motion or scripts the whole thing is an ordinary section.
+- The brands are labels sewn onto a cloth: each logo comes in thread by thread, then a line of stitches runs around it. They stand in rows as full as their number allows.
 - Settings in the dashboard switch off the live threads, the loading screen, the needle, the film, the music and the questions window, each on its own.
 - The loading screen appears on the first visit to the home page and when the page is loaded again by hand. It waits for the letters of the first screen only, and never longer than four seconds.
 - Ordinary pictures show by themselves when a visitor asks for less motion or saves data, when the browser has no WebGL 2, and when the machine is too slow for the threads.

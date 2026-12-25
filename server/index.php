@@ -100,8 +100,10 @@ switch ($r) {
   case 'logout': if (!$post) fail(405, 'method'); $_SESSION = []; session_destroy(); out(['ok' => true]);
 
   case 'content':
-    $o = []; foreach (NAMES as $n) $o[$n] = $get($n);
-    out(['content' => $o, 'site' => load('site') ?? $seed()['site'], 'published' => load('published', ['at' => null])['at']]);
+    // waiting: something was saved that the public pages do not show yet
+    $o = []; $p = load('published', ['at' => null]); $waiting = false;
+    foreach (NAMES as $n) { $o[$n] = $get($n); if ((int)$o[$n]['rev'] !== (int)($p['revs'][$n] ?? 0)) $waiting = true; }
+    out(['content' => $o, 'site' => load('site') ?? $seed()['site'], 'published' => $p['at'], 'waiting' => $waiting]);
 
   case 'save':
     if (!$post) fail(405, 'method'); $d = body(); $n = $d['name'] ?? '';
@@ -120,10 +122,13 @@ switch ($r) {
     if (!function_exists('imagewebp')) fail(500, 'this hosting has no WebP support in PHP');
     $im = @imagecreatefromstring($raw); if (!$im) fail(400, 'picture');
     $name = trim(substr(preg_replace('/[^a-z0-9]+/', '-', strtolower((string)($_GET['name'] ?? ''))), 0, 40), '-') ?: 'photo'; $name = 'uploads/' . $name . '-' . bin2hex(random_bytes(4));
+    // Photos lie on white; a logo keeps its transparent ground.
+    $logo = ($_GET['logo'] ?? '') === '1';
     foreach ([480, 1000, 2000] as $w) {
       $k = min(1, $w / $i[0], $w * 1.5 / $i[1]); $W = max(1, (int)round($i[0] * $k)); $H = max(1, (int)round($i[1] * $k));
-      $c = imagecreatetruecolor($W, $H); imagefill($c, 0, 0, imagecolorallocate($c, 255, 255, 255)); imagecopyresampled($c, $im, 0, 0, 0, 0, $W, $H, $i[0], $i[1]);
-      ob_start(); imagewebp($c, null, 78); put("$ROOT/img/$name-$w.webp", ob_get_clean());
+      $c = imagecreatetruecolor($W, $H); if ($logo) { imagealphablending($c, false); imagesavealpha($c, true); }
+      imagefill($c, 0, 0, $logo ? imagecolorallocatealpha($c, 255, 255, 255, 127) : imagecolorallocate($c, 255, 255, 255)); imagecopyresampled($c, $im, 0, 0, 0, 0, $W, $H, $i[0], $i[1]);
+      ob_start(); imagewebp($c, null, $logo ? 90 : 78); put("$ROOT/img/$name-$w.webp", ob_get_clean());
     }
     out(['name' => $name]);
 
@@ -136,7 +141,8 @@ switch ($r) {
     foreach ($files as $p => $x) put("$ROOT/$p", $x);
     foreach (array_diff($before, array_keys($files)) as $p) { @unlink("$ROOT/$p"); @rmdir(dirname("$ROOT/$p")); }
     save('site', ['url' => $url, 'index' => ($site['index'] ?? false) === true]);
-    save('published', ['at' => gmdate('c'), 'by' => $me, 'files' => array_keys($files)]); out(['ok' => true, 'at' => gmdate('c')]);
+    $revs = []; foreach (NAMES as $n) $revs[$n] = (int)($d['revs'][$n] ?? 0);
+    save('published', ['at' => gmdate('c'), 'by' => $me, 'files' => array_keys($files), 'revs' => $revs]); out(['ok' => true, 'at' => gmdate('c')]);
 
   case 'password':
     if (!$post) fail(405, 'method'); $d = body();

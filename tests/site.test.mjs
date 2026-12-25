@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
-import { renderSite, rich, when, sortEvents } from '../src/render.js'; import { SCHEMA, validate } from '../src/schema.js'; import { MAP } from '../src/map.js'; import { arabic } from '../tools/font/build.mjs'; import { latin } from '../tools/font/latin.mjs';
+import { renderSite, rich, when, sortEvents } from '../src/render.js'; import { SCHEMA, LINES, ID, address, validate } from '../src/schema.js'; import { MAP } from '../src/map.js'; import { arabic } from '../tools/font/build.mjs'; import { latin } from '../tools/font/latin.mjs';
 const root = new URL('..', import.meta.url).pathname;
 const content = () => Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(fs.readFileSync(`${root}content/${n}.json`, 'utf8'))]));
 const site = renderSite(content(), { siteUrl: 'https://example.com', index: true, today: '2026-12-23' });
@@ -63,6 +63,23 @@ test('the catalogue holds every product, and extra pages, brands and projects fo
   const c = content(), all = renderSite(c)['products/index.html']; for (const p of c.products.filter(p => p.published)) assert.ok(all.includes(`/products/${p.id}/`), p.id); for (const l of c.lines) assert.ok(all.includes(`data-type="${l.id}"`), l.id);
   assert.ok(renderSite(c)['our-partners/index.html']); assert.equal(renderSite(c)['projects/index.html'], undefined, 'the sample projects stay hidden');
   c.projects[0].published = true; assert.match(renderSite(c)['projects/index.html'], /gallery/); assert.match(renderSite(c)['index.html'], /href="\/projects\/"/);
+});
+
+test('every brand stands on the home page and leads to its website or to the page of its line', () => {
+  const c = content(), shown = c.brands.filter(b => b.published), part = page => page.match(/<ul class="brands[^]*?<\/ul>/)?.[0] ?? '', count = html => (html.match(/<li>/g) ?? []).length; assert.ok(shown.length > 1);
+  for (const [l, way] of [['ar', ''], ['en', 'en/']]) {
+    const home = part(site[`${way}index.html`]); assert.equal(count(home), shown.length);
+    for (const b of shown) assert.ok(home.includes(`<b>${b.name[l]}</b>`) && home.includes(b.url ? `href="${b.url}"` : `href="/${way}${b.line}/"`), b.id);
+    for (const line of LINES) assert.equal(count(part(site[`${way}${line}/index.html`])), shown.filter(b => b.url && b.line === line).length, `${line}: only brands with a website of their own`);
+  }
+  const some = n => part(renderSite({ ...c, brands: Array.from({ length: n }, (_, i) => ({ ...c.brands[0], id: `b${i}`, line: '', url: '' })) })['index.html']);
+  assert.equal([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => /class="brands by(\d)"/.exec(some(n))[1]).join(), '1,2,3,4,5,3,4,4,3,5,4,4', 'full rows for any number'); assert.doesNotMatch(some(3), /href=|class="lnk"/, 'a brand without a line or a website is no link');
+});
+
+test('the dashboard makes the address of a new page from its English name', () => {
+  assert.equal(address('events', { name: { en: 'Hometex Istanbul' }, start: '2027-05-18' }), 'hometex-istanbul-2027'); assert.equal(address('events', { name: { en: 'NASTEX 2027!' }, start: '2027-01-02' }), 'nastex-2027'); assert.equal(address('events', { name: { en: 'Şölen & Çağrı' }, start: '' }, ['solen-cagri', 'solen-cagri-2']), 'solen-cagri-3');
+  assert.equal(address('pages', { title: { en: 'Events' } }), 'events-2', 'the site has a page of that name');
+  for (const [n, s] of Object.entries(SCHEMA)) if (s.add) for (const en of [undefined, '', 'معرض', '-- 100 % --', 'word '.repeat(40), 'x'.repeat(90)]) assert.match(address(n, { [s.title]: { en } }), ID, n);
 });
 
 test('the scripts of the site can be read', () => { for (const f of ['first.js', 'knit.js', 'app.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(`${root}public/${f}`, 'utf8')), f); });

@@ -137,13 +137,18 @@ function setHero(L) {
   }
 }
 
-/* very large words are ribbons of threads (style.css: .thr). They open near the pointer, except in the opening, and names further down close while they come up to the middle of the screen. */
+/* very large words are ribbons of threads (style.css: .thr). They open near the pointer. The first sentence of the opening and the names below it also open towards the edges of the screen
+   and close on the way to its middle. Words that a cloth has dyed into its own threads stay as they are. */
 if (!still) {
-  const words = new Map($$('.thr').map(el => [el, { roll: !!el.closest('.range'), calm: !!el.closest('.hero'), rest: 32, now: NaN, set: NaN }])), seen = new Set(); let px = -1e4, py = -1e4, quiet = 0;
+  const words = new Map($$('.thr').map(el => [el, { roll: !!el.closest('.range,.hero'), first: !!el.closest('.hero'), cloth: el.closest('.say-2,.sign')?.closest('.hero,.hall'), rest: 32, full: 100, near: 94, now: NaN, set: NaN }])), seen = new Set(); let px = -1e4, py = -1e4, quiet = 0;
+  // The opening sentence is smaller than the names. Its threads open only so far that each stays about a pixel wide, or a word under the pointer would fade away. (A thread is 22/1000 of the type size; tools/font/pen.mjs has the rule.)
+  const fit = () => { for (const [el, w] of words) if (w.first) w.full = w.near = 100 * clamp((1.07 - (.7 + .3 / devicePixelRatio) / (.022 * parseFloat(getComputedStyle(el).fontSize))) / .97, .5, .94); }; fit(); addEventListener('resize', fit);
   const step = dt => {
-    let moved = 0; const all = [...seen].map(el => [el, words.get(el), el.getBoundingClientRect()]);
+    let moved = 0; const all = [...seen].map(el => [el, words.get(el), el.getBoundingClientRect()]).filter(([, w]) => !w.cloth?.classList.contains('woven')), off = y => Math.abs(y / innerHeight - .5) * 2;  // off: 0 in the middle of the screen, 1 at its edge
     for (const [el, w, r] of all) {
-      const far = Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top + r.height * .2 - py, 0, py - r.bottom + r.height * .2)), base = w.roll ? 12 + 88 * clamp((Math.abs((r.top + r.bottom) / 2 / innerHeight - .5) * 2 - .42) / .5) : w.rest, to = w.calm ? base : base + (94 - base) * clamp(1 - far / 150) ** 2;
+      const far = Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top + r.height * .2 - py, 0, py - r.bottom + r.height * .2)), y = (r.top + r.bottom) / 2;
+      const shut = w.first ? clamp(off(y + scrollY), .42, .68) : .42, wide = w.first ? Math.max(.78, shut + .16) : .92;  // the opening sentence is closed where the page begins, however high that is on a phone, and open before it slips under the bar
+      const base = w.roll ? 12 + (w.full - 12) * clamp((off(y) - shut) / (wide - shut)) : w.rest, to = base + (w.near - base) * clamp(1 - far / 150) ** 2;
       if (Number.isNaN(w.now)) w.now = to; w.now += (to - w.now) * (1 - Math.exp(-dt * 6)); const q = Math.round(w.now / 2) * 2; if (q !== w.set) { w.set = q; el.style.setProperty('--w', q); moved = 1; }
     }
     quiet = moved ? 0 : quiet + dt; if (quiet > .7) rest(step);

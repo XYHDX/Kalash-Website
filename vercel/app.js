@@ -31,7 +31,7 @@ export function totp(secret, code) {
 
 /**
  * store: see store.js, or null when no storage is connected. seed: content from the repository.
- * pictures: names of the pictures that ship with the site. shrink(bytes) → { 480, 1000, 2000 } WebP.
+ * pictures: names of the pictures that ship with the site. shrink(bytes, logo) → { 480, 1000, 2000 } WebP; a logo keeps its transparent ground.
  * purge(): forget the pages kept at the edge.
  */
 export function createApp({ store, seed, pictures = [], shrink, purge = async () => {}, setupCode = '' }) {
@@ -101,7 +101,9 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
     switch (r) {
       case 'logout': await mine((_, a) => { a.out = [...(a.out ?? []).filter(o => o[1] > now()), [s.s, s.t + HOURS8]]; }); return out({ ok: true }, cookie('', 0));
 
-      case 'content': { const [pub, ...docs] = await Promise.all([published(), ...NAMES.map(current)]); return out({ content: Object.fromEntries(NAMES.map((n, i) => [n, docs[i]])), site: pub.site, published: pub.at }); }
+      case 'content': { const [pub, ...docs] = await Promise.all([published(), ...NAMES.map(current)]);
+        // waiting: something was saved that the public pages do not show yet
+        const waiting = NAMES.some((n, i) => pub.revs ? docs[i].rev !== pub.revs[n] : docs[i].rev > 0 && !(pub.at && docs[i].at <= pub.at)); return out({ content: Object.fromEntries(NAMES.map((n, i) => [n, docs[i]])), site: pub.site, published: pub.at, waiting }); }
 
       case 'save': {
         const d = await json(request), n = d.name; if (!NAMES.includes(n) || !d.data || typeof d.data !== 'object') fail(400, 'collection');
@@ -113,14 +115,14 @@ export function createApp({ store, seed, pictures = [], shrink, purge = async ()
       }
       case 'media': {
         if (!post) return out([...((await readJson(store, 'pictures.json')).data ?? []), ...pictures]);
-        const small = await shrink(await body(request, 4.4e6)).catch(() => fail(400, 'picture'));
+        const small = await shrink(await body(request, 4.4e6), url.searchParams.get('logo') === '1').catch(() => fail(400, 'picture'));
         const clean = (url.searchParams.get('name') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40).replace(/^-+|-+$/g, '') || 'photo', name = `uploads/${clean}-${randomBytes(4).toString('hex')}`;
         await Promise.all([480, 1000, 2000].map(w => store.write(`img/${name}-${w}.webp`, small[w], null, 'image/webp'))); await update(store, 'pictures.json', l => [name, ...(l ?? [])]); return out({ name });
       }
       case 'publish': {
         const d = await json(request), site = { url: String(d.site?.url ?? ''), index: d.site?.index === true }; if (site.url && !/^https?:\/\/[a-z0-9.:-]+$/i.test(site.url)) fail(400, 'address');
         const docs = await Promise.all(NAMES.map(current)), content = Object.fromEntries(NAMES.map((n, i) => [n, docs[i].data])); check(content); renderSite(content, { siteUrl: site.url, index: site.index });
-        const at = new Date().toISOString(); await update(store, 'published.json', () => ({ at, by: me, site, content })); await purge(); return out({ ok: true, at });
+        const at = new Date().toISOString(), revs = Object.fromEntries(NAMES.map((n, i) => [n, docs[i].rev])); await update(store, 'published.json', () => ({ at, by: me, site, revs, content })); await purge(); return out({ ok: true, at });
       }
       case 'password': {
         const d = await json(request); if (!await verify(d.old, acc.users[me].hash)) { await new Promise(x => setTimeout(x, 1000)); fail(403, 'password'); } if (!goodPassword(d.password)) fail(400, 'account');

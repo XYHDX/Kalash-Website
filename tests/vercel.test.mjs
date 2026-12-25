@@ -1,5 +1,5 @@
 // The Vercel version, with a folder standing in for the Blob store and real picture processing.
-import test, { after } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createHmac } from 'node:crypto';
+import test, { after } from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createHmac } from 'node:crypto'; import sharp from 'sharp';
 import { createApp } from '../vercel/app.js'; import { Conflict, folderStore, readJson, update } from '../vercel/store.js';
 const root = path.join(import.meta.dirname, '..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kalash-v-')); process.chdir(root);
 Object.assign(process.env, { KALASH_DATA_DIR: tmp, KALASH_SETUP_CODE: 'setup-code-for-test' }); delete process.env.BLOB_STORE_ID; delete process.env.BLOB_READ_WRITE_TOKEN;
@@ -32,11 +32,12 @@ test('nothing works signed out, from another site or with a forged session', asy
   const forged = client(), [text, sig] = owner.cookie().slice(7).split('.'); forged.use(`kalash=${Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(text, 'base64url')), t: 9e9 })).toString('base64url')}.${sig}`); assert.equal((await forged('content')).status, 401);
 });
 test('an edit appears only after publishing; stale and broken edits are refused', async () => {
+  const waiting = async () => (await owner('content')).d.waiting; assert.equal(await waiting(), false);
   const { d } = await owner('content'), ev = d.content.events, i = ev.data.findIndex(e => e.published), data = ev.data.map((e, k) => k === i ? { ...e, name: { ar: 'اختبار <b>', en: 'Fresh title <b>' } } : e);
   assert.equal((await owner('save', { name: 'events', rev: ev.rev, data })).d.rev, ev.rev + 1); assert.equal((await owner('save', { name: 'events', rev: ev.rev, data })).status, 409);
   assert.equal((await owner('save', { name: 'events', rev: ev.rev + 1, data: [{ id: 'x' }] })).status, 400); assert.equal((await owner('save', { name: '../accounts', rev: 0, data: [] })).status, 400);
-  assert.doesNotMatch(await (await page('/en/events/')).text(), /Fresh title/);
-  assert.equal((await owner('publish', { site: { url: 'javascript:alert(1)' } })).status, 400); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200);
+  assert.doesNotMatch(await (await page('/en/events/')).text(), /Fresh title/); assert.equal(await waiting(), true, 'every device is told that something waits');
+  assert.equal((await owner('publish', { site: { url: 'javascript:alert(1)' } })).status, 400); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); assert.equal(await waiting(), false);
   const html = await (await page('/en/events/')).text(); assert.match(html, /Fresh title &lt;b&gt;/); assert.match(html, /canonical" href="https:\/\/example.com/); assert.ok(fs.existsSync(tmp + '/history/events-0.json'));
 });
 test('two people saving at once: exactly one wins', async () => {
@@ -48,6 +49,11 @@ test('only real pictures upload, redrawn as WebP', async () => {
   const r = await owner('media&name=../../Evil%20Name.php', fs.readFileSync('public/img/logo.webp'), { raw: true }); assert.equal(r.status, 200); assert.match(r.d.name, /^uploads\/evil-name-php-[0-9a-f]{8}$/);
   const got = await page(`/img/${r.d.name}-480.webp`); assert.equal(got.status, 200); assert.equal(Buffer.from(await got.arrayBuffer()).subarray(8, 12).toString(), 'WEBP');
   const list = (await owner('media')).d; assert.equal(list[0], r.d.name); assert.ok(list.length > 50); assert.equal((await page('/img/uploads/none-480.webp')).status, 404);
+});
+test('a logo keeps its transparent ground, a photo lies on white', async () => {
+  const mark = await sharp({ create: { width: 600, height: 300, channels: 4, background: '#fff0' } }).composite([{ input: { create: { width: 200, height: 100, channels: 4, background: '#fff' } } }]).png().toBuffer();
+  const corner = async query => { const { d } = await owner(`media&name=mark${query}`, mark, { raw: true }), { data } = await sharp(Buffer.from(await (await page(`/img/${d.name}-480.webp`)).arrayBuffer())).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return [...data.subarray(0, 4)]; };
+  assert.equal((await corner('&logo=1'))[3], 0); assert.deepEqual(await corner(''), [255, 255, 255, 255]);
 });
 test('editors cannot touch settings or accounts, and removal signs them out', async () => {
   assert.equal((await owner('users', { user: 'editor1', password: pw, role: 'editor' })).status, 200); const ed = client(); assert.equal((await ed('login', { user: 'editor1', password: pw })).status, 200);

@@ -1,16 +1,81 @@
 [
  {
+  "id": "kalash-yarns",
+  "name": {
+   "ar": "كلش للخيوط",
+   "en": "Kalash Yarns"
+  },
+  "summary": {
+   "ar": "خيوط على كونات وبالات وبكرات للمصانع والورش.",
+   "en": "Yarns on cones, bales and bobbins for mills and workshops."
+  },
+  "logo": "brand/kalash-mark",
+  "dark": false,
+  "line": "fibers",
+  "url": "",
+  "published": true
+ },
+ {
+  "id": "kalash-upholstery",
+  "name": {
+   "ar": "كلش لأقمشة المفروشات",
+   "en": "Kalash Upholstery Fabrics"
+  },
+  "summary": {
+   "ar": "شانيل ومخمل ومظاهر كتان وحياكات تجارية.",
+   "en": "Chenille, velvet, linen looks and contract weaves."
+  },
+  "logo": "brand/fabrics-mark",
+  "dark": false,
+  "line": "fabrics",
+  "url": "",
+  "published": true
+ },
+ {
+  "id": "kalash-clothes",
+  "name": {
+   "ar": "كلش لأقمشة الملابس",
+   "en": "Kalash Clothes Fabrics"
+  },
+  "summary": {
+   "ar": "سادة ومطبوعات وأقمشة مبطّنة لمصانع الألبسة.",
+   "en": "Plains, prints and lined cloths for garment factories."
+  },
+  "logo": "brand/clothes-mark",
+  "dark": true,
+  "line": "clothes",
+  "url": "",
+  "published": true
+ },
+ {
+  "id": "trade-house",
+  "name": {
+   "ar": "البيت التجاري السوري الأوزبكي",
+   "en": "Syrian Uzbek Trade House"
+  },
+  "summary": {
+   "ar": "أجهزة منزلية وآلات بيتية لتجار الجملة.",
+   "en": "Home appliances and household machines for wholesale buyers."
+  },
+  "logo": "brand/uzbak-mark",
+  "dark": false,
+  "line": "uzbak",
+  "url": "",
+  "published": true
+ },
+ {
   "id": "premier",
   "name": {
    "ar": "بريمير",
    "en": "Premier"
   },
   "summary": {
-   "en": "Premier home appliances.",
-   "ar": "بريمير للأجهزة المنزلية."
+   "ar": "بريمير للأجهزة المنزلية.",
+   "en": "Premier home appliances."
   },
   "logo": "brand/premier-logo",
   "dark": true,
+  "line": "uzbak",
   "url": "https://premier.uz/",
   "published": true
  }

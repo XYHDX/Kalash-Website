@@ -10,10 +10,10 @@ const pictures = fs.globSync('*/*-480.webp', { cwd: path.join(root, 'public/img'
 async function database() { const { default: pg } = await import('pg'), pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 5, idleTimeoutMillis: 5000, connectionTimeoutMillis: 8000 }); attachDatabasePool(pool); pool.on('error', e => console.error(e)); return pgStore((text, values) => pool.query(text, values)); }
 const store = env.DATABASE_URL && env.VERCEL ? await database() : env.BLOB_STORE_ID || env.BLOB_READ_WRITE_TOKEN ? await blobStore() : env.KALASH_DATA_DIR && !env.VERCEL ? folderStore(env.KALASH_DATA_DIR) : null;
 
-/** Real JPEG, PNG or WebP only, drawn again at every size so nothing hidden in the file survives. */
-async function shrink(bytes) {
+/** Real JPEG, PNG or WebP only, drawn again at every size so nothing hidden in the file survives. Photos lie on white; a logo keeps its transparent ground. */
+async function shrink(bytes, logo = false) {
   const open = () => sharp(bytes, { limitInputPixels: 40e6 }), { format } = await open().metadata(); if (!['jpeg', 'png', 'webp'].includes(format)) throw Error('format');
-  const at = w => open().rotate().flatten({ background: '#fff' }).resize({ width: w, height: w * 1.5, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer();
+  const at = w => { const s = open().rotate(); return (logo ? s : s.flatten({ background: '#fff' })).resize({ width: w, height: w * 1.5, fit: 'inside', withoutEnlargement: true }).webp(logo ? { quality: 90, smartSubsample: true } : { quality: 78 }).toBuffer(); };
   const [a, b, c] = await Promise.all([at(480), at(1000), at(2000)]); return { 480: a, 1000: b, 2000: c };
 }
 const handle = createApp({ store, seed, pictures, shrink, setupCode: env.KALASH_SETUP_CODE ?? '', purge: () => dangerouslyDeleteByTag('pages') });
