@@ -7,6 +7,8 @@ const { default: app } = await import('../api/index.js'), host = 'https://kalash
 const page = (p, init) => app.fetch(new Request(`${host}/api?__p=${p}`, init));
 const client = (ip = '1.1.1.1') => { let cookie = ''; const f = async (r, body, { headers = {}, raw } = {}) => { const res = await app.fetch(new Request(`${host}/api?__p=/api/index.php&r=${r}`, body === undefined ? { headers: { cookie } } : { method: 'POST', headers: { cookie, 'X-Kalash': '1', 'x-real-ip': ip, ...headers }, body: raw ? body : JSON.stringify(body) })); for (const c of res.headers.getSetCookie()) cookie = c.split(';')[0]; return { status: res.status, d: await res.json(), set: res.headers.getSetCookie().join() }; }; f.cookie = () => cookie; f.use = c => { cookie = c; }; return f; };
 const owner = client(), pw = 'a-long-password-1';
+/** What the dashboard knows when it publishes: the last publishing and the state of every section. */
+const now = async () => { const { d } = await owner('content'); return { at: d.published, revs: Object.fromEntries(Object.entries(d.content).map(([n, x]) => [n, x.rev])) }; };
 
 test('pages show without any storage, and saving says what is missing', async () => {
   const seed = Object.fromEntries(['events', 'products', 'lines', 'brands', 'projects', 'pages', 'posts', 'desks', 'faqs', 'texts', 'settings'].map(n => [n, JSON.parse(fs.readFileSync(`content/${n}.json`))])), bare = createApp({ store: null, seed, setupCode: 'setup-code-for-test' });
@@ -37,14 +39,33 @@ test('an edit appears only after publishing; stale and broken edits are refused'
   assert.equal((await owner('save', { name: 'events', rev: ev.rev, data })).d.rev, ev.rev + 1); assert.equal((await owner('save', { name: 'events', rev: ev.rev, data })).status, 409);
   assert.equal((await owner('save', { name: 'events', rev: ev.rev + 1, data: [{ id: 'x' }] })).status, 400); assert.equal((await owner('save', { name: '../accounts', rev: 0, data: [] })).status, 400);
   assert.doesNotMatch(await (await page('/en/events/')).text(), /Fresh title/); assert.equal(await waiting(), true, 'every device is told that something waits');
-  assert.equal((await owner('publish', { site: { url: 'javascript:alert(1)' } })).status, 400); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); assert.equal(await waiting(), false);
+  assert.equal((await owner('publish', { site: { url: 'javascript:alert(1)' }, ...await now() })).status, 400); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true }, ...await now() })).status, 200); assert.equal(await waiting(), false);
   const html = await (await page('/en/events/')).text(); assert.match(html, /Fresh title &lt;b&gt;/); assert.match(html, /canonical" href="https:\/\/example.com/); assert.ok(fs.existsSync(tmp + '/history/events-0.json'));
 });
 test('the owner hides and moves sections, and the pages follow after publishing', async () => {
   const where = async () => { const h = await (await page('/')).text(); return ['id="brands"', 'id="lines"', 'class="quote"'].map(x => h.indexOf(x)); }, before = await where(); assert.ok(before[1] > 0 && before[1] < before[2] && before[2] < before[0]);
   const { d } = await owner('content'), s = d.content.settings; assert.equal((await owner('save', { name: 'settings', rev: s.rev, data: { ...s.data, homeOrder: ['brands', 'lines'], showQuote: false, textSize: 'l' } })).status, 200); assert.deepEqual(await where(), before, 'not before it is published');
-  assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); const after = await where(); assert.ok(after[0] > 0 && after[0] < after[1]); assert.equal(after[2], -1); assert.match(await (await page('/en/')).text(), /<html [^>]*data-size="l"/);
-  assert.equal((await owner('save', { name: 'settings', rev: s.rev + 1, data: s.data })).status, 200); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true } })).status, 200); assert.deepEqual(await where(), before);
+  assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true }, ...await now() })).status, 200); const after = await where(); assert.ok(after[0] > 0 && after[0] < after[1]); assert.equal(after[2], -1); assert.match(await (await page('/en/')).text(), /<html [^>]*data-size="l"/);
+  assert.equal((await owner('save', { name: 'settings', rev: s.rev + 1, data: s.data })).status, 200); assert.equal((await owner('publish', { site: { url: 'https://example.com', index: true }, ...await now() })).status, 200); assert.deepEqual(await where(), before);
+});
+test('a tab that stood open cannot undo what others did', async () => {
+  const change = async () => { const { rev, data } = (await owner('content')).d.content.faqs; assert.equal((await owner('save', { name: 'faqs', rev, data })).status, 200); }, site = { url: 'https://example.com', index: true }, opened = { site: { url: '', index: false }, ...await now() };
+  assert.equal((await owner('publish', { site, ...await now() })).status, 200); const late = await owner('publish', opened); assert.equal(late.status, 409, 'somebody published'); assert.equal(late.d.error, 'changed by someone else');
+  assert.deepEqual((await owner('content')).d.site, site); assert.doesNotMatch(await (await page('/')).text(), /noindex/);
+  const before = await now(); await change(); assert.equal((await owner('publish', { site, ...before })).status, 409, 'somebody saved'); for (const k of ['at', 'revs']) assert.equal((await owner('publish', { site, ...await now(), [k]: undefined })).status, 409, k);
+  const same = { site, ...await now() }, two = await Promise.all([owner('publish', same), owner('publish', same)]); assert.deepEqual(two.map(r => r.status).sort(), [200, 409], 'of two at once exactly one wins');
+});
+test('search engines are kept out until the switch is on, and then find every page', async () => {
+  const all = ['/', '/en/', '/uzbak/', '/en/events/', '/contact-us/'], robots = async () => (await page('/robots.txt')).text(), put = async site => assert.equal((await owner('publish', { site, ...await now() })).status, 200);
+  await put({ url: 'https://example.com', index: false }); for (const p of all) assert.match(await (await page(p)).text(), /<meta name="robots" content="noindex">/, p); assert.match(await robots(), /Disallow: \/\n/);
+  await put({ url: 'https://example.com', index: true }); for (const p of all) assert.doesNotMatch(await (await page(p)).text(), /noindex/, p); assert.match(await robots(), /Allow: \/\n[^]*Sitemap: https:\/\/example\.com\/sitemap\.xml/); const map = await (await page('/sitemap.xml')).text(); for (const p of all) assert.ok(map.includes(`<loc>https://example.com${p}</loc>`), p);
+});
+test('what is hidden is gone everywhere as soon as it is published', async () => {
+  const { d } = await owner('content'), { events, lines } = d.content, hide = events.data.find(e => e.published), line = 'clothes', goods = d.content.products.data.filter(p => p.line === line), ways = [`/events/${hide.id}/`, `/${line}/`, ...goods.map(p => `/products/${p.id}/`)]; for (const w of ways) assert.equal((await page(w)).status, 200, w);
+  const back = []; for (const [name, x, id] of [['events', events, hide.id], ['lines', lines, line]]) { const r = await owner('save', { name, rev: x.rev, data: x.data.map(r => r.id === id ? { ...r, published: false } : r) }); assert.equal(r.status, 200); back.push([name, r.d.rev, x.data]); }
+  const site = { url: 'https://example.com', index: true }; assert.equal((await owner('publish', { site, ...await now() })).status, 200); for (const w of ways) for (const l of ['', '/en']) assert.equal((await page(l + w)).status, 404, l + w);
+  for (const p of ['/', '/en/', '/search/', '/en/search/', '/products/', '/events/', '/sitemap.xml', '/llms.txt', '/contact-us/']) { const h = await (await page(p)).text(); for (const w of ways) assert.ok(!h.includes(w), `${p} still names ${w}`); }
+  for (const [name, rev, data] of back) assert.equal((await owner('save', { name, rev, data })).status, 200); assert.equal((await owner('publish', { site, ...await now() })).status, 200); for (const w of ways) assert.equal((await page(w)).status, 200, w);
 });
 test('two people saving at once: exactly one wins', async () => {
   const { d } = await owner('content'), x = d.content.lines, all = await Promise.all([1, 2, 3].map(() => owner('save', { name: 'lines', rev: x.rev, data: x.data }))); assert.deepEqual(all.map(r => r.status).sort(), [200, 409, 409]);

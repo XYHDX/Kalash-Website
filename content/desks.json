@@ -10,11 +10,16 @@
    "en": "New Aleppo, Cordoba Highway"
   },
   "whatsapp": "963965088828",
-  "published": true,
   "person": {
    "ar": "",
    "en": ""
-  }
+  },
+  "line": "",
+  "hello": {
+   "ar": "",
+   "en": ""
+  },
+  "published": true
  },
  {
   "id": "yarns",
@@ -27,11 +32,16 @@
    "en": "Sheikh Najjar, Al-Shaqif"
   },
   "whatsapp": "963933286200",
-  "published": true,
   "person": {
    "ar": "السيد عثمان كلش",
    "en": "Mr. Othman Kalash"
-  }
+  },
+  "line": "fibers",
+  "hello": {
+   "ar": "",
+   "en": ""
+  },
+  "published": true
  },
  {
   "id": "upholstery",
@@ -44,11 +54,16 @@
    "en": "Bustan Al-Zahra"
   },
   "whatsapp": "963958298371",
-  "published": true,
   "person": {
    "ar": "السيد عمر كلش",
    "en": "Mr. Omar Kalash"
-  }
+  },
+  "line": "fabrics",
+  "hello": {
+   "ar": "",
+   "en": ""
+  },
+  "published": true
  },
  {
   "id": "clothes",
@@ -61,11 +76,16 @@
    "en": "Sheikh Najjar, Al-Shaqif"
   },
   "whatsapp": "963995666755",
-  "published": true,
   "person": {
    "ar": "السيد حمزه كلش",
    "en": "Mr. Hamza Kalash"
-  }
+  },
+  "line": "clothes",
+  "hello": {
+   "ar": "",
+   "en": ""
+  },
+  "published": true
  },
  {
   "id": "trade-house",
@@ -78,11 +98,16 @@
    "en": "New Aleppo, Cordoba Highway"
   },
   "whatsapp": "963943805558",
-  "published": true,
   "person": {
    "ar": "السيد فاتح كلش",
    "en": "Mr. Fateh Kalash"
-  }
+  },
+  "line": "uzbak",
+  "hello": {
+   "ar": "مرحباً، أود الاستفسار عن منتجات البيت التجاري السوري الأوزبكي.",
+   "en": "Hello, I would like to ask about the products of the Syrian Uzbek Trade House."
+  },
+  "published": true
  },
  {
   "id": "china",
@@ -99,6 +124,11 @@
    "en": "Tongxiang, Jiaxing, Zhejiang Province, China"
   },
   "whatsapp": "8615024372293",
+  "line": "",
+  "hello": {
+   "ar": "",
+   "en": ""
+  },
   "published": true
  }
 ]

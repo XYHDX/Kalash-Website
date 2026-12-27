@@ -1,7 +1,7 @@
 // The first page of a visit is knitted: rows of stitches rise over the dark screen with the Kalash mark in the middle, and below it, in stitches too, how many percent are done.
 // When the page behind them is ready, the yarn is pulled and the rows come undone. render.js puts this file right after the empty screen, so it draws with the first paint, before any other script.
 // The piece grows with what has arrived: app.js writes on the root element how much of the letters and first pictures is there (data-load). It works while the finished piece rests ("knitted"),
-// and says when it is done ("loaded"). On a very slow line the page opens after nine seconds at most, and at once for whoever presses a key or the screen. Without this file the screen leaves by itself (style.css).
+// and says when it is done ("loaded"). On a very slow line the page opens after about eleven seconds at most, and at once for whoever presses a key or the screen. Without this file the screen leaves by itself (style.css).
 (() => {
   const root = document.documentElement, load = document.getElementById('load'); if (!load) return; if (!root.classList.contains('first') || location.hash) return load.remove();
   const W = innerWidth, H = innerHeight, k = Math.min(2, devicePixelRatio || 1), sw = Math.min(21, Math.max(10, W / 68)), rh = sw * .8, cols = Math.ceil(W / sw / 2) * 2 + 1, rows = Math.ceil(H / rh) + 2, left = (W - cols * sw) / 2, rtl = root.dir === 'rtl';

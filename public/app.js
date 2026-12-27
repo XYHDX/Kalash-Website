@@ -135,12 +135,12 @@ function setHero(L) {
   }
 }
 
-/* very large words are ribbons of threads (style.css: .thr). They open near the pointer. The first sentence of the opening and the names below it also open towards the edges of the screen
+/* very large words are ribbons of threads (style.css: .thr). They open near the pointer. The first sentence of the opening, the names below it and the address of the Trade House also open towards the edges of the screen
    and close on the way to its middle. Words that a cloth has dyed into its own threads stay as they are. */
 if (!still) {
-  const words = new Map($$('.thr').map(el => [el, { roll: !!el.closest('.range,.hero'), first: !!el.closest('.hero'), cloth: el.closest('.say-2,.sign')?.closest('.hero,.hall'), rest: 32, full: 100, near: 94, now: NaN, set: NaN }])), seen = new Set(); let px = -1e4, py = -1e4, quiet = 0;
-  // The opening sentence is smaller than the names. Its threads open only so far that each stays about a pixel wide, or a word under the pointer would fade away. (A thread is 22/1000 of the type size; tools/font/pen.mjs has the rule.)
-  const fit = () => { for (const [el, w] of words) if (w.first) w.full = w.near = 100 * clamp((1.07 - (.7 + .3 / devicePixelRatio) / (.022 * parseFloat(getComputedStyle(el).fontSize))) / .97, .5, .94); }; fit(); addEventListener('resize', fit);
+  const words = new Map($$('.thr').map(el => [el, { roll: !!el.closest('.range,.hero,.site'), first: !!el.closest('.hero'), fine: !!el.closest('.hero,.site'), cloth: el.closest('.say-2,.sign')?.closest('.hero,.hall'), rest: 32, full: 100, near: 94, now: NaN, set: NaN }])), seen = new Set(); let px = -1e4, py = -1e4, quiet = 0;
+  // The opening sentence and, on a phone, the address are smaller than the names. Their threads open only so far that each stays about a pixel wide, or a word under the pointer would fade away. (A thread is 22/1000 of the type size; tools/font/pen.mjs has the rule.)
+  const fit = () => { for (const [el, w] of words) if (w.fine) w.full = w.near = 100 * clamp((1.07 - (.7 + .3 / devicePixelRatio) / (.022 * parseFloat(getComputedStyle(el).fontSize))) / .97, .5, .94); }; fit(); addEventListener('resize', fit);
   const step = dt => {
     let moved = 0; const all = [...seen].map(el => [el, words.get(el), el.getBoundingClientRect()]).filter(([, w]) => !w.cloth?.classList.contains('woven')), off = y => Math.abs(y / innerHeight - .5) * 2;  // off: 0 in the middle of the screen, 1 at its edge
     for (const [el, w, r] of all) {
@@ -363,6 +363,9 @@ if (list) {
   const now = new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   for (const li of $$('.ev[data-end]')) if (li.dataset.end >= today) li.classList.add('soon');
 }
+
+/* the address of the Trade House website is as wide as the screen, however many letters it has */
+{ const name = $('.site .thr'); if (name) document.fonts.ready.then(() => { name.style.whiteSpace = 'nowrap'; const n = name.getBoundingClientRect().width / parseFloat(getComputedStyle(name).fontSize); if (Math.abs(n - 7) > .15) name.closest('.site').style.setProperty('--n', n + .06); }); }
 
 /* the photograph, name or label you press carries over to the next page */
 document.addEventListener('click', e => {

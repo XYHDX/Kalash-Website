@@ -159,7 +159,7 @@ test('pictures under an open licence name their author', () => {
 });
 
 test('content published before these sections existed still gives whole pages', () => {
-  const c = content(), later = /^(legacy|channels|map|samples|find|fabrics|search)\.|^(story\.craft|contact\.hello|product\.credit|blog\.text|blog\.other)$/; c.texts = c.texts.filter(t => !later.test(t.id)); for (const k of ['company', 'showKnit']) delete c.settings[k]; for (const p of c.products) { delete p.credit; delete p.creditUrl; } for (const p of c.posts) { delete p.tags; delete p.minutes; } for (const e of c.events) for (const k of ['fair', 'logo', 'dark']) delete e[k];
+  const c = content(), later = /^(legacy|channels|map|samples|find|fabrics|search|kind)\.|^(story\.craft|contact\.hello|contact\.choose|house\.visit|product\.credit|blog\.text|blog\.other)$/; c.texts = c.texts.filter(t => !later.test(t.id)); for (const k of ['company', 'showKnit', 'houseSite', 'shareImage']) delete c.settings[k]; for (const d of c.desks) { delete d.line; delete d.hello; } for (const x of c.lines) delete x.published; for (const p of c.products) { delete p.credit; delete p.creditUrl; } for (const p of c.posts) { delete p.tags; delete p.minutes; } for (const e of c.events) for (const k of ['fair', 'logo', 'dark']) delete e[k];
   for (const [f, h] of Object.entries(renderSite(c, { siteUrl: 'https://example.com' }))) if (f.endsWith('.html')) { const main = /<main[^]*<\/main>/.exec(h)[0]; assert.ok(!h.includes('undefined'), f); assert.doesNotMatch(main, /class="(band where|direct|since|invite)|<h2><\/h2>/, f); if (!f.includes('search/')) assert.doesNotMatch(main, /class="find"/, f); }
 });
 

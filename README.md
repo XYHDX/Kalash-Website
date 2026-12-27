@@ -27,6 +27,12 @@ Open `/admin/` on the site and sign in.
 - Owners can do all of this. Editors can write texts and change the lists (events, products, brands and so on), but not hide or move sections.
 - **Add an event:** Events, then New event. Fill in the fields with a star in Arabic and in English, choose the logo of the exhibition and the pictures, and press "Save and publish". The event is on the home page, in the list of events, in the search and on a page of its own at once. Coming events stand first, so the order needs no care. The logo shows wherever the event is named. An exhibition without a logo shows its short English name on a blue woven label.
 - **Add a brand:** Brands, then New brand. Give it a name and a logo. The empty edge around the logo is cut off, a transparent ground is kept, and a white logo gets a dark label by itself. The label leads to the website of the brand, or to the page of its line when it has none. A brand with a website also shows on the page of its line. New brands go to the end; the arrow in the list moves one up.
+- **The website of the Trade House** (syrianuzbekhouse.vercel.app): its address stands in Sections, Home, "Link to the website of the Trade House", one for the Arabic pages and one for the English. The button at the end of the exhibition, the large line below it and the last picture under "Trade House" in the menu lead there. With both addresses empty all three disappear. That website is a separate one: this dashboard changes the way to it, not its pages.
+- **Lines of business:** the arrow moves a line up, the switch "Shown on the site" hides it. Its page, its products and its place in the menus go with it. There are four lines; a fifth needs a change in the code.
+- **Contact desks:** a desk can answer for one line. The question button on every product of that line then opens a chat with this desk. Every desk can have a first WhatsApp message of its own.
+- **Kinds of events** (exhibition, meeting, contract, travel, event) are named in Sections, Events, "Buttons for the kinds".
+- Several people, or several windows, may be open at once. Publishing always takes what was saved last, so an old window cannot bring back what somebody else has changed. If two people change the same list, the second one is told to load the page again, and what was typed stays in the form until then.
+- Fixed in the code, without a field in the dashboard: the Kalash mark with the site icon, the film and the music themselves (both can be switched off), the names of the months, the buttons for the language, and the colours, letters and motion.
 - "Save only" keeps the work without showing it on the site. The dashboard then says "Changes not published yet" on every device, until someone presses "Publish to the site".
 - Switch off "Shown on the site" to take something down without deleting it.
 - The address of a new page is written from its English name. It can be changed before the first save, not after.
@@ -51,10 +57,11 @@ Accounts do not move to the final hosting: create them again there. Content and 
 
 ## Put it on the final hosting
 
-1. Hosting needs PHP 8.1 or newer with GD (WebP), HTTPS, and Apache or LiteSpeed. Where GD can also write AVIF, photos sent in through the dashboard become half as heavy; the site finds that out by itself.
+1. Hosting needs PHP 8.1 or newer with GD (WebP), HTTPS, and Apache or LiteSpeed. No other extension has to be switched on. Publishing sends all pages at once, about 5 MB at present, so the hosting has to accept that much in one request (`post_max_size`; 8 MB is usual). Where GD can also write AVIF, photos sent in through the dashboard become half as heavy; the site finds that out by itself.
 2. `SITE_URL=https://the-domain npm run build`, then upload everything inside `dist/`, including `.htaccess`.
 3. Upload a text file `api/setup-code.txt` holding a random code of 12+ characters. Open `/admin/`, type the code and create the first account. The file removes itself.
-4. Turn on two-step sign-in under Account, then press Publish. When the site is final, tick "Visible to search engines" there and publish again.
+4. Turn on two-step sign-in under Account, then press Publish.
+5. **Open the site to search engines.** Until now they are told to stay away. When the site is final, tick "Visible to search engines" under Account and publish again. `https://the-domain/robots.txt` then says `Allow: /`.
 
 **One processor core and 2 GB of memory are enough.** The site is built for such a small server, and a few rules keep it so:
 
@@ -64,9 +71,9 @@ Accounts do not move to the final hosting: create them again there. Content and 
 - Publishing writes only the pages whose content has changed, so browsers keep their copies of all the others.
 - Pictures are the only heavy work. The dashboard shrinks every photo to 2000 pixels and sends one at a time; the server refuses anything above 9 million pixels, because opening it would fill the memory.
 
-**Updating later:** content edited in the dashboard lives in `api/data/` on the hosting, and uploaded photos in `img/uploads/`. Never delete those two. After uploading a new build, press Publish so the pages carry the edited content again. The last 30 versions of each section are kept in `api/data/history/`.
+**Updating later:** content edited in the dashboard lives in `api/data/` on the hosting, and uploaded photos in `img/uploads/`. Never delete those two. An upload brings back the pages as they are in this repository, also those of hidden items. The dashboard notices this and says "Changes not published yet": press Publish, so that the pages carry the edited content again and hidden ones disappear. A dashboard that was open during the upload asks to be loaded again first. The last 30 versions of each section are kept in `api/data/history/`.
 
-On Nginx-only hosting `.htaccess` is ignored: copy its headers and redirects to the server settings. Data files stay unreadable either way.
+On Nginx-only hosting `.htaccess` is ignored: copy its headers, its redirects and its pages for missing addresses (`404.html`, and `en/404.html` below `/en/`) to the server settings. Data files stay unreadable either way.
 
 This repository is public: never commit passwords, FTP details or `api/data/`.
 
@@ -94,6 +101,7 @@ The design comes from Aleppo's own craft. In ikat (*tarbit*) the threads are tie
 - The Trade House is an exhibition made of a single set of threads. They lie as its name, fly apart and build the House itself with its gate, towers and domes; the visitor goes in through the gate, and there the same threads weave one exhibit after another, picture and name, with a figure from Aleppo or Samarkand in the air between two of them, and at the end the showroom. The eye stays where it is, only the threads move.
 - One turn of the wheel, one key or one swipe leads to the next exhibit and never past it, however hard it is, and the threads keep their own steady pace. At both ends the page scrolls on as usual. The thread with knots at the foot shows how far one has come and leads elsewhere at once; the link beside it skips the exhibition.
 - On the home page the exhibits are the first six Trade House products in the order of the dashboard, on the Trade House page the first six of its rooms. The invitation in front of the gate and the words of the link that skips the exhibition are texts of the dashboard (Sections, Syrian Uzbek Trade House). Names and links stay ordinary text of the page, so search engines and screen readers find them. Without motion or scripts the whole thing is an ordinary section with all its pictures.
+- Below the exhibition stands the address of the Trade House website, in letters of threads as wide as the screen. The style sheet knows how wide the present name is (`--n` in `.site`); any other address is measured by `app.js`.
 - The brands are labels sewn onto a cloth: each logo comes in thread by thread, then a line of stitches runs around it. They stand in rows as full as their number allows.
 - Settings in the dashboard switch off the live threads, the loading screen, the needle, the film, the music and the questions window, each on its own.
 - The loading screen appears on the first visit to the home page and when the page is loaded again by hand. It fetches the letters and the first pictures meanwhile, and the number tells how much of it is there. It stays for about two and a half seconds on a fast line, a little over three on an ordinary phone line, and eleven at the most, however slow the line is; a key or a touch hurries it to the end. The other pictures follow in the order of the page. Where one is late, threads in its own colours hang in its place.

@@ -122,7 +122,10 @@ export function createApp({ store, seed, pictures = [], shrink, version = '', pu
       case 'publish': {
         const d = await json(request), site = { url: String(d.site?.url ?? ''), index: d.site?.index === true }; if (site.url && !/^https?:\/\/[a-z0-9.:-]+$/i.test(site.url)) fail(400, 'address');
         const docs = await Promise.all(NAMES.map(current)), content = Object.fromEntries(NAMES.map((n, i) => [n, docs[i].data])); check(content); renderSite(content, { siteUrl: site.url, index: site.index });
-        const at = new Date().toISOString(), revs = Object.fromEntries(NAMES.map((n, i) => [n, docs[i].rev])); await update(store, 'published.json', () => ({ at, by: me, site, revs, content })); await purge(); return out({ ok: true, at });
+        const at = new Date().toISOString(), revs = Object.fromEntries(NAMES.map((n, i) => [n, docs[i].rev]));
+        // A tab that does not know what was saved or published since it was opened has to look first; otherwise it would put back the old address of the site and hide it from search engines again.
+        const news = () => fail(409, 'changed by someone else'); if (NAMES.some(n => d.revs?.[n] !== revs[n])) news();
+        await update(store, 'published.json', old => (old?.at ?? null) === (d.at ?? null) ? { at, by: me, site, revs, content } : news()); await purge(); return out({ ok: true, at });
       }
       case 'password': {
         const d = await json(request); if (!await verify(d.old, acc.users[me].hash)) { await new Promise(x => setTimeout(x, 1000)); fail(403, 'password'); } if (!goodPassword(d.password)) fail(400, 'account');

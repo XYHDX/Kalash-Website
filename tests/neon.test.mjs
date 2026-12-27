@@ -6,7 +6,7 @@ let down = false; const query = (text, values) => down ? Promise.reject(Error('n
 const seed = Object.fromEntries(Object.keys(SCHEMA).map(n => [n, JSON.parse(fs.readFileSync(`${root}content/${n}.json`, 'utf8'))])), bytes = Buffer.from([0, 255, 1, 92, 39]);
 const app = createApp({ store, seed, shrink: async () => ({ '480.webp': bytes, '1000.webp': bytes, '2000.webp': bytes, '240.avif': bytes }), setupCode: 'setup-code-for-test' }); let cookie = '';
 const api = async (r, body, raw) => { const res = await app(new Request(`${host}/api/index.php?r=${r}`, body === undefined ? { headers: { cookie } } : { method: 'POST', headers: { cookie, 'X-Kalash': '1' }, body: raw ? body : JSON.stringify(body) })); for (const c of res.headers.getSetCookie()) cookie = c.split(';')[0]; return { status: res.status, d: await res.json() }; };
-const page = async p => (await app(new Request(host + p))).text();
+const page = async p => (await app(new Request(host + p))).text(), now = async () => { const { d } = await api('content'); return { at: d.published, revs: Object.fromEntries(Object.entries(d.content).map(([n, x]) => [n, x.rev])) }; };
 
 test('first use makes the table, even when several requests arrive at once', async () => { const s = [1, 2, 3].map(() => pgStore(query)); assert.deepEqual(await Promise.all(s.map(x => x.read('nothing'))), [null, null, null]); });
 test('bytes come back unchanged and only one of two writers wins', async () => {
@@ -20,7 +20,7 @@ test('account, edit, photo and publishing', async () => {
   const extra = { id: 'careers', title: { ar: 'اعمل معنا', en: 'Work with us' }, name: { ar: 'وظائف', en: 'Careers' }, summary: { ar: 'مقدمة', en: 'Intro' }, body: { ar: '', en: '' }, image: '', gallery: [], menu: 'top', published: true };
   assert.equal((await api('save', { name: 'pages', rev: 0, data: [{ ...extra, id: 'events' }] })).status, 400, 'a page cannot take the address of the events page');
   assert.equal((await api('save', { name: 'pages', rev: 0, data: [extra, ...d.content.pages.data] })).status, 200); assert.equal((await app(new Request(host + '/careers/'))).status, 404);
-  assert.equal((await api('publish', { site: { url: '' } })).status, 200); assert.match(await page('/en/careers/'), /Work with us/); assert.match(await page('/'), /href="\/careers\/"/);
+  assert.equal((await api('publish', { site: { url: '' }, ...await now() })).status, 200); assert.match(await page('/en/careers/'), /Work with us/); assert.match(await page('/'), /href="\/careers\/"/);
   const { d: photo } = await api('media&name=me', bytes, true), got = await app(new Request(`${host}/img/${photo.name}-480.webp`)); assert.equal(got.status, 200); assert.match(photo.name, /-av$/); assert.deepEqual(Buffer.from(await got.arrayBuffer()), bytes);
 });
 test('texts added by a newer version of the site join what was saved before', async () => {
@@ -29,7 +29,7 @@ test('texts added by a newer version of the site join what was saved before', as
 });
 test('events saved before they had a logo get the one that comes with a newer version', async () => {
   const get = async a => (await (await a(new Request(`${host}/api/index.php?r=content`, { headers: { cookie } }))).json()).content.events, { rev, data } = await get(app), id = data.find(e => e.published && e.logo).id;
-  assert.equal((await api('save', { name: 'events', rev, data: data.map(({ logo, dark, ...e }) => e) })).status, 200); assert.equal((await api('publish', { site: { url: '' } })).status, 200); assert.ok((await get(app)).data.find(e => e.id === id).logo); assert.match(await page(`/en/events/${id}/`), /<span class="fair[^"]*" aria-hidden="true"><span><picture class="bare">/);
-  const now = await get(app); assert.equal((await api('save', { name: 'events', rev: now.rev, data: now.data.map(e => ({ ...e, logo: '' })) })).status, 200); assert.equal((await get(app)).data.find(e => e.id === id).logo, '', 'a logo that somebody took away stays away');
+  assert.equal((await api('save', { name: 'events', rev, data: data.map(({ logo, dark, ...e }) => e) })).status, 200); assert.equal((await api('publish', { site: { url: '' }, ...await now() })).status, 200); assert.ok((await get(app)).data.find(e => e.id === id).logo); assert.match(await page(`/en/events/${id}/`), /<span class="fair[^"]*" aria-hidden="true"><span><picture class="bare">/);
+  const kept = await get(app); assert.equal((await api('save', { name: 'events', rev: kept.rev, data: kept.data.map(e => ({ ...e, logo: '' })) })).status, 200); assert.equal((await get(app)).data.find(e => e.id === id).logo, '', 'a logo that somebody took away stays away');
 });
 test('when the database does not answer, visitors still get the last published pages', async () => { down = true; const e = console.error; console.error = () => {}; try { const r = await app(new Request(host + '/en/careers/')); assert.equal(r.status, 200); assert.equal(r.headers.get('cache-control'), 'no-store'); assert.equal((await api('content')).status, 500); } finally { down = false; console.error = e; } });

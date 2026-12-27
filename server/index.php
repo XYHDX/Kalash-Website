@@ -5,6 +5,8 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 const GUARD = "<?php http_response_code(404); exit; ?>\n";
 const NAMES = ['events', 'products', 'lines', 'brands', 'projects', 'pages', 'posts', 'desks', 'faqs', 'texts', 'settings'];
+/** The files that publishing may write and take away: pages and the three lists beside them, nothing else on the hosting. */
+const PAGE = '~^(?:(?!api/|admin/|img/|fonts/)(?:[a-z0-9-]+/)*(?:index|404)\.html|robots\.txt|llms\.txt|sitemap\.xml)$~D';
 $ROOT = dirname(__DIR__);
 $DATA = getenv('KALASH_DATA_DIR') ?: __DIR__ . '/data';
 
@@ -36,7 +38,7 @@ function totp(string $secret, string $code): int {
   for ($t = $now - 1; $t <= $now + 1; $t++) { $h = hash_hmac('sha1', pack('J', $t), unbase32($secret), true); $o = ord($h[19]) & 15; $n = (unpack('N', substr($h, $o, 4))[1] & 0x7fffffff) % 1000000; if (hash_equals(str_pad((string)$n, 6, '0', STR_PAD_LEFT), $code)) return $t; }
   return 0;
 }
-function goodPassword(mixed $p): bool { return is_string($p) && mb_strlen($p) >= 12 && strlen($p) <= 200; }
+function goodPassword(mixed $p): bool { return is_string($p) && preg_match('/^.{12,}$/su', $p) === 1 && strlen($p) <= 200; }
 function goodUser(mixed $u): bool { return is_string($u) && preg_match('/^[a-z0-9._-]{3,40}$/', $u) === 1; }
 
 $r = $_GET['r'] ?? ''; $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -97,6 +99,8 @@ $seed = function () { static $s; return $s ??= json_decode(substr((string)@file_
 // Sections, texts and fields that a newer version of the site brought along are added to what was saved earlier; what somebody emptied stays empty. The same as fill() in src/schema.js.
 $fill = function (string $n, array $data) use ($seed): array {
   $own = $seed()['content'][$n] ?? []; if ($n === 'settings') return $data + $own;
+  // lines that were saved before they could be moved or hidden take the order of the newer version
+  if ($n === 'lines' && !array_filter($data, fn($x) => isset($x['published']))) { $at = array_flip(array_column($own, 'id')); usort($data, fn($a, $b) => ($at[$a['id']] ?? 99) <=> ($at[$b['id']] ?? 99)); }
   $known = array_column($own, null, 'id'); foreach ($data as &$row) $row += $known[$row['id'] ?? ''] ?? []; unset($row);
   return $n === 'texts' ? [...$data, ...array_values(array_diff_key($known, array_column($data, null, 'id')))] : $data;
 };
@@ -106,10 +110,14 @@ switch ($r) {
   case 'logout': if (!$post) fail(405, 'method'); $_SESSION = []; session_destroy(); out(['ok' => true]);
 
   case 'content':
-    // waiting: something was saved that the public pages do not show yet
-    $o = []; $p = load('published', ['at' => null]); $waiting = false;
+    // waiting: something was saved that the public pages do not show yet, or they are no longer what was published: an upload puts every page back as it was built, hidden ones included
+    $o = []; $p = load('published', []); $waiting = false;
     foreach (NAMES as $n) { $o[$n] = $get($n); if ((int)$o[$n]['rev'] !== (int)($p['revs'][$n] ?? 0)) $waiting = true; }
-    out(['content' => $o, 'site' => load('site') ?? $seed()['site'], 'published' => $p['at'], 'waiting' => $waiting]);
+    if ($p) {
+      foreach ($p['files'] as $f => $sum) if (@md5_file("$ROOT/$f") !== $sum) $waiting = true;
+      foreach ($seed()['files'] ?? [] as $f) if (!isset($p['files'][$f]) && is_file("$ROOT/$f")) $waiting = true;
+    }
+    out(['content' => $o, 'site' => load('site') ?? $seed()['site'], 'published' => $p['at'] ?? null, 'waiting' => $waiting]);
 
   case 'save':
     if (!$post) fail(405, 'method'); $d = body(); $n = $d['name'] ?? '';
@@ -143,13 +151,20 @@ switch ($r) {
     if (!$post) fail(405, 'method'); $d = body(30_000_000); $files = $d['files'] ?? null; $site = $d['site'] ?? [];
     if (!is_array($files) || !isset($files['index.html'], $files['en/index.html'])) fail(400, 'files');
     $url = (string)($site['url'] ?? ''); if ($url !== '' && !preg_match('~^https?://[a-z0-9.:-]+$~i', $url)) fail(400, 'address');
-    foreach ($files as $p => $x) if (!is_string($x) || !preg_match('~^(?:(?!api/|admin/|img/|fonts/)(?:[a-z0-9-]+/)*(?:index|404)\.html|robots\.txt|llms\.txt|sitemap\.xml)$~', (string)$p)) fail(400, 'path ' . $p);
-    $before = load('published', ['files' => []])['files'];
+    foreach ($files as $p => $x) if (!is_string($x) || !preg_match(PAGE, (string)$p)) fail(400, 'path ' . $p);
+    // The pages are drawn in the dashboard. A tab that stood open since before an upload draws them with the old program, and one that does not know what was saved or published since would undo it. Both are told to look again.
+    $own = $seed(); if (($d['build'] ?? null) !== ($own['build'] ?? null)) fail(409, 'new version');
+    $old = load('published', []); $revs = []; foreach (NAMES as $n) $revs[$n] = $get($n)['rev'];
+    if (($d['at'] ?? null) !== ($old['at'] ?? null)) fail(409, 'changed by someone else');
+    foreach ($revs as $n => $rev) if (($d['revs'][$n] ?? null) !== $rev) fail(409, 'changed by someone else');
     foreach ($files as $p => $x) if (@file_get_contents("$ROOT/$p") !== $x) put("$ROOT/$p", $x);  // a page that has not changed keeps its date, so nobody has to fetch it again
-    foreach (array_diff($before, array_keys($files)) as $p) { @unlink("$ROOT/$p"); @rmdir(dirname("$ROOT/$p")); }
+    // What is hidden, deleted or renamed goes away: from among the pages of the last publishing, and from those that came with the upload, which all lie open until somebody publishes. Then the folders that are left empty.
+    $was = $old['files'] ?? []; $was = array_merge(array_is_list($was) ? $was : array_keys($was), $own['files'] ?? []);
+    $gone = array_filter(array_unique($was), fn($p) => is_string($p) && preg_match(PAGE, $p) === 1 && !isset($files[$p]));
+    foreach ($gone as $p) if (is_file("$ROOT/$p") && !@unlink("$ROOT/$p")) fail(500, 'write');
+    foreach ($gone as $p) for ($f = dirname($p); $f !== '.' && @rmdir("$ROOT/$f"); $f = dirname($f));
     save('site', ['url' => $url, 'index' => ($site['index'] ?? false) === true]);
-    $revs = []; foreach (NAMES as $n) $revs[$n] = (int)($d['revs'][$n] ?? 0);
-    save('published', ['at' => gmdate('c'), 'by' => $me, 'files' => array_keys($files), 'revs' => $revs]); out(['ok' => true, 'at' => gmdate('c')]);
+    $at = (new DateTime('now', new DateTimeZone('UTC')))->format('Y-m-d\TH:i:s.v\Z'); save('published', ['at' => $at, 'by' => $me, 'files' => array_map('md5', $files), 'revs' => $revs]); out(['ok' => true, 'at' => $at]);
 
   case 'password':
     if (!$post) fail(405, 'method'); $d = body();

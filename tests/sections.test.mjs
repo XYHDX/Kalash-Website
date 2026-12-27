@@ -61,6 +61,7 @@ test('what a newer version of the site brings along joins what was saved earlier
   const own = { events: [{ id: 'a', city: 'x', logo: 'events/a' }, { id: 'b' }], texts: [{ id: 'one', value: 1 }, { id: 'two', value: 2 }], settings: { siteName: 'old', textSize: 'm' } };
   assert.deepEqual(fill('events', [{ id: 'a', city: 'y' }, { id: 'c' }], own.events), [{ id: 'a', city: 'y', logo: 'events/a' }, { id: 'c' }], 'a row that was deleted does not come back'); assert.deepEqual(fill('events', [{ id: 'a', city: '', logo: '' }], own.events), [{ id: 'a', city: '', logo: '' }]);
   assert.deepEqual(fill('texts', [{ id: 'two', value: 9 }], own.texts), [{ id: 'two', value: 9 }, { id: 'one', value: 1 }]); assert.deepEqual(fill('settings', { siteName: 'new' }, own.settings), { siteName: 'new', textSize: 'm' }); for (const none of [undefined, null]) assert.equal(fill('events', none, own.events), own.events);
+  const lines = ['a', 'b', 'c'].map(id => ({ id, published: true })), ids = rows => rows.map(r => r.id).join(''); assert.equal(ids(fill('lines', [{ id: 'b' }, { id: 'a' }, { id: 'c' }], lines)), 'abc', 'saved before lines could be moved'); assert.equal(ids(fill('lines', [lines[1], { ...lines[0], published: false }, lines[2]], lines)), 'bac', 'the order somebody chose');
 });
 
 test('every fair shows its logo wherever it is named, and without one its name is woven into a label', () => {
@@ -68,6 +69,35 @@ test('every fair shows its logo wherever it is named, and without one its name i
   for (const e of with_) { for (const w of [240, 480, 1000]) assert.ok(fs.existsSync(`${root}public/img/${e.logo}-${w}.avif`), e.logo); for (const f of ['index.html', 'events/index.html', 'search/index.html', `events/${e.id}/index.html`, `en/events/${e.id}/index.html`]) assert.match(s[f], new RegExp(`<span class="fair[^"]*" aria-hidden="true"><span><picture class="bare">[^>]*/img/${e.logo}-`), `${f}: ${e.id}`); }
   const bare = site(c => { for (const e of c.events) e.logo = ''; }); for (const e of with_) assert.match(bare[`events/${e.id}/index.html`], /<span class="fair worded" aria-hidden="true"><span><b lang="en" dir="ltr">[^<]+<\/b>/, e.id);
   assert.match(site(c => { c.events.find(e => e.id === fairs[0].id).type = 'meeting'; c.events.find(e => e.id === fairs[0].id).logo = ''; })[`events/${fairs[0].id}/index.html`], /<span class="fair own" aria-hidden="true"><span><svg class="mark"/);
+});
+
+test('the Trade House leads to its own website in the language of the page, and without an address nothing promises one', () => {
+  const to = content().settings.houseSite, ways = (h, url) => h.split(`href="${url}"`).length - 1, s = site();
+  for (const [l, dir] of [['ar', ''], ['en', 'en/']]) { assert.match(to[l], /^https:\/\/syrianuzbekhouse\.vercel\.app\//); for (const p of ['', 'uzbak/']) assert.equal(ways(s[`${dir}${p}index.html`], to[l]), 3, `${dir}${p}: in the menu, at the end of the exhibition and in the line below it`); assert.equal(ways(s[`${dir}blog/index.html`], to[l]), 1, 'in the menu of every page'); }
+  assert.equal(ways(site(c => { c.settings.houseSite.en = ''; })['en/index.html'], to.ar), 3, 'one address serves both languages');
+  for (const [say, change] of [['no address', c => { c.settings.houseSite = { ar: '', en: '' }; }], ['no Trade House', c => { c.lines.find(x => x.id === 'uzbak').published = false; }]]) { const none = site(change); whole(none, say); for (const [f, h] of html(none)) assert.ok(!h.includes('syrianuzbekhouse') && !h.includes('class="site"'), `${say}: ${f}`); }
+  for (const bad of ['http://a.example/', 'javascript:alert(1)', 'a.example', 'https://a.example/"onclick']) assert.ok(validate('settings', { ...content().settings, houseSite: { ar: bad, en: '' } }).length, bad);
+});
+
+test('every desk greets in its own words, a product leads to the desk of its line, and without desks the form writes to the company', () => {
+  const c = content(), s = site(), hello = c.texts.find(t => t.id === 'contact.hello').value, own = c.desks.find(d => d.line === 'uzbak');
+  for (const [l, dir] of [['ar', ''], ['en', 'en/']]) {
+    assert.doesNotMatch(own.hello[l], /textile|fabric|yarn|نسيج|منسوجات|أقمشة|خيوط/i, 'the Trade House sells appliances');
+    for (const d of c.desks.filter(d => d.published)) assert.ok(s[`${dir}contact-us/index.html`].includes(`https://wa.me/${d.whatsapp}?text=${encodeURIComponent(d.hello?.[l] || hello[l])}"`), `${dir}${d.id}`);
+    for (const p of c.products.filter(p => p.published)) assert.ok(s[`${dir}products/${p.id}/index.html`].includes(`class="btn" href="https://wa.me/${(c.desks.find(d => d.published && d.line === p.line) ?? { whatsapp: c.settings.phone }).whatsapp}?text=`), `${dir}${p.id}`);
+  }
+  const alone = site(c => { for (const d of c.desks) d.published = false; }); whole(alone, 'no desks'); assert.match(alone['contact-us/index.html'], new RegExp(`<input type="hidden" name="desk" value="${c.settings.phone}">`)); assert.doesNotMatch(alone['contact-us/index.html'], /id="w-desk"/);
+});
+
+test('the lines stand in the order of the dashboard, and a hidden one takes its page and its products along', () => {
+  const all = content().lines.map(x => x.id), heads = s => [...s['en/index.html'].matchAll(/<h3><a href="\/en\/([a-z]+)\/"/g)].map(m => m[1]); assert.deepEqual(heads(site(c => { c.lines.reverse(); })), [...all].reverse().filter(id => id !== 'uzbak'));
+  for (const id of all) { const s = site(c => { c.lines.find(x => x.id === id).published = false; }); whole(s, id); for (const [f, h] of html(s)) assert.ok(!f.includes(id + '/') && !h.includes(`/${id}/`), `${id}: ${f}`); for (const p of content().products.filter(p => p.line === id)) assert.ok(!(`products/${p.id}/index.html` in s), p.id); }
+  whole(site(c => { for (const x of c.lines) x.published = false; }), 'no line at all');
+});
+
+test('a picture that is left empty leaves no gap, and the kinds of events have names of their own', () => {
+  const s = site(c => { for (const k of ['storyImage', 'storyImage2', 'shareImage']) c.settings[k] = ''; }); whole(s, 'no pictures'); assert.match(s['index.html'], /class="band story alone"/); assert.doesNotMatch(s['index.html'], /og:image/); for (const [f, h] of html(s)) assert.doesNotMatch(h, /\/img\/(?:-|undefined|null)/, f);
+  const named = site(c => { c.texts.find(t => t.id === 'kind.exhibition').value = { ar: 'ملتقى', en: 'Showcase' }; }), page = named['en/events/index.html']; assert.match(page, /<small>Showcase<\/small>/); assert.doesNotMatch(page, /<small>Exhibition<\/small>/); assert.match(named['events/index.html'], /<small>ملتقى<\/small>/);
 });
 
 test('the search lists everything there is in both languages, and nothing that is hidden', () => {

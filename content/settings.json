@@ -29,7 +29,11 @@
  "showStory": true,
  "showBlog": true,
  "showDesks": true,
- "houseUrl": "",
+ "houseSite": {
+  "ar": "https://syrianuzbekhouse.vercel.app/",
+  "en": "https://syrianuzbekhouse.vercel.app/en/"
+ },
+ "shareImage": "brand/egypt-hometex-counters",
  "storyImage": "lines/yarn-reels",
  "storyImage2": "brand/egypt-hometex-counters",
  "showGoals": true,

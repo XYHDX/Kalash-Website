@@ -112,6 +112,46 @@
   }
  },
  {
+  "id": "kind.exhibition",
+  "group": "events",
+  "value": {
+   "ar": "معارض",
+   "en": "Exhibitions"
+  }
+ },
+ {
+  "id": "kind.meeting",
+  "group": "events",
+  "value": {
+   "ar": "لقاءات",
+   "en": "Meetings"
+  }
+ },
+ {
+  "id": "kind.contract",
+  "group": "events",
+  "value": {
+   "ar": "عقود",
+   "en": "Contracts"
+  }
+ },
+ {
+  "id": "kind.travel",
+  "group": "events",
+  "value": {
+   "ar": "سفر",
+   "en": "Travel"
+  }
+ },
+ {
+  "id": "kind.event",
+  "group": "events",
+  "value": {
+   "ar": "فعاليات",
+   "en": "Events"
+  }
+ },
+ {
   "id": "house.soon",
   "group": "house",
   "value": {
@@ -125,6 +165,14 @@
   "value": {
    "ar": "عن البيت التجاري",
    "en": "About the Trade House"
+  }
+ },
+ {
+  "id": "house.visit",
+  "group": "house",
+  "value": {
+   "ar": "زيارة موقع البيت التجاري",
+   "en": "Visit the Trade House website"
   }
  },
  {
@@ -664,11 +712,19 @@
   }
  },
  {
+  "id": "contact.choose",
+  "group": "contact",
+  "value": {
+   "ar": "اختر السبب",
+   "en": "Choose a reason"
+  }
+ },
+ {
   "id": "contact.reasons",
   "group": "contact",
   "value": {
-   "ar": "شراء أقمشة بالجملة (حاويات FCL/LCL)\nطلب أقمشة بالمفرق\nطلب وكالة توزيع تجارية حصرية\nحجز موعد في جناحنا بالمعارض الدولية",
-   "en": "Wholesale Fabric Purchase (Container Load FCL/LCL)\nRetail Fabric Request\nExclusive Distribution & Agency Request\nMeeting at International Exhibition (Index Saudi, Hometex, NASTEX)"
+   "ar": "شراء أقمشة بالجملة (حاويات FCL/LCL)\nطلب أقمشة بالمفرق\nطلب وكالة توزيع تجارية حصرية\nحجز موعد في جناحنا بالمعارض الدولية\nشراء أجهزة منزلية من البيت التجاري",
+   "en": "Wholesale Fabric Purchase (Container Load FCL/LCL)\nRetail Fabric Request\nExclusive Distribution & Agency Request\nMeeting at International Exhibition (Index Saudi, Hometex, NASTEX)\nHome Appliance Purchase from the Trade House"
   }
  },
  {
