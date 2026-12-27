@@ -365,7 +365,7 @@ if (list) {
 }
 
 /* the address of the Trade House website is as wide as the screen, however many letters it has */
-{ const name = $('.site .thr'); if (name) document.fonts.ready.then(() => { name.style.whiteSpace = 'nowrap'; const n = name.getBoundingClientRect().width / parseFloat(getComputedStyle(name).fontSize); if (Math.abs(n - 7) > .15) name.closest('.site').style.setProperty('--n', n + .06); }); }
+{ const name = $('.site .thr'); if (name) document.fonts.ready.then(() => { name.style.whiteSpace = 'nowrap'; const box = name.closest('.site'), n = name.getBoundingClientRect().width / parseFloat(getComputedStyle(name).fontSize) + .06; if (Math.abs(n - parseFloat(getComputedStyle(box).getPropertyValue('--n'))) > .15) box.style.setProperty('--n', n); }); }
 
 /* the photograph, name or label you press carries over to the next page */
 document.addEventListener('click', e => {

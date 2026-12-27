@@ -73,9 +73,9 @@ test('every fair shows its logo wherever it is named, and without one its name i
 
 test('the Trade House leads to its own website in the language of the page, and without an address nothing promises one', () => {
   const to = content().settings.houseSite, ways = (h, url) => h.split(`href="${url}"`).length - 1, s = site();
-  for (const [l, dir] of [['ar', ''], ['en', 'en/']]) { assert.match(to[l], /^https:\/\/syrianuzbekhouse\.vercel\.app\//); for (const p of ['', 'uzbak/']) assert.equal(ways(s[`${dir}${p}index.html`], to[l]), 3, `${dir}${p}: in the menu, at the end of the exhibition and in the line below it`); assert.equal(ways(s[`${dir}blog/index.html`], to[l]), 1, 'in the menu of every page'); }
+  for (const [l, dir] of [['ar', ''], ['en', 'en/']]) { assert.match(to[l], /^https:\/\/[a-z0-9.-]+\//); for (const p of ['', 'uzbak/']) assert.equal(ways(s[`${dir}${p}index.html`], to[l]), 3, `${dir}${p}: in the menu, at the end of the exhibition and in the line below it`); assert.equal(ways(s[`${dir}blog/index.html`], to[l]), 1, 'in the menu of every page'); }
   assert.equal(ways(site(c => { c.settings.houseSite.en = ''; })['en/index.html'], to.ar), 3, 'one address serves both languages');
-  for (const [say, change] of [['no address', c => { c.settings.houseSite = { ar: '', en: '' }; }], ['no Trade House', c => { c.lines.find(x => x.id === 'uzbak').published = false; }]]) { const none = site(change); whole(none, say); for (const [f, h] of html(none)) assert.ok(!h.includes('syrianuzbekhouse') && !h.includes('class="site"'), `${say}: ${f}`); }
+  for (const [say, change] of [['no address', c => { c.settings.houseSite = { ar: '', en: '' }; }], ['no Trade House', c => { c.lines.find(x => x.id === 'uzbak').published = false; }]]) { const none = site(change); whole(none, say); for (const [f, h] of html(none)) assert.ok(!h.includes(new URL(to.en).host) && !h.includes('class="site"'), `${say}: ${f}`); }
   for (const bad of ['http://a.example/', 'javascript:alert(1)', 'a.example', 'https://a.example/"onclick']) assert.ok(validate('settings', { ...content().settings, houseSite: { ar: bad, en: '' } }).length, bad);
 });
 
